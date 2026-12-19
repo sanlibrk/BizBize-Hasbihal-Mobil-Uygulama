@@ -1,0 +1,125 @@
+import XCTest
+
+final class StoreScreenshotTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    private func node(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    private func visit(_ id: String, reveal: (() -> Void)? = nil) {
+        let target = node(id)
+        for _ in 0..<3 {
+            if target.isHittable { break }
+            reveal?()
+        }
+        XCTAssertTrue(target.waitForExistence(timeout: 12), id)
+        XCTAssertTrue(target.isHittable, id)
+        target.tap()
+    }
+
+    private func see(_ text: String) {
+        let node = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(node.waitForExistence(timeout: 12), text)
+    }
+
+    private func save(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "store-\(name)"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func preview() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        XCTAssertTrue(node("home-tab-chat").waitForExistence(timeout: 45), "Synthetic storefront app did not open")
+    }
+
+    func test01ConversationAndVoice() {
+        preview()
+        XCTAssertTrue(node("chat-partner-name").waitForExistence(timeout: 8))
+        see("Duru")
+        for id in ["chat-sent-receipt", "chat-delivered-receipt", "chat-read-receipt", "chat-voice-play"] {
+            XCTAssertTrue(node(id).waitForExistence(timeout: 8), id)
+        }
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        save("01-chat-and-voice")
+    }
+
+    func test02Stickers() {
+        preview()
+        visit("chat-sticker-toggle")
+        XCTAssertTrue(node("chat-sticker-panel").waitForExistence(timeout: 8))
+        XCTAssertTrue(node("chat-sticker-search").exists)
+        let art = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-sticker-rt-")).firstMatch
+        XCTAssertTrue(art.waitForExistence(timeout: 8))
+        save("02-stickers")
+    }
+
+    func test03Photo() {
+        preview()
+        visit("private-photo-open", reveal: { self.app.swipeDown() })
+        let zoom = node("photo-fullscreen-zoom")
+        XCTAssertTrue(zoom.waitForExistence(timeout: 12))
+        XCTAssertGreaterThan(zoom.frame.height, 200)
+        XCTAssertTrue(node("photo-fullscreen-close").waitForExistence(timeout: 8))
+        XCTAssertTrue(node("photo-gallery-save").waitForExistence(timeout: 8))
+        save("03-photo")
+    }
+
+    func test04SharedTask() {
+        preview()
+        visit("chat-task-board-open")
+        XCTAssertTrue(node("chat-task-board").waitForExistence(timeout: 8))
+        see("Cumartesi gezisi")
+        see("2/2 onay")
+        see("Anıya dönüştürüldü")
+        save("06-shared-task")
+    }
+
+    func test05Memory() {
+        preview()
+        visit("home-tab-album")
+        XCTAssertTrue(node("memory-photo-card").waitForExistence(timeout: 8))
+        see("Yağmur dinene kadar")
+        let voice = node("chat-voice-play")
+        for _ in 0..<2 {
+            if voice.isHittable { break }
+            app.swipeUp(velocity: .slow)
+        }
+        XCTAssertTrue(voice.waitForExistence(timeout: 8))
+        XCTAssertTrue(voice.isHittable)
+        save("05-memory")
+    }
+
+    func test06Location() {
+        preview()
+        visit("home-tab-map")
+        // React Native exposes the label on the button, not a StaticText.
+        let partner = app.buttons["map-focus-partner"].firstMatch
+        XCTAssertTrue(partner.waitForExistence(timeout: 12))
+        XCTAssertEqual(partner.label, "Örnek konum")
+        XCTAssertTrue(partner.isEnabled && partner.isHittable)
+        let own = app.buttons["map-focus-own"].firstMatch
+        XCTAssertTrue(own.waitForExistence(timeout: 12))
+        XCTAssertTrue(own.isEnabled && own.isHittable)
+        save("04-map")
+    }
+
+    func test07Profiles() {
+        preview()
+        let settings = app.buttons["Profil ve ayarlar"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        XCTAssertTrue(settings.isHittable)
+        settings.tap()
+        visit("settings-profile")
+        see("Profiller")
+        see("Deniz")
+        see("Duru")
+        save("07-profiles")
+    }
+}
