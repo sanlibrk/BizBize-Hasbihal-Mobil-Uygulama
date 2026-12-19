@@ -123,7 +123,11 @@ jobs:
         run: |
           for device in iphone ipad; do
             if test -d "$RUNNER_TEMP/$device-interaction.xcresult"; then
-              xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/$device-interaction.xcresult" || true
+              result="$RUNNER_TEMP/$device-interaction.xcresult"
+              xcrun xcresulttool get test-results summary --path "$result" || true
+              for test in testSwipeDownDismissesAndReopensWithoutLosingDraft testOtherEditorsKeepTheFocusedTextAboveTheKeyboard; do
+                xcrun xcresulttool get test-results test-details --path "$result" --test-id "PreviewKeyboardTests/$test()" || true
+              done
             fi
           done
       - uses: actions/upload-artifact@v4

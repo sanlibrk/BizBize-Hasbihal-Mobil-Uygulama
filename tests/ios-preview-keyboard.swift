@@ -51,6 +51,7 @@ final class PreviewKeyboardTests: XCTestCase {
         XCTAssertFalse(send.exists)
         let keyboard = app.keyboards.firstMatch
         let composer = app.descendants(matching: .any).matching(identifier: "chat-composer").firstMatch
+        let dock = app.descendants(matching: .any).matching(identifier: "chat-keyboard-frame").firstMatch
         let navigation = app.descendants(matching: .any).matching(identifier: "home-tab-chat").firstMatch
         XCTAssertTrue(composer.exists)
         let timeline = app.descendants(matching: .any).matching(identifier: "chat-timeline").firstMatch
@@ -70,9 +71,9 @@ final class PreviewKeyboardTests: XCTestCase {
             XCTAssertFalse(mic.exists)
             let before = field.value as? String
             XCTAssertTrue(before?.contains("Taslak") == true)
-            print("Keyboard geometry: app=\(app.frame), compose=\(composer.frame), keyboard=\(keyboard.frame)")
+            let diagnostic = "app=\(app.frame), compose=\(composer.frame), keyboard=\(keyboard.frame), dock=\(dock.frame), navigation=\(navigation.frame)"
             XCTAssertLessThanOrEqual(abs(keyboard.frame.minY - composer.frame.maxY), 8,
-                                     "The outside edge of the composer must meet the keyboard without a gap or overlap.")
+                                     "The outside edge of the composer must meet the keyboard without a gap or overlap. \(diagnostic)")
             XCTAssertTrue(field.isHittable, "Draft remains visible and editable above the keyboard.")
             let corner = app.coordinate(withNormalizedOffset: .zero)
             let x = min(app.frame.width - 20, field.frame.midX - app.frame.minX)
@@ -126,27 +127,27 @@ final class PreviewKeyboardTests: XCTestCase {
         let chat = item("home-tab-chat")
         XCTAssertTrue(chat.waitForExistence(timeout: 45))
         let keyboard = app.keyboards.firstMatch
-        func assertVisibleDraft(_ field: XCUIElement, sample: String) {
-            XCTAssertTrue(field.waitForExistence(timeout: 8))
-            XCTAssertTrue(field.isHittable)
+        func assertVisibleDraft(_ field: XCUIElement, sample: String, stage: String) {
+            XCTAssertTrue(field.waitForExistence(timeout: 8), "\(stage): field missing")
+            XCTAssertTrue(field.isHittable, "\(stage): field not hittable")
             field.tap()
             XCTAssertTrue(keyboard.waitForExistence(timeout: 6))
             field.typeText(sample)
-            XCTAssertTrue((field.value as? String)?.contains(sample) == true)
+            XCTAssertTrue((field.value as? String)?.contains(sample) == true, "\(stage): draft text did not remain")
             XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY + 2,
-                                     "The editing field must stay visible above the native keyboard.")
-            XCTAssertTrue(field.isHittable)
+                                     "The editing field must stay visible above the native keyboard (\(stage)).")
+            XCTAssertTrue(field.isHittable, "\(stage): field not hittable")
         }
 
         item("chat-finder-open").tap()
-        assertVisibleDraft(app.textFields["chat-finder-query"].firstMatch, sample: "test")
+        assertVisibleDraft(app.textFields["chat-finder-query"].firstMatch, sample: "test", stage: "Search")
         item("chat-finder-close").tap()
 
         item("chat-task-board-open").tap()
         let createTask = app.buttons["Görev gönder"].firstMatch
-        XCTAssertTrue(createTask.waitForExistence(timeout: 8))
+        XCTAssertTrue(createTask.waitForExistence(timeout: 8), "Task: create button missing")
         createTask.tap()
-        assertVisibleDraft(app.textViews["chat-task-create-input"].firstMatch, sample: "Yeni gorev")
+        assertVisibleDraft(app.textViews["chat-task-create-input"].firstMatch, sample: "Yeni gorev", stage: "Task")
 
         app.terminate()
         app.launch()
@@ -154,17 +155,17 @@ final class PreviewKeyboardTests: XCTestCase {
         XCTAssertTrue(album.waitForExistence(timeout: 45))
         album.tap()
         let newMemory = app.buttons["Anı notu yaz"].firstMatch
-        XCTAssertTrue(newMemory.waitForExistence(timeout: 8))
+        XCTAssertTrue(newMemory.waitForExistence(timeout: 8), "Memory: create button missing")
         newMemory.tap()
         let note = app.textViews["daily-memory-input"].firstMatch
-        assertVisibleDraft(note, sample: "Ani taslagi")
+        assertVisibleDraft(note, sample: "Ani taslagi", stage: "Memory")
         let heading = item("daily-memory-editor-heading")
-        XCTAssertTrue(heading.isHittable)
+        XCTAssertTrue(heading.isHittable, "Memory: drag start is obstructed")
         let start = heading.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94)),
                     withVelocity: .slow, thenHoldForDuration: 0)
         let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: keyboard)
         XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 6), .completed)
-        XCTAssertTrue((note.value as? String)?.contains("Ani taslagi") == true)
+        XCTAssertTrue((note.value as? String)?.contains("Ani taslagi") == true, "Memory: draft lost after drag")
     }
 }
