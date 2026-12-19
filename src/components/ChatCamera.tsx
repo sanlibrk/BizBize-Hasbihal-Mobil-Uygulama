@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
 import * as Media from 'expo-media-library/legacy';
-import { Image as ImageIcon, RefreshCw, X, Zap, ZapOff, ZoomIn } from 'lucide-react-native';
+import { Image as ImageIcon, RefreshCw, X, Zap, ZapOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from '../i18n/provider';
+import { cameraPinch, type CameraPinch } from '../lib/cameraPinch';
 import { loadCameraRecents } from '../lib/cameraRecents';
 
 type PhotoSource = { uri:string; width:number; height:number };
@@ -18,7 +19,8 @@ export function ChatCamera({onClose,onGallery,onCaptured}:{
   const [foreground,setForeground] = useState(!AppState.currentState || AppState.currentState==='active');
   const [facing,setFacing] = useState<CameraType>('back');
   const [flash,setFlash] = useState(false);
-  const [zoomed,setZoomed] = useState(false);
+  const [zoom,setZoom] = useState(0);
+  const pinch = useRef<CameraPinch | undefined>(undefined);
   const [ready,setReady] = useState(false);
   const [cameraError,setCameraError] = useState(false);
   const [recent,setRecent] = useState<RecentPhoto[]>([]);
@@ -45,6 +47,12 @@ export function ChatCamera({onClose,onGallery,onCaptured}:{
     catch { if (mounted.current) Alert.alert(t(error)); }
     finally { locked.current=false;if(mounted.current)setBusy(false); }
   };
+  const movePinch=(event:GestureResponderEvent)=>{
+    const step=cameraPinch(pinch.current,event.nativeEvent.touches);
+    pinch.current=step.pinch;
+    if (step.delta) setZoom(current=>Math.max(0,Math.min(1,current+step.delta)));
+  };
+  const endPinch=()=>{pinch.current=undefined;};
   const cameraPermission=()=>void run(async()=>{
     if (permission?.canAskAgain === false) await Linking.openSettings(); else await requestPermission();
   },'Kamera açılamadı.');
@@ -87,8 +95,12 @@ export function ChatCamera({onClose,onGallery,onCaptured}:{
   return <SafeAreaView edges={['bottom','left','right']} style={styles.screen} accessibilityViewIsModal testID="chat-camera">
     <View style={styles.surface}>
       {foreground && allowed && !cameraError && !galleryOpen && <CameraView key={facing} ref={ref} style={StyleSheet.absoluteFill}
-        facing={facing} flash={flash && facing==='back' ? 'on' : 'off'} zoom={zoomed ? .15 : 0}
+        facing={facing} flash={flash && facing==='back' ? 'on' : 'off'} zoom={zoom}
         onCameraReady={()=>setReady(true)} onMountError={()=>{setReady(false);setCameraError(true);}} />}
+      {foreground && allowed && ready && !busy && !cameraError && !galleryOpen && <View
+        collapsable={false} style={StyleSheet.absoluteFill} testID="chat-camera-pinch-surface"
+        onTouchStart={event=>{endPinch();movePinch(event);}} onTouchMove={movePinch}
+        onTouchEnd={endPinch} onTouchCancel={endPinch} />}
       <SafeAreaView edges={['top']} pointerEvents="box-none" style={styles.top}>
         {button('Vazgeç',<X color="white" size={24}/>,onClose,'chat-camera-close')}
       </SafeAreaView>
@@ -119,10 +131,8 @@ export function ChatCamera({onClose,onGallery,onCaptured}:{
             onPress={capture} style={[styles.shutter,!ready&&styles.disabled]}>
             {busy?<ActivityIndicator color="white"/>:<View style={styles.shutterFill}/>}
           </Pressable>
-          {allowed&&!cameraError&&button('Yakınlaştır',<ZoomIn color="white" size={22}/>,
-            ()=>setZoomed(value=>!value),'chat-camera-zoom',busy,zoomed)}
           {allowed&&!cameraError&&button('Kamerayı çevir',<RefreshCw color="white" size={22}/>,()=>{
-            setReady(false);setZoomed(false);setFacing(value=>value==='back'?'front':'back');
+            setReady(false);setZoom(0);setFacing(value=>value==='back'?'front':'back');
           },'chat-camera-flip')}
         </View>
       </View>

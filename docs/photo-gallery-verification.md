@@ -1,7 +1,7 @@
 # Fotoğraf görüntüleyici ve galeri doğrulaması
 
 Sohbet ve Anılar'daki normal fotoğraflar aynı tam ekran görüntüleyicide açılır. İki
-parmakla yakınlaştırmanın yanında +/− düğmeleri, güvenli ekran alanında kapatma ve
+parmakla yakınlaştırıp uzaklaştırılır. Güvenli ekran alanında sadece kapatma ve
 indirme düğmeleri bulunur. Fotoğraf kesilmeden ekrana sığar. Medya düzenleme veya
 tek görünümlük fotoğraf görüntüleyicisi bu değişikliği kullanmaz.
 
@@ -16,13 +16,15 @@ mevcut son fotoğraf izni bu işlemden bağımsızdır.
 ## Fiziksel / yerel Apple çalışma ortamında yayın öncesi kontrol
 
 - Fotoğrafı sohbetten ve Anılar'dan aç; dikey ve yatay örnekte görüntü kırpılmamalı.
-- iPhone ve iPad'de iki parmakla yakınlaştır, kaydır, +/− ile ilk ölçeğe dön. Çentiğin
+- iPhone ve iPad'de iki parmakla yakınlaştır, kaydır, iki parmağını birleştirip uzaklaştır. Çentiğin
   altındaki X ile çık ve tekrar açınca ilk ölçekten başladığını kontrol et.
 - Elle indir, iOS ekleme izni istemeli. Reddedince kayıt oluşmamalı; izin verince
   Fotoğraflar'da doğru içerik görülmeli ve aynı açılışta yeniden indirilememeli.
 - İki sentetik eşleşmiş hesapla kapalı/açık/tekrar kapalı senaryolarında yeni
   normal fotoğraf yolla. Eski, tek görünümlük ve çıkartma örnekleri kaydedilmemeli.
   Yeniden açma ve aynı hesabın eşleşme değişimi eski fotoğrafları içe almamalı.
-- Mac Catalyst adayında pencereyi yeniden boyutlandır, +/− tuşlarına tıkla ve
-  galeri iznini doğrula. Mac çalıştırma testi geçmeden bu özellik için mağaza
+- Kamera önizlemesinde iki parmağını açıp kapat; yakınlaştırma pozlamayı ve
+  deklanşörü kesmemeli. Ön/arka kamera değişince yakınlaştırma sıfırlanmalı.
+- Mac Catalyst adayında pencereyi yeniden boyutlandır, izleme dörtgeniyle
+  yakınlaştırmayı ve galeri iznini doğrula. Mac çalıştırma testi geçmeden bu özellik için mağaza
   uyumluluğu iddia edilmez.
