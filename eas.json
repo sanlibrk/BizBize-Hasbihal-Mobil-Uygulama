@@ -109,6 +109,12 @@
         "EXPO_PUBLIC_BIZBIZE_PHOTO_CAPTION": "1",
         "BIZBIZE_PHOTO_CAPTION_RULES_ACKNOWLEDGED": "1"
       }
+    },
+    "ios-store-media-labels-validation": {
+      "extends": "ios-complete-iphone-pilot",
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS": "1"
+      }
     }
   },
   "submit": {
