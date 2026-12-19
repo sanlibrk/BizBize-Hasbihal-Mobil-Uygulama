@@ -35,9 +35,9 @@ import { PairAvatar, TaskMascot, TaskPeople, TaskProfileBadge } from '../compone
 import { errorSource } from '../i18n/translate';
 import { useTranslation } from '../i18n/provider';
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Alert, Animated, Image, Keyboard, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, Image, Keyboard, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CHAT_COMPOSER_NATIVE_ID, ChatKeyboardFrame, ChatKeyboardGesture } from '../components/ChatKeyboardFrame';
 import { Map as MapIcon, MessageCircle, BookHeart, Settings as SettingsIcon, LocateFixed, Heart, Send, ListTodo, Sparkles, Check, CheckCheck, MapPin, Search, Star, ArrowDown, Reply, Smile, Keyboard as KeyboardIcon, Mic, X } from 'lucide-react-native';
 import { useApp } from '../store';
 import { identifyLocation } from '../lib/locationIdentity';
@@ -54,7 +54,6 @@ import type { DailyMemoryActions } from '../lib/dailyMemoryTypes';
 import DailyMemories from '../features/daily-memories/DailyMemories';
 import { loadSparkReplyWindow, watchSparkOpenTasks } from '../lib/sparkNotes';
 import { selectPinnedTasks } from '../lib/pinnedTasks';
-import { createComposerDismissGesture } from '../lib/chatComposerGesture';
 import { canReportChatMessage, MESSAGE_REPORT_ACTION } from '../lib/chatMessageReport';
 import { chatQuoteExcerpt, createChatReplyGestureHandlers, MESSAGE_REPLY_ACTION, validChatReplyId } from '../lib/chatReply';
 import { taskActions, taskApprovals, taskIsOpen, type TaskAction, type TaskScope } from '../../firebase/functions/src/task-policy';
@@ -66,20 +65,16 @@ export default function Home({ tab }: { tab: 'map' | 'chat' | 'album' }) {
   const { t } = useTranslation();
   const app = useApp();
   const router = useRouter();
-  const { top: safeTop } = useSafeAreaInsets();
   const chatStatus = useChatStatus(tab === 'chat');
-  const avoidsKeyboard = Platform.OS === 'ios' && tab === 'chat';
-  const [keyboardVisible, setKeyboardVisible] = useState(() => Platform.OS === 'ios' && Keyboard.isVisible());
   const [lastKeyboardHeight, setLastKeyboardHeight] = useState<number>();
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
     const remember = (event: import('react-native').KeyboardEvent) => {
       if (event.endCoordinates.height > 0) setLastKeyboardHeight(event.endCoordinates.height);
     };
-    const show = Keyboard.addListener('keyboardWillShow', event => { remember(event); setKeyboardVisible(true); });
+    const show = Keyboard.addListener('keyboardWillShow', remember);
     const didShow = Keyboard.addListener('keyboardDidShow', remember);
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
-    return () => { show.remove(); didShow.remove(); hide.remove(); };
+    return () => { show.remove(); didShow.remove(); };
   }, []);
   const ownProfile = app.data.members.find(member => member.user_id === app.userId);
   const partnerProfile = app.data.members.find(member => member.couple_id === ownProfile?.couple_id && member.user_id !== app.userId);
@@ -116,9 +111,8 @@ export default function Home({ tab }: { tab: 'map' | 'chat' | 'album' }) {
     {(app.preview || backendMode === 'emulator' || /bağlantısı yok|^Bağlantı yok|kota/i.test(app.sync)) && <View style={s.modeBar}><View style={[s.tinyDot, { backgroundColor: C.pink }]} /><Text style={s.modeText}>{app.preview ? t("ÖNİZLEME · Örnek kişiler ve konumlar, canlı değil") : backendMode === 'emulator' ? t("FIREBASE EMÜLATÖRÜ · Yerel test · bulut değil") : t(app.sync)}</Text></View>}
     {!!app.error && <Pressable accessibilityRole="button" accessibilityLabel={t("Uyarıyı kapat")} onPress={() => app.setError('')} style={{ paddingHorizontal: 24, paddingVertical: 10, backgroundColor: C.pale }}><Body style={{ color: C.pink }}>{t(app.error)} ×</Body></Pressable>}
   </>;
-  // The root SafeAreaView supplies the top inset; keyboard screenY uses window coordinates.
-  return <KeyboardAvoidingView style={s.screen} enabled={avoidsKeyboard}
-    behavior={avoidsKeyboard ? 'padding' : undefined} keyboardVerticalOffset={avoidsKeyboard ? safeTop : 0}>
+  const navigation = <View style={s.nav}>{([{ id: 'map', title: t("Konum"), icon: MapIcon }, { id: 'chat', title: t("Sohbet"), icon: MessageCircle }, { id: 'album', title: t("Anılar"), icon: BookHeart }] as const).map(item => <Pressable key={item.id} testID={`home-tab-${item.id}`} accessibilityRole="tab" accessibilityState={{ selected: tab === item.id }} accessibilityLabel={item.title} onPress={() => setTab(item.id)} style={s.navItem}><View style={[s.navIcon, tab === item.id && { backgroundColor: C.action }]}><item.icon size={21} strokeWidth={1.6} color={tab === item.id ? '#FFF' : C.muted} /></View><Text style={{ color: tab === item.id ? C.pink : C.muted, fontSize: 10, fontWeight: tab === item.id ? '600' : '400' }}>{item.title}</Text></Pressable>)}</View>;
+  return <ChatKeyboardFrame navigation={navigation} interactive={tab === 'chat'}>
     {tab !== 'chat' && <><PageHeader title={tab === 'map' ? t("Konum") : t("Anılar")}
       subtitle={t("İkinize özel alan")} profile={profile} />{notice}</>}
     {tab === 'map' && <View style={{ flex: 1 }}>
@@ -145,8 +139,7 @@ export default function Home({ tab }: { tab: 'map' | 'chat' | 'album' }) {
     </View>}
     {tab === 'chat' && <Chat key={JSON.stringify([app.preview, app.userId, app.coupleId])} keyboardHeight={lastKeyboardHeight} status={chatStatus.label} partnerTyping={chatStatus.typing} profile={profile} notice={notice} />}
     {tab === 'album' && <DailyMemories key={`${app.userId}:${app.coupleId ?? ""}`} pairId={app.coupleId ?? undefined} userId={app.userId} preview={app.preview} members={app.data.members} cloud={app as Partial<DailyMemoryActions>} />}
-    {(!avoidsKeyboard || !keyboardVisible) && <View style={s.nav}>{([{ id: 'map', title: t("Konum"), icon: MapIcon }, { id: 'chat', title: t("Sohbet"), icon: MessageCircle }, { id: 'album', title: t("Anılar"), icon: BookHeart }] as const).map(item => <Pressable key={item.id} testID={`home-tab-${item.id}`} accessibilityRole="tab" accessibilityState={{ selected: tab === item.id }} accessibilityLabel={item.title} onPress={() => setTab(item.id)} style={s.navItem}><View style={[s.navIcon, tab === item.id && { backgroundColor: C.action }]}><item.icon size={21} strokeWidth={1.6} color={tab === item.id ? '#FFF' : C.muted} /></View><Text style={{ color: tab === item.id ? C.pink : C.muted, fontSize: 10, fontWeight: tab === item.id ? '600' : '400' }}>{item.title}</Text></Pressable>)}</View>}
-  </KeyboardAvoidingView>;
+  </ChatKeyboardFrame>;
 }
 function PageHeader({ title, subtitle, profile, tools, chat, chatStatus, partnerAvatar }: {
   title: string; subtitle?: string; profile: React.ReactNode; tools?: React.ReactNode;
@@ -185,24 +178,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   const s = makes(C);
 
   const typing = useTypingEmitter();
-  const dismissDrag = useMemo(() => {
-    const drag = createComposerDismissGesture();
-    // Keep the responder mounted through keyboard layout changes. Never arm
-    // the touch which opened the keyboard, before iOS's keyboardDidShow.
-    return PanResponder.create({
-      onStartShouldSetPanResponderCapture: (event) => {
-        drag.begin(Platform.OS === 'ios' && Keyboard.isVisible(), event.nativeEvent.touches.length);
-        return false;
-      },
-      onMoveShouldSetPanResponderCapture: (_event, gesture) => drag.shouldCapture(gesture),
-      onPanResponderGrant: () => {
-        drag.end();
-        Keyboard.dismiss();
-      },
-      onPanResponderEnd: drag.end,
-      onPanResponderTerminate: drag.end,
-    });
-  }, []);
+  const [composerHeight, setComposerHeight] = useState(0);
   const { t,language } = useTranslation();
   const taskLabels=taskBoardLabels(language);
   const router = useRouter();
@@ -620,6 +596,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
           convertTaskToMemory&&<Button title={t("Anıya dönüştür")} icon={BookHeart} secondary busy={!!completing[item.id]}
             onPress={()=>onConvertTask(item)} />)}
       </>}/>}
+    <ChatKeyboardGesture composerHeight={composerHeight}>
     <View style={{flex:1}}>
     <ScrollView key={history?.anchor ?? 'latest'} ref={scroll} onLayout={event => { if (!history) receipts.resize(event.nativeEvent.layout.height); }}
       onContentSizeChange={(_width, height) => {
@@ -644,7 +621,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
       <ArrowDown size={19} color={C.pink}/>
     </Pressable>}
     </View>
-    <View testID="chat-composer" collapsable={false} style={s.composer} {...(!stickerOpen ? dismissDrag.panHandlers : {})}>
+    <View testID="chat-composer" collapsable={false} style={s.composer} onLayout={event => { if (!stickerOpen) setComposerHeight(event.nativeEvent.layout.height); }}>
       {reply && reply.pairId === conversation && <View testID="chat-reply-preview" style={s.replyPreview}>
         <View style={s.replyPreviewContent}>
           <Text style={s.replyLabel}>{t("Yanıtlanan mesaj")}</Text>
@@ -658,7 +635,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
         {canPhoto && <PrivatePhotoPicker camera key={`photo:${app.userId}:${conversation}`} disabled={busy}
           showViewOnce={!replySource} onSelect={(p,description)=>sendPhoto(p,false,description)} onSelectOnce={!replySource && oncePhotoAvailable() ? sendOnce : undefined} />}
         <View style={s.messageField}>
-          <TextInput ref={composerInput} testID="chat-compose-input" accessibilityLabel={t("Mesaj")}
+          <TextInput ref={composerInput} nativeID={CHAT_COMPOSER_NATIVE_ID} testID="chat-compose-input" accessibilityLabel={t("Mesaj")}
             style={s.messageInput} placeholder={t("İçinden geçen bir şey…")} placeholderTextColor={C.muted}
             value={body} onFocus={() => setStickerOpen(false)} maxLength={2000} onBlur={typing.stop} onChangeText={value => { draftVersion.current++; setBody(value); typing.note(Boolean(value.trim())); }} multiline />
           {canSticker && <Pressable testID="chat-sticker-toggle" accessibilityRole="button"
@@ -686,7 +663,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
         && <ChatMessageEditor key={editingMessage.message.id} body={editingMessage.message.body}
           cancel={()=>setEditingMessage(undefined)}
           save={async next=>{ await call('editChatMessage',{id:editingMessage.message.id,expectedPairId:editingMessage.pairId,body:next}); }} /> }
-  </View></View></>;
+  </View></ChatKeyboardGesture></View></>;
 }
 function VoiceMessageAvatar({members,authorId}:{members:readonly Member[]; authorId:string}) {
   const sender = members.find(member => member.user_id === authorId);

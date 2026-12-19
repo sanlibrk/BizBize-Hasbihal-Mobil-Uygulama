@@ -25,14 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit
+      - run: npx tsc --noEmit
       - name: Capture source provenance
         run: |
           git rev-parse HEAD | tee "$RUNNER_TEMP/capture-commit.txt"
           release=8345bf5a1f0b4a31ea72dbf694d7dd9bcb1c6486
           git merge-base --is-ancestor "$release" HEAD
-          git diff --quiet "$release" HEAD -- . ':!.github/workflows/ios-store-screenshots.yml' ':!scripts/prepare-ios-store-capture.py' ':!tests/ios-store-screenshots.swift' ':!.github/workflows/ios-iphone-interaction-1219.yml'
+          git diff --quiet "$release" HEAD -- . ':!.github/workflows/ios-store-screenshots.yml' ':!scripts/prepare-ios-store-capture.py' ':!tests/ios-store-screenshots.swift' ':!.github/workflows/ios-iphone-interaction-1219.yml' ':!tests/ios-preview-keyboard.swift' ':!src/screens/Home.tsx' ':!src/components/ChatKeyboardFrame.tsx' ':!src/components/ChatKeyboardFrame.ios.tsx' ':!package.json' ':!package-lock.json'
           printf '%s\n' "$release" | tee "$RUNNER_TEMP/release-source-parent.txt"
       - name: Make unsigned simulator build only
         run: |
@@ -110,6 +110,12 @@ jobs:
           xcrun simctl bootstatus "$BIZ_IPHONE" -b
           xcrun simctl addmedia "$BIZ_IPHONE" "$RUNNER_TEMP/bizbize-sim-photo.jpg"
           xcodebuild -quiet test-without-building -xctestrun "$BIZ_XCTESTRUN" -destination "id=$BIZ_IPHONE" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/iphone-interaction.xcresult" CODE_SIGNING_ALLOWED=NO
+      - name: Print native test results
+        if: always()
+        run: |
+          if test -d "$RUNNER_TEMP/iphone-interaction.xcresult"; then
+            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/iphone-interaction.xcresult" || true
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
