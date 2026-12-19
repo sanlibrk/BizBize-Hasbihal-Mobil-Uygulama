@@ -1,4 +1,5 @@
 import ExpoModulesCore
+import Foundation
 import UIKit
 import ImageIO
 
@@ -8,6 +9,13 @@ public final class BizPhotoEditorModule: Module {
   @MainActor private weak var onceViewer: OncePhotoViewer?
   public func definition() -> ModuleDefinition {
     Name("BizPhotoEditor")
+    Function("runsOnMac") {
+      #if targetEnvironment(macCatalyst)
+      return true
+      #else
+      return ProcessInfo.processInfo.isiOSAppOnMac
+      #endif
+    }
     Function("supportsOncePhoto") { (origin: String) in OncePhotoTransport.available(origin) }
     AsyncFunction("sendTimedOncePhoto") { (origin: String, token: String, pair: String, id: String, encoded: String, seconds: Int) in
       guard encoded.utf8.count <= 160_000 else { throw OncePhotoTransport.Failure.unavailable }

@@ -1,3 +1,5 @@
+import { runsOnAppleDesktop } from '../lib/appleDesktop';
+import { macStickerPanelHeight } from '../lib/macWindowLayout';
 import { useColors } from './AppearanceProvider';
 import type { ThemeColors } from '../lib/themePreferences';
 import React, { memo, useMemo, useRef, useState } from 'react';
@@ -178,16 +180,16 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
     ['official','Rex & Teddy','Rex & Teddy','Rex & Teddy'],
     ['mine','Benimkiler','My stickers','Meine Sticker'],
   ] as const;
-  return <View testID="chat-sticker-panel" style={[styles.panel,{height:dragHeight??heights[mode]}]}>
+  return <View testID="chat-sticker-panel" style={[styles.panel,{height:runsOnAppleDesktop ? macStickerPanelHeight(height) : (dragHeight??heights[mode])}]}>
     {/* Resize from the existing top row; only this row claims vertical drags. */}
-    <View style={styles.sourceRow} {...panelEdge.panHandlers} testID="chat-sticker-top-edge">
+    <View style={styles.sourceRow} {...(!runsOnAppleDesktop ? panelEdge.panHandlers : {})} testID="chat-sticker-top-edge">
     <View accessibilityRole="tablist" style={styles.tabs}>
       {sources.filter(([id])=>id!=='mine'||personal).map(([id,...labels])=>
         <Pressable key={id} testID={id==='recent'?'chat-sticker-tab-recent':'chat-sticker-source-'+id}
           onPress={()=>{setQuery('');setSource(id);setCreateRequest(0);}}
           accessibilityRole="tab" accessibilityState={{selected:id===source}} accessibilityLabel={labels[locale]}
-          accessibilityActions={id===source ? resizeActions : undefined}
-          onAccessibilityAction={id===source ? event=>{
+          accessibilityActions={!runsOnAppleDesktop && id===source ? resizeActions : undefined}
+          onAccessibilityAction={!runsOnAppleDesktop && id===source ? event=>{
             if(event.nativeEvent.actionName==='expand') setMode('expanded');
             if(event.nativeEvent.actionName==='collapse') {
               if(mode==='expanded') setMode('compact'); else onDismiss?.();
@@ -208,7 +210,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
         <Pressable accessibilityRole="button" accessibilityLabel={searchLabel} onPress={()=>queryInput.current?.focus()} style={styles.searchButton}>
           <Search size={16} color={C.muted}/>
         </Pressable>
-        <TextInput ref={queryInput} returnKeyType="search" testID="chat-sticker-search" style={styles.query} accessibilityLabel={searchLabel} placeholder={searchLabel}
+        <TextInput ref={queryInput} showSoftInputOnFocus={runsOnAppleDesktop ? false : undefined} returnKeyType="search" testID="chat-sticker-search" style={styles.query} accessibilityLabel={searchLabel} placeholder={searchLabel}
           placeholderTextColor={C.muted} value={query} onChangeText={value=>{setQuery(value);if(source==='official')setTab('all');}}
           autoCapitalize="none" autoCorrect={false} maxLength={80}/>
       </View>}

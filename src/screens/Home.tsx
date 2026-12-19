@@ -1,3 +1,5 @@
+import { runsOnAppleDesktop } from '../lib/appleDesktop';
+import { MAC_SIDEBAR_WIDTH, macWindowLayout } from '../lib/macWindowLayout';
 import { deliveryStage } from '../lib/deliveryPolicy';
 import { ChatTaskBoard } from '../components/ChatTaskBoard';
 import { taskBoardAuthors, taskBoardSections } from '../lib/taskBoard';
@@ -33,10 +35,10 @@ import { PairAvatar, TaskMascot, TaskPeople, TaskProfileBadge } from '../compone
 import { errorSource } from '../i18n/translate';
 import { useTranslation } from '../i18n/provider';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Alert, Animated, Image, Keyboard, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, Image, Keyboard, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Map as MapIcon, MessageCircle, BookHeart, Settings as SettingsIcon, LocateFixed, Heart, Send, ListTodo, Sparkles, Check, CheckCheck, MapPin, Search, Star, ArrowDown, Reply, Smile, Keyboard as KeyboardIcon, Mic, X } from 'lucide-react-native';
+import { Map as MapIcon, MessageCircle, BookHeart, Settings as SettingsIcon, LocateFixed, Heart, Send, ListTodo, Sparkles, Check, CheckCheck, MapPin, Search, Star, ArrowDown, Reply, Smile, Keyboard as KeyboardIcon, Mic, X, Ellipsis } from 'lucide-react-native';
 import { useApp } from '../store';
 import { identifyLocation } from '../lib/locationIdentity';
 import { requestLocationFocus, resolveLocationFocus, sharedLocationFor } from '../lib/locationFocus';
@@ -66,11 +68,13 @@ export default function Home({ tab }: { tab: 'map' | 'chat' | 'album' }) {
   const router = useRouter();
   const { top: safeTop } = useSafeAreaInsets();
   const chatStatus = useChatStatus(tab === 'chat');
-  const avoidsKeyboard = Platform.OS === 'ios' && tab === 'chat';
+  const { width } = useWindowDimensions();
+  const desktop = macWindowLayout(runsOnAppleDesktop, width);
+  const avoidsKeyboard = desktop.mobileKeyboardGestures && Platform.OS === 'ios' && tab === 'chat';
   const [keyboardVisible, setKeyboardVisible] = useState(() => Platform.OS === 'ios' && Keyboard.isVisible());
   const [lastKeyboardHeight, setLastKeyboardHeight] = useState<number>();
   useEffect(() => {
-    if (Platform.OS !== 'ios') return;
+    if (Platform.OS !== 'ios' || runsOnAppleDesktop) return;
     const remember = (event: import('react-native').KeyboardEvent) => {
       if (event.endCoordinates.height > 0) setLastKeyboardHeight(event.endCoordinates.height);
     };
@@ -115,7 +119,7 @@ export default function Home({ tab }: { tab: 'map' | 'chat' | 'album' }) {
     {!!app.error && <Pressable accessibilityRole="button" accessibilityLabel={t("Uyarıyı kapat")} onPress={() => app.setError('')} style={{ paddingHorizontal: 24, paddingVertical: 10, backgroundColor: C.pale }}><Body style={{ color: C.pink }}>{t(app.error)} ×</Body></Pressable>}
   </>;
   // The root SafeAreaView supplies the top inset; keyboard screenY uses window coordinates.
-  return <KeyboardAvoidingView style={s.screen} enabled={avoidsKeyboard}
+  return <KeyboardAvoidingView style={[s.screen, desktop.sidebar && { paddingStart: desktop.sidebarInset }]} enabled={avoidsKeyboard}
     behavior={avoidsKeyboard ? 'padding' : undefined} keyboardVerticalOffset={avoidsKeyboard ? safeTop : 0}>
     {tab !== 'chat' && <><PageHeader title={tab === 'map' ? t("Konum") : t("Anılar")}
       subtitle={t("İkinize özel alan")} profile={profile} />{notice}</>}
@@ -143,7 +147,22 @@ export default function Home({ tab }: { tab: 'map' | 'chat' | 'album' }) {
     </View>}
     {tab === 'chat' && <Chat key={JSON.stringify([app.preview, app.userId, app.coupleId])} keyboardHeight={lastKeyboardHeight} status={chatStatus.label} partnerTyping={chatStatus.typing} profile={profile} notice={notice} />}
     {tab === 'album' && <DailyMemories key={`${app.userId}:${app.coupleId ?? ""}`} pairId={app.coupleId ?? undefined} userId={app.userId} preview={app.preview} members={app.data.members} cloud={app as Partial<DailyMemoryActions>} />}
-    {(!avoidsKeyboard || !keyboardVisible) && <View style={s.nav}>{([{ id: 'map', title: t("Konum"), icon: MapIcon }, { id: 'chat', title: t("Sohbet"), icon: MessageCircle }, { id: 'album', title: t("Anılar"), icon: BookHeart }] as const).map(item => <Pressable key={item.id} testID={`home-tab-${item.id}`} accessibilityRole="tab" accessibilityState={{ selected: tab === item.id }} accessibilityLabel={item.title} onPress={() => setTab(item.id)} style={s.navItem}><View style={[s.navIcon, tab === item.id && { backgroundColor: C.action }]}><item.icon size={21} strokeWidth={1.6} color={tab === item.id ? '#FFF' : C.muted} /></View><Text style={{ color: tab === item.id ? C.pink : C.muted, fontSize: 10, fontWeight: tab === item.id ? '600' : '400' }}>{item.title}</Text></Pressable>)}</View>}
+    {(!avoidsKeyboard || !keyboardVisible) && <View style={[s.nav, desktop.sidebar && s.desktopNav]}>
+      {([{ id: 'map', title: t("Konum"), icon: MapIcon }, { id: 'chat', title: t("Sohbet"), icon: MessageCircle }, { id: 'album', title: t("Anılar"), icon: BookHeart }] as const).map(item => {
+        const selected = tab === item.id;
+        return <Pressable key={item.id} testID={`home-tab-${item.id}`} accessibilityRole="tab"
+          accessibilityState={{ selected }} accessibilityLabel={item.title} onPress={() => setTab(item.id)}
+          style={[s.navItem, desktop.sidebar && s.desktopNavItem]}>
+          <View style={[s.navIcon, selected && { backgroundColor: C.action }]}>
+            <item.icon size={21} strokeWidth={1.6} color={selected ? '#FFF' : C.muted} />
+          </View>
+          <Text numberOfLines={desktop.sidebar ? 1 : undefined} style={[
+            { color: selected ? C.pink : C.muted, fontSize: desktop.sidebar ? 13 : 10, fontWeight: selected ? '600' : '400' },
+            desktop.sidebar && s.desktopNavLabel,
+          ]}>{item.title}</Text>
+        </Pressable>;
+      })}
+    </View>}
   </KeyboardAvoidingView>;
 }
 function PageHeader({ title, subtitle, profile, tools, chat, chatStatus, partnerAvatar }: {
@@ -252,7 +271,8 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
     return () => cancelAnimationFrame(frame);
   }, [stickerOpen]);
   const dismissStickers = () => {
-    if (!composerInput.current?.isFocused()) Keyboard.dismiss();
+    if (runsOnAppleDesktop) focusAfterStickers.current = true;
+    else if (!composerInput.current?.isFocused()) Keyboard.dismiss();
     setStickerOpen(false);
   };
   const [taskSnapshot, setTaskSnapshot] = useState<Message[]>();
@@ -520,7 +540,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   };
   const toggleStickers = () => {
     if (stickerOpen) { focusAfterStickers.current = true; setStickerOpen(false); }
-    else { focusAfterStickers.current = false; typing.stop(); Keyboard.dismiss(); setStickerOpen(true); }
+    else { focusAfterStickers.current = false; typing.stop(); if (!runsOnAppleDesktop) Keyboard.dismiss(); setStickerOpen(true); }
   };
   const send = async () => {
     if (pending.current || !body.trim()) return;
@@ -608,7 +628,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
         const next=atBottom.current ? distance<130 : distance<65;
         if(!history&&next!==atBottom.current){atBottom.current=next;setShowLatest(!next);}
         if (!history) receipts.scrolling(contentOffset.y, layoutMeasurement.height); }}
-      scrollEventThrottle={32} keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'} alwaysBounceVertical={Platform.OS === 'ios' ? true : undefined} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: showTypingBubble ? 36 : 14, gap: 8, flexGrow: 1 }}>
+      scrollEventThrottle={32} keyboardDismissMode={Platform.OS === 'ios' && !runsOnAppleDesktop ? 'interactive' : 'none'} alwaysBounceVertical={Platform.OS === 'ios' ? true : undefined} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: showTypingBubble ? 36 : 14, gap: 8, flexGrow: 1 }}>
     {hiddenMessages.ready && chatMessages.length === 0 && <Empty title={t("İlk merhabayı sen söyle")} text={t("Bir mesaj gönder veya birlikte yapacağınız küçük bir görev paylaş.")} icon={MessageCircle} />}
     {rows}
   </ScrollView>
@@ -621,7 +641,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
       <ArrowDown size={19} color={C.pink}/>
     </Pressable>}
     </View>
-    <View testID="chat-composer" collapsable={false} style={s.composer} {...(!stickerOpen ? dismissDrag.panHandlers : {})}>
+    <View testID="chat-composer" collapsable={false} style={s.composer} {...(!runsOnAppleDesktop && !stickerOpen ? dismissDrag.panHandlers : {})}>
       {reply && reply.pairId === conversation && <View testID="chat-reply-preview" style={s.replyPreview}>
         <View style={s.replyPreviewContent}>
           <Text style={s.replyLabel}>{t("Yanıtlanan mesaj")}</Text>
@@ -636,12 +656,14 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
           showViewOnce={!replySource} onSelect={(p,description)=>sendPhoto(p,false,description)} onSelectOnce={!replySource && oncePhotoAvailable() ? sendOnce : undefined} />}
         <View style={s.messageField}>
           <TextInput ref={composerInput} testID="chat-compose-input" accessibilityLabel={t("Mesaj")}
+            showSoftInputOnFocus={runsOnAppleDesktop ? false : undefined}
             style={s.messageInput} placeholder={t("İçinden geçen bir şey…")} placeholderTextColor={C.muted}
             value={body} onFocus={() => setStickerOpen(false)} maxLength={2000} onBlur={typing.stop} onChangeText={value => { draftVersion.current++; setBody(value); typing.note(Boolean(value.trim())); }} multiline />
           {canSticker && <Pressable testID="chat-sticker-toggle" accessibilityRole="button"
-            accessibilityLabel={t(stickerOpen ? "Klavyeyi aç" : "Sticker’ları aç")} accessibilityState={{ expanded: stickerOpen }}
+            accessibilityLabel={t(stickerOpen ? (runsOnAppleDesktop ? "Kapat" : "Klavyeyi aç") : "Sticker’ları aç")} accessibilityState={{ expanded: stickerOpen }}
             onPress={toggleStickers} style={s.taskToggle}>
-            {stickerOpen ? <KeyboardIcon size={22} color={C.pink} /> : <Smile size={22} color={C.pink} />}
+            {stickerOpen ? (runsOnAppleDesktop ? <X size={22} color={C.pink} /> : <KeyboardIcon size={22} color={C.pink} />)
+              : <Smile size={22} color={C.pink} />}
           </Pressable>}
         </View>
         {canVoice && <VoiceComposer compact hideIdle={hasText} key={`${app.userId}:${conversation}`}
@@ -739,6 +761,8 @@ const ChatRow = memo(function ChatRow({
   const copy = () => {
     if (copyText !== undefined) void setStringAsync(copyText).catch(()=>{});
   };
+  const hasMessageActions = reportable || canReply || deletable || editable || hideable || canStar
+    || canJumpQuote || copyText !== undefined;
   const openMessageMenu = () => { setMutationWindowElapsed(false); setMessageMenu(true); };
   const messageId = message.id;
   const jumpQuote=()=>{if(canJumpQuote&&message.reply_to)onJump(message.reply_to);};
@@ -766,8 +790,8 @@ const ChatRow = memo(function ChatRow({
     onMeasure(message.id, y, height);
   }}
     style={{ alignSelf: me ? 'flex-end' : 'flex-start', maxWidth: '88%', gap: 5 }}>
-    <View {...(canReply ? replyDrag.panHandlers : {})} collapsable={false}>
-      {canReply && <Animated.View pointerEvents="none" accessible={false} style={[s.swipeReplyIcon, { opacity: replyOpacity }]}>
+    <View {...(canReply && !runsOnAppleDesktop ? replyDrag.panHandlers : {})} collapsable={false}>
+      {canReply && !runsOnAppleDesktop && <Animated.View pointerEvents="none" accessible={false} style={[s.swipeReplyIcon, { opacity: replyOpacity }]}>
         <Reply size={18} color={C.pink} />
       </Animated.View>}
       <Animated.View style={[s.bubble, canReply && { transform: [{ translateX: replyOffset }] }, { backgroundColor: sticker ? 'transparent' : me ? C.pale : C.white, borderColor: sticker ? 'transparent' : C.line, borderBottomRightRadius: me ? 5 : 19, borderBottomLeftRadius: me ? 19 : 5 }, highlighted && {borderColor:C.pink,borderWidth:2}]}>
@@ -781,7 +805,7 @@ const ChatRow = memo(function ChatRow({
           <Text style={s.replyText} numberOfLines={2}>{quotedBody ? chatQuoteExcerpt(quotedBody) : t("Orijinal mesaj burada görüntülenemiyor.")}</Text>
         </View>
       </Pressable>}
-      {reportable || canReply || deletable || editable || hideable || canStar || canJumpQuote || copyText !== undefined
+      {hasMessageActions
         ? <Pressable style={s.bubbleText} onLongPress={openMessageMenu} delayLongPress={450}
           accessible accessibilityRole="text" accessibilityLabel={sticker ? stickerLabel(sticker,language) : undefined}
           accessibilityActions={[
@@ -828,6 +852,11 @@ const ChatRow = memo(function ChatRow({
     ]} />}
     {!removed && starred && <Star accessibilityLabel={t('Yıldızlı')} accessible size={11} fill={C.pink} color={C.pink} style={{alignSelf:me?'flex-end':'flex-start'}}/>}
     <View style={{flexDirection:'row',alignItems:'center',alignSelf:me?'flex-end':'flex-start',gap:3}}>
+      {runsOnAppleDesktop && hasMessageActions && <Pressable
+        testID={`desktop-message-options-${messageId}`} accessibilityRole="button"
+        accessibilityLabel={t("Mesaj seçenekleri")} onPress={openMessageMenu} style={s.desktopMessageAction}>
+        <Ellipsis color={C.muted} size={18} />
+      </Pressable>}
       <Text style={{color:C.muted,fontSize:9}}>{stamp}{!removed && message.edited_at ? ' · ' + t("Düzenlendi") : ''}</Text>
       {!removed && stage && <View testID={`chat-${stage}-receipt`} accessible
         accessibilityLabel={t(stage === 'read' ? 'Okundu' : stage === 'delivered' ? 'Ulaştı' : 'İletildi')}>
@@ -839,6 +868,11 @@ const ChatRow = memo(function ChatRow({
 });
 const makes = (C: ThemeColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.cream },
+  desktopNav: { position: 'absolute', top: 0, bottom: 0, start: 0, width: MAC_SIDEBAR_WIDTH,
+    flexDirection: 'column', borderTopWidth: 0, borderEndWidth: 1, paddingHorizontal: 10, paddingVertical: 14, gap: 8 },
+  desktopNavItem: { flex: 0, flexDirection: 'row', paddingEnd: 5, gap: 7 },
+  desktopNavLabel: { flexShrink: 1, minWidth: 0 },
+  desktopMessageAction: { width: 34, minHeight: 30, alignItems: 'center', justifyContent: 'center' },
   typingBubble: { position: 'absolute', bottom: 5, left: 16, minHeight: 26, flexDirection: 'row',
     alignItems: 'center', gap: 3, paddingHorizontal: 9, borderRadius: 13, borderBottomLeftRadius: 4,
     backgroundColor: C.white, borderColor: C.line, borderWidth: StyleSheet.hairlineWidth },
