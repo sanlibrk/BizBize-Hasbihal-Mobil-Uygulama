@@ -315,11 +315,15 @@ export async function sparkCall(name: string, args: Record<string, unknown>): Pr
           : process.env.EXPO_PUBLIC_FIREBASE_RELEASE_PUSH_QUEUE === '1' && projectId === 'biz-bize-65c02' ? 'pushReleaseQueue'
           : process.env.EXPO_PUBLIC_FIREBASE_PILOT_QUEUE === '1'
             && /^biz-bize-push-pilot-[a-z0-9]{4,10}$/.test(projectId ?? '') ? 'pushPilotQueue' : null;
+        const mediaKind = queue === 'pushReleaseQueue' && process.env.EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS === '1'
+          ? (sticker || photoSticker ? 'sticker' : voice ? 'voice' : photo ? 'photo' : undefined)
+          : undefined;
         await commitChatMessage(() => setDoc(messageRef, message), queue && recipient ? () => {
           const batch = writeBatch(db());
           batch.set(messageRef, {...message, push_queued_at:serverTimestamp()});
           batch.set(doc(db(), queue, String(args.id)), {
             pair_id:room.pid, sender:uid, recipient, queued_at:serverTimestamp(),
+            ...(mediaKind ? {media_kind:mediaKind} : {}),
           });
           return batch.commit();
         } : undefined, () => services().auth.currentUser?.uid === uid);

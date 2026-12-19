@@ -21,7 +21,10 @@ export class ChatPushRelease extends DurableObject {
       ...JSON.parse(env.RELEASE_FIREBASE_CLIENT), mode:'release', projectId:RELEASE_PROJECT,
     });
     const handlers = makeClientQueue({
-      projectId:RELEASE_PROJECT, allowContentPreview:env.BIZ_PUSH_CONTENT_PREVIEW_ENABLED === 'true', mode:'release', getIdToken, storage:ctx.storage, transport,
+      projectId:RELEASE_PROJECT, allowContentPreview:env.BIZ_PUSH_CONTENT_PREVIEW_ENABLED === 'true',
+      allowMediaLabels:env.BIZ_PUSH_MEDIA_LABELS_ENABLED === 'true',
+      mediaLabelsPilotPair:env.BIZ_PUSH_MEDIA_LABELS_PILOT_PAIR,
+      mediaLabelsAllPairs:env.BIZ_PUSH_MEDIA_LABELS_ALL_PAIRS === 'true', mode:'release', getIdToken, storage:ctx.storage, transport,
     });
     this.job = createPilotAlarm({storage:ctx.storage, enabled:()=>enabled(env), ...handlers});
   }

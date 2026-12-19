@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRequire } from 'node:module';
@@ -37,21 +38,23 @@ const event={name:root+'/pushReleaseQueue/'+messageId,fields:{
   pair_id:str(pairId),sender:str(sender),recipient:str(recipient),queued_at:time(now-3000),
 }};
 const paths={ preview:'/sparkPairs/'+pairId+'/messages/'+messageId, device:'/sparkPushDevices/'+recipient, event:'/pushReleaseQueue/'+messageId };
-async function simulate({flag=true,oldConsent=now-4000,changed=false,blocked=false,denied=false,extra=false,replaced=false,edited=false,tone,latestTone,inactive=false}={}){
+async function simulate({flag=true,oldConsent=now-4000,changed=false,blocked=false,denied=false,extra=false,replaced=false,edited=false,tone,latestTone,inactive=false,mediaKind,allowMediaLabels=true,mediaLabelsPilotPair=pairId,mediaLabelsAllPairs=false,language='en'}={}){
   const calls=[], sent=[], cache=new Map();
   let deviceCalls=0,eventCalls=0;
   const device={fields:{owner:str(recipient),pair_id:str(pairId),token:str('ExpoPushToken[fixture_123456789]'),
-    registration_id:str(registration),language:str('en'),optedInAt:time(now-6000),expiresAt:time(now+50000),
+    registration_id:str(registration),language:str(language),optedInAt:time(now-6000),expiresAt:time(now+50000),
     platform:str('ios'),optIn:{booleanValue:!inactive},sessionActive:{booleanValue:true},
     ...(tone ? {soundPreference:str(tone)} : {}),
     ...(oldConsent===null?{}:{contentPreviewAt:time(oldConsent)}),
   }};
-  const gateway=makeClientQueue({projectId,mode:'release',allowContentPreview:flag,getIdToken:async()=>'synthetic',
+  const gateway=makeClientQueue({projectId,mode:'release',allowContentPreview:flag,allowMediaLabels,mediaLabelsPilotPair,mediaLabelsAllPairs,getIdToken:async()=>'synthetic',
     storage:{get:async key=>cache.get(key),put:async(key,value)=>cache.set(key,value)},now:()=>now,
     transport:{send:async payload=>void sent.push(payload)},fetcher:async(url,options)=>{
       const parsed=new URL(url);const path=parsed.pathname.slice(parsed.pathname.indexOf('/documents')+'/documents'.length);
       calls.push(path);
-      if(path===paths.event) return Response.json(event,{status:++eventCalls>2&&blocked?403:200});
+      if(path===paths.event) return Response.json(mediaKind===undefined ? event : {
+        ...event,fields:{...event.fields,media_kind:str(mediaKind)},
+      },{status:++eventCalls>2&&blocked?403:200});
       if(path===':commit'){
         const body=JSON.parse(options.body);
         assert.equal(body.writes[0].update.name,root+'/pushReleaseDispatch/'+messageId);
@@ -127,5 +130,59 @@ test('sound-only release sends each original tone without reading or carrying ch
     assert.equal(Object.hasOwn(sent[0],'sound'),file!==undefined);
     assert.equal(sent[0].body,'You have a new message.');
     assert.equal(calls.includes(paths.preview),false);
+  }
+});
+
+test('opted-in media notices send only a localized label and never fetch the source',async()=>{
+  for(const [mediaKind,label] of [['photo','Fotoğraf gönderdi.'],['voice','Sesli mesaj gönderdi.'],['sticker','Çıkartma gönderdi.']]) {
+    const {result,sent,calls}=await simulate({mediaKind,language:'tr'});
+    assert.equal(result,'accepted-by-transport');
+    assert.equal(sent[0].body,label);
+    assert.ok(!calls.includes(paths.preview));
+  }
+});
+test('inactive consent, disabled labels and malformed media metadata cannot reveal the media type',async()=>{
+  for(const options of [{oldConsent:null},{oldConsent:now-2000},{changed:true},{flag:false},{allowMediaLabels:false},{mediaLabelsPilotPair:'AACCBB123456'}]){
+    const {sent,calls}=await simulate({mediaKind:'photo',...options});
+    assert.equal(sent[0].body,'You have a new message.');
+    assert.ok(!calls.includes(paths.preview));
+  }
+  assert.equal((await simulate({mediaKind:'view_once'})).result,'skipped');
+  assert.equal((await simulate({mediaKind:'photo',blocked:true})).result,'skipped');
+  assert.equal((await simulate({mediaKind:'photo',replaced:true})).result,'skipped');
+});
+
+test('store scope still requires device consent and explicit server media-label activation',async()=>{
+  const opts={mediaKind:'voice',mediaLabelsPilotPair:'AACCBB123456',mediaLabelsAllPairs:true,language:'tr'};
+  const sent=await simulate(opts);
+  assert.equal(sent.sent[0].body,'Sesli mesaj gönderdi.');
+  assert.ok(!sent.calls.includes(paths.preview));
+  for(const gate of [{oldConsent:null},{oldConsent:now-2000},{changed:true},{flag:false},{allowMediaLabels:false},{mediaLabelsAllPairs:'true'}]){
+    const result=await simulate({...opts,...gate});
+    assert.equal(result.sent[0].body,'Yeni mesajın var.');
+    assert.ok(!result.calls.includes(paths.preview));
+  }
+});
+
+test('store package cannot enable media queue fields before the production rollout gates',()=>{
+  const proposed={
+    BIZBIZE_IOS_CHAT_PUSH:'true', BIZBIZE_APNS_ENV:'production', BIZBIZE_PUSH_CONTENT_PREVIEW:'true',
+    BIZBIZE_PUSH_PREVIEW_ROLLOUT_ACKNOWLEDGED:'1', EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS:'1',
+    EXPO_PUBLIC_FIREBASE_PROJECT_ID:'biz-bize-65c02', EXPO_PUBLIC_FIREBASE_PRODUCT:'spark-notes',
+    EXPO_PUBLIC_FIREBASE_USE_EMULATORS:'0', EXPO_PUBLIC_FIREBASE_RELEASE_PUSH_QUEUE:'1',
+    BIZBIZE_IOS_BUNDLE_IDENTIFIER:'com.sanlibrk.bizbize', EAS_PROJECT_ID:'50c9cb19-c56a-4ab0-904f-1f1ffd0a9ab4'
+  };
+  const keys=[...Object.keys(proposed),'BIZBIZE_PUSH_MEDIA_LABELS_ROLLOUT_ACKNOWLEDGED'];
+  const old=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+  try {
+    Object.assign(process.env,proposed);
+    delete process.env.BIZBIZE_PUSH_MEDIA_LABELS_ROLLOUT_ACKNOWLEDGED;
+    assert.throws(()=>config({config:{}}),/Verify deployed media-label Rules and relay/);
+    process.env.BIZBIZE_PUSH_MEDIA_LABELS_ROLLOUT_ACKNOWLEDGED='1';
+    assert.equal(config({config:{}}).extra.bizBizePushContentPreview,true);
+    process.env.BIZBIZE_PUSH_CONTENT_PREVIEW='false';
+    assert.throws(()=>config({config:{}}),/Verify deployed media-label Rules and relay/);
+  } finally {
+    for (const k of keys) old[k]===undefined?delete process.env[k]:process.env[k]=old[k];
   }
 });

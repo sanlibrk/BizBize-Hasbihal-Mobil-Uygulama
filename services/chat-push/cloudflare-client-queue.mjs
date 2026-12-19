@@ -6,9 +6,15 @@ const ID=/^[a-zA-Z0-9_-]{10,128}$/, PAIR=/^[A-F0-9]{12}$/;
 const MID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const TOKEN=/^(ExpoPushToken|ExponentPushToken)\[[A-Za-z0-9_-]{10,200}\]$/;
 const LABEL={tr:'Yeni mesajın var.',en:'You have a new message.',de:'Du hast eine neue Nachricht.'};
+// Fixed labels only: the relay never opens a media message for its label.
+const MEDIA_LABEL={
+  tr:{sticker:'Çıkartma gönderdi.',voice:'Sesli mesaj gönderdi.',photo:'Fotoğraf gönderdi.'},
+  en:{sticker:'Sent a sticker.',voice:'Sent a voice message.',photo:'Sent a photo.'},
+  de:{sticker:'Hat einen Sticker gesendet.',voice:'Hat eine Sprachnachricht gesendet.',photo:'Hat ein Foto gesendet.'},
+};
 const iso=t=>new Date(t).toISOString();
 
-export function makeClientQueue({projectId,mode='pilot',allowContentPreview=false,getIdToken,storage,transport,now=Date.now,fetcher=fetch}){
+export function makeClientQueue({projectId,mode='pilot',allowContentPreview=false,allowMediaLabels=false,mediaLabelsPilotPair,mediaLabelsAllPairs=false,getIdToken,storage,transport,now=Date.now,fetcher=fetch}){
   const {queue,dispatch}=pushScope(projectId,mode);
   const path='projects/'+projectId+'/databases/(default)/documents';
   const root='https://firestore.googleapis.com/v1/'+path;
@@ -28,7 +34,9 @@ export function makeClientQueue({projectId,mode='pilot',allowContentPreview=fals
       recipient=f.recipient?.stringValue, stamp=f.queued_at?.timestampValue;
     if(!PAIR.test(pairId??'') || !ID.test(sender??'') || !ID.test(recipient??'') ||
        sender===recipient || !Number.isFinite(Date.parse(stamp))) return null;
-    return {pairId,sender,recipient,stamp};
+    const mediaKind=f.media_kind?.stringValue;
+    if (Object.hasOwn(f,'media_kind') && !Object.hasOwn(MEDIA_LABEL.tr,mediaKind??'')) return null;
+    return {pairId,sender,recipient,stamp,mediaKind};
   };
   const readPage=async({after,minTime,limit})=>{
     if(!Number.isInteger(limit)||limit<1||limit>2)throw Error('Invalid queue limit');
@@ -55,6 +63,11 @@ export function makeClientQueue({projectId,mode='pilot',allowContentPreview=fals
     if(event?.pairId!==pairId||!Number.isFinite(atMs)||atMs>at||at-atMs>=90_000)return 'skipped';
     const limitKey='quiet:'+createHash('sha256').update(event.recipient).digest('hex');
     if((await storage.get(limitKey)??0)+15_000>at)return 'skipped';
+    const isCurrent=async()=>{
+      const current=await fresh();
+      return current?.pairId===event.pairId && current.sender===event.sender && current.recipient===event.recipient
+        && current.stamp===event.stamp && current.mediaKind===event.mediaKind;
+    };
     const claimWrites=[{
       update:{name:path+'/'+dispatch+'/'+messageId,fields:{}},currentDocument:{exists:false},
       updateTransforms:[{fieldPath:'claimed_at',setToServerValue:'REQUEST_TIME'}],
@@ -72,7 +85,7 @@ export function makeClientQueue({projectId,mode='pilot',allowContentPreview=fals
     const f=device?.fields??{}, token=f.token?.stringValue, lang=f.language?.stringValue;
     if(!TOKEN.test(token??'')||f.owner?.stringValue!==event.recipient||f.pair_id?.stringValue!==pairId||
        !(Date.parse(f.optedInAt?.timestampValue)<=atMs)||!(Date.parse(f.expiresAt?.timestampValue)>now()))return 'skipped';
-    if((await fresh())?.stamp!==event.stamp||now()-atMs>=90_000)return 'skipped';
+    if(!(await isCurrent())||now()-atMs>=90_000)return 'skipped';
     if(mode==='release' && (f.platform?.stringValue!=='ios' || f.optIn?.booleanValue!==true ||
        f.sessionActive?.booleanValue!==true))return 'skipped';
     let preview, sound=f.soundPreference?.stringValue;
@@ -80,7 +93,9 @@ export function makeClientQueue({projectId,mode='pilot',allowContentPreview=fals
     const reg = f.registration_id?.stringValue;
     if (mode==='release' && allowContentPreview && MID.test(reg??'') && Date.parse(consent)<=atMs) {
       const messagePath='/sparkPairs/'+pairId+'/messages/'+messageId;
-      const result=await call(messagePath+'?mask.fieldPaths=body',undefined,true).catch(()=>null);
+      const result=event.mediaKind ? null : await call(messagePath+'?mask.fieldPaths=body',undefined,true).catch(()=>null);
+      const useMediaLabel=Boolean(allowMediaLabels && event.mediaKind && (mediaLabelsAllPairs===true || mediaLabelsPilotPair===pairId));
+      if(useMediaLabel) preview=MEDIA_LABEL[Object.hasOwn(MEDIA_LABEL,lang)?lang:'tr'][event.mediaKind];
       if(result?.name===path+messagePath && typeof result.updateTime==='string' && Object.keys(result.fields??{}).length===1)
         preview=notificationPreview(result.fields?.body?.stringValue);
       if(preview) {
@@ -92,8 +107,8 @@ export function makeClientQueue({projectId,mode='pilot',allowContentPreview=fals
            || !(Date.parse(again?.expiresAt?.timestampValue)>now())) return 'skipped';
         if(again.contentPreviewAt?.timestampValue!==consent) preview=undefined;
         sound=again.soundPreference?.stringValue;
-        if((await fresh())?.stamp!==event.stamp||now()-atMs>=90_000)return 'skipped';
-        if(preview) {
+        if(!(await isCurrent())||now()-atMs>=90_000)return 'skipped';
+        if(preview && !useMediaLabel) {
           // The final check reads only the ID and server version, never another copy of the body.
           const unchanged=await call(messagePath+'?mask.fieldPaths=id',undefined,true).catch(()=>null);
           if(unchanged?.name!==path+messagePath || unchanged.updateTime!==result.updateTime ||

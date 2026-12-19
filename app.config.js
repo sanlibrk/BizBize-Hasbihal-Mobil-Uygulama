@@ -68,6 +68,11 @@ module.exports = ({ config }) => {
     process.env.EXPO_PUBLIC_FIREBASE_USE_EMULATORS === '1' ||
     process.env.EXPO_PUBLIC_FIREBASE_PILOT_QUEUE === '1'
   )) throw new Error('Release notification queue requires the exact signed BizBize production configuration.');
+  if (process.env.EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS === '1' && (
+    !storePush || !pushContentPreview || !spark ||
+    process.env.EXPO_PUBLIC_FIREBASE_RELEASE_PUSH_QUEUE !== '1' ||
+    !liveFirestore || process.env.BIZBIZE_PUSH_MEDIA_LABELS_ROLLOUT_ACKNOWLEDGED !== '1'
+  )) throw new Error('Verify deployed media-label Rules and relay before enabling the store media-label build.');
   if (chatPush && apns !== 'development' && apns !== 'production') {
     throw new Error('Set BIZBIZE_APNS_ENV to match the signed iOS profile before enabling chat push.');
   }
