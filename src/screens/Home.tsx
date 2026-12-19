@@ -1,3 +1,5 @@
+import { ChatMessageHold } from '../components/ChatMessageHold';
+import { canReactToChat, chatReactionsEnabled, chatReactionGroups, nextChatReaction, type ChatReaction } from '../lib/chatReactions';
 import { deliveryStage } from '../lib/deliveryPolicy';
 import { ChatTaskBoard } from '../components/ChatTaskBoard';
 import { taskBoardAuthors, taskBoardSections } from '../lib/taskBoard';
@@ -401,6 +403,20 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   const reportsAvailable = !app.preview && Boolean(app.coupleId);
   const canMutateMessage = chatMessageMutationsEnabled && !app.preview && isSparkNotes && paired && !!conversation;
   const viewerId = app.userId, hideLocal = hiddenMessages.hide;
+  const canReact = chatReactionsEnabled && isSparkNotes && paired && !!conversation && !app.preview;
+  const inFlightReactions=useRef(new Set<string>());
+  const reactToMessage=useCallback((item:Message,emoji:ChatReaction|null)=>{
+    if (!canReact || !conversation || item.couple_id!==conversation || !canReactToChat(item)
+      || inFlightReactions.current.has(item.id)) return;
+    inFlightReactions.current.add(item.id);
+    void call<{reactions:Message['reactions']}>('setChatReaction',{id:item.id,expectedPairId:conversation,emoji}).then(({reactions})=>{
+      if (mounted.current) setHistory(previous=>previous && {...previous,messages:previous.messages.map(row=>
+        row.id===item.id && row.couple_id===conversation ? {...row,reactions} : row)});
+    }).catch(()=>{
+      if (mounted.current) setError(t('Tepki kaydedilemedi.'));
+    }).finally(()=>inFlightReactions.current.delete(item.id));
+  },[canReact,conversation,setError,t]);
+
   const selectEditMessage = useCallback((item: Message) => {
     if (!canMutateMessage || !conversation || item.couple_id !== conversation || !canEditOwnChatMessage(item,viewerId)) return;
     Keyboard.dismiss();
@@ -478,6 +494,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   const rows = useMemo(() => shownMessages.map(message => <ChatRow key={message.id}
     {...message} taskMembers={message.kind === 'task' ? app.data.members : undefined} viewer={app.userId} canReport={reportsAvailable}
     canReply={replyAvailable && !chatMessageDeleted(message) && validChatReplyId(message.id)} onReply={chooseReply}
+    canReact={canReact && canReactToChat(message)} onReact={reactToMessage}
     canMutate={canMutateMessage && message.couple_id === conversation} onEdit={selectEditMessage} onDelete={requestDeleteMessage} onHide={requestHideMessage}
     starred={stars.ids.has(message.id)} canStar={stars.ready && finderEligible(message) && message.couple_id===conversation} onStar={starMessage}
     readByPartner={message.author_id === app.userId && ((app.preview && message.id === 'demo-msg-2') || message.id === receipts.outgoingId || receipts.outgoingHistory?.includes(message.id) === true)}
@@ -499,7 +516,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
       playing={voice.playing === message.id} position={voice.positionFor(message.id)} onSeek={seconds=>voice.seek(message.id,seconds)}
       onPress={() => { if (voiceRecording.current) return; void voice.play(message).catch(() => Alert.alert(t('Sesli mesaj oynatılamadı.'))); }} /> : undefined}
     onMeasure={measureTask} onReport={report} />),
-  [shownMessages, highlighted, shownById, canLoadQuote, hiddenMessages.hidden, app.data.members, app.preview, reportsAvailable, replyAvailable, chooseReply, messagesById, app.userId, measureTask, report, canVoice, voice, t, receipts.outgoingId, receipts.outgoingHistory, canPhoto, conversation, canMutateMessage, selectEditMessage, requestDeleteMessage, requestHideMessage, starMessage, stars.ids, stars.ready, jumpToMessage]);
+  [shownMessages, canReact, reactToMessage, highlighted, shownById, canLoadQuote, hiddenMessages.hidden, app.data.members, app.preview, reportsAvailable, replyAvailable, chooseReply, messagesById, app.userId, measureTask, report, canVoice, voice, t, receipts.outgoingId, receipts.outgoingHistory, canPhoto, conversation, canMutateMessage, selectEditMessage, requestDeleteMessage, requestHideMessage, starMessage, stars.ids, stars.ready, jumpToMessage]);
   const sendSticker = async (sticker: ChatSticker) => {
     if (!canSticker || !conversation || pending.current || voiceRecording.current) return;
     typing.stop();
@@ -678,6 +695,7 @@ type ChatRowProps = Message & {
   onMeasure: (id: string, y: number, height: number) => void;
   readByPartner: boolean; starred:boolean; canStar:boolean; onStar:(id:string)=>void;
   onReport: (id: string) => void;
+  canReact: boolean; onReact: (message:Message,emoji:ChatReaction|null)=>void;
   canMutate: boolean; onEdit: (message:Message) => void; onDelete: (message:Message) => void; onHide: (message:Message) => void;
   onReply: (id: string) => void;
   onJump:(id:string)=>void; canJumpQuote:boolean; highlighted:boolean;
@@ -705,7 +723,7 @@ function TaskActionButtons({ message, uid, busy, onAction }: {
 
 // Scalar message props keep unaffected rows stable even if Firestore re-creates the snapshot objects.
 const ChatRow = memo(function ChatRow({
-  viewer, taskMembers, canReport, canReply, readByPartner, quotedBody, voiceControl, photoControl, onMeasure, onReport, onReply, canMutate, onEdit, onDelete, onHide, starred, canStar, onStar, onJump, canJumpQuote, highlighted, ...message
+  viewer, taskMembers, canReport, canReply, canReact, onReact, readByPartner, quotedBody, voiceControl, photoControl, onMeasure, onReport, onReply, canMutate, onEdit, onDelete, onHide, starred, canStar, onStar, onJump, canJumpQuote, highlighted, ...message
 }: ChatRowProps) {
   const C = useColors();
   const s = makes(C);
@@ -716,6 +734,8 @@ const ChatRow = memo(function ChatRow({
   const sticker = messageSticker(message);
   const stage = deliveryStage(message, viewer, readByPartner);
   const me = message.author_id === viewer;
+  const myReaction=message.reactions && Object.hasOwn(message.reactions,viewer) ? message.reactions[viewer] : undefined;
+  const reactionGroups=canReactToChat(message) ? chatReactionGroups(message.reactions) : [];
   const eventDate = message.created_at;
   const stamp = `${dateLabel(eventDate, language)} · ${new Date(eventDate).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`;
   const reportable = !removed && canReportChatMessage(canReport, viewer, message.author_id, message.id);
@@ -784,12 +804,13 @@ const ChatRow = memo(function ChatRow({
           <Text style={s.replyText} numberOfLines={2}>{quotedBody ? chatQuoteExcerpt(quotedBody) : t("Orijinal mesaj burada görüntülenemiyor.")}</Text>
         </View>
       </Pressable>}
-      {reportable || canReply || deletable || editable || hideable || canStar || canJumpQuote || copyText !== undefined
+      {reportable || canReply || canReact || deletable || editable || hideable || canStar || canJumpQuote || copyText !== undefined
         ? <Pressable style={s.bubbleText} onLongPress={openMessageMenu} delayLongPress={450}
           accessible accessibilityRole="text" accessibilityLabel={sticker ? stickerLabel(sticker,language) : undefined}
           accessibilityActions={[
             ...(canJumpQuote ? [{name:'jump-quote',label:t('Alıntılanan mesaja git')}] : []),
             ...(canStar ? [{name:'star',label:t(starred?'Yıldızı kaldır':'Yıldızla')}] : []),
+            ...(canReact ? [{name:'react',label:t('Emoji tepkisi bırak')}] : []),
             ...(canReply ? [{ name: MESSAGE_REPLY_ACTION, label: t("Yanıtla") }] : []),
             ...(copyText !== undefined ? [{name:MESSAGE_COPY_ACTION,label:t("Kopyala")}] : []),
             ...(editable ? [{name:MESSAGE_EDIT_ACTION,label:t("Mesajı düzenle")}] : []),
@@ -798,7 +819,8 @@ const ChatRow = memo(function ChatRow({
             ...(reportable ? [{ name: MESSAGE_REPORT_ACTION, label: t("Mesajı bildir") }] : []),
           ]}
           onAccessibilityAction={event => {
-            if (event.nativeEvent.actionName === 'star' && canStar) onStar(messageId);
+            if (event.nativeEvent.actionName === 'react' && canReact) openMessageMenu();
+            else if (event.nativeEvent.actionName === 'star' && canStar) onStar(messageId);
             else if (event.nativeEvent.actionName === 'jump-quote') jumpQuote();
             else if (event.nativeEvent.actionName === MESSAGE_COPY_ACTION) copy();
             else if (event.nativeEvent.actionName === MESSAGE_REPORT_ACTION) confirmReport();
@@ -808,8 +830,9 @@ const ChatRow = memo(function ChatRow({
             else if (event.nativeEvent.actionName === MESSAGE_REPLY_ACTION && canReply) onReply(messageId);
           }}>{bubbleText}</Pressable>
         : <View style={s.bubbleText}>{bubbleText}</View>}
-      {!removed && voiceControl}
-      {!removed && photoControl}
+      {!removed && (voiceControl || photoControl) && <ChatMessageHold.Provider value={canReact ? openMessageMenu : undefined}>
+        {voiceControl}{photoControl}
+      </ChatMessageHold.Provider>}
       {!removed && message.photo_bytes && !message.photo_sticker && !message.view_once &&
         message.body !== PHOTO_PLACEHOLDER && <View style={s.bubbleText}><Body>{message.body}</Body></View>}
       {isTask && <View style={s.bubbleTaskActions}>
@@ -819,7 +842,8 @@ const ChatRow = memo(function ChatRow({
       </View>}
       </Animated.View>
     </View>
-    {messageMenu && <ChatMessageActions close={()=>setMessageMenu(false)} entries={[
+    {messageMenu && <ChatMessageActions close={()=>setMessageMenu(false)}
+      reactions={canReact ? {selected:myReaction,pick:emoji=>onReact(message,nextChatReaction(emoji,myReaction))} : undefined} entries={[
       ...(canReply ? [{label:t("Yanıtla"),go:()=>onReply(message.id)}] : []),
       ...(canJumpQuote ? [{label:t('Alıntılanan mesaja git'),go:jumpQuote}] : []),
       ...(canStar ? [{label:t(starred?'Yıldızı kaldır':'Yıldızla'),go:()=>onStar(messageId)}] : []),
@@ -829,6 +853,13 @@ const ChatRow = memo(function ChatRow({
       ...(deletable ? [{label:t("Herkesten sil"),go:()=>onDelete(message),destructive:true}] : []),
       ...(reportable ? [{label:t("Mesajı bildir"),go:confirmReport}] : []),
     ]} />}
+    {reactionGroups.length>0 && <View style={{flexDirection:'row',gap:4,alignSelf:me?'flex-end':'flex-start'}}>
+      {reactionGroups.map(({emoji,count})=><Pressable key={emoji} testID={'chat-reaction-badge-'+message.id}
+        accessibilityRole={canReact ? 'button' : undefined} disabled={!canReact} onPress={openMessageMenu}
+        style={{minHeight:30,borderRadius:15,paddingHorizontal:8,justifyContent:'center',backgroundColor:emoji===myReaction ? C.pale : C.white,borderColor:C.line,borderWidth:1}}>
+        <Text style={{color:C.ink,fontSize:14}}>{emoji}{count>1 ? ' '+count : ''}</Text>
+      </Pressable>)}
+    </View>}
     {!removed && starred && <Star accessibilityLabel={t('Yıldızlı')} accessible size={11} fill={C.pink} color={C.pink} style={{alignSelf:me?'flex-end':'flex-start'}}/>}
     <View style={{flexDirection:'row',alignItems:'center',alignSelf:me?'flex-end':'flex-start',gap:3}}>
       <Text style={{color:C.muted,fontSize:9}}>{stamp}{!removed && message.edited_at ? ' · ' + t("Düzenlendi") : ''}</Text>

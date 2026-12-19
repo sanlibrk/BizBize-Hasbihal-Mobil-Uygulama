@@ -306,7 +306,22 @@ service cloud.firestore {
             && after.diff(before).affectedKeys().hasOnly(['delivered'])
             && after.delivered == true;
         }
-        allow update: if paired(pid) && (canConfirmDeviceDelivery() || (resource.data.kind == 'task' ? (canResolveTask() || canLinkTaskMemory())
+        function canReactToChatMessage() {
+          let before = resource.data;
+          let after = request.resource.data;
+          let previous = before.get('reactions', {});
+          let next = after.get('reactions', {});
+          let members = get(pairPath(pid)).data.members;
+          let others = members.removeAll([me()]);
+          return before.kind == 'text' && before.id == id && before.couple_id == pid
+            && before.author_id in members && !before.keys().hasAny(['deleted_at','view_once'])
+            && others.size() == 1 && canReadPairStatus(pid, others[0])
+            && after.diff(before).affectedKeys().hasOnly(['reactions'])
+            && previous is map && next is map && next.keys().hasOnly(members)
+            && next.diff(previous).affectedKeys().hasOnly([me()])
+            && (!(me() in next) || next[me()] in ['👍','❤️','😂','😮','😢','🙏','🤣','😍','🥰','😘','😊','😁','😅','🤔','😎','🙈','😭','😡','🥺','👏','🙌','🤝','👌','👎','👀','🔥','🎉','✨','💯','💖','💕','🫶','💔','⭐','✅']);
+        }
+        allow update: if paired(pid) && (canReactToChatMessage() || canConfirmDeviceDelivery() || (resource.data.kind == 'task' ? (canResolveTask() || canLinkTaskMemory())
           : ('deleted_at' in request.resource.data ? canTombstoneSentMessage() : canEditSentMessage())));
         allow delete: if ownRecord(pid);
       }

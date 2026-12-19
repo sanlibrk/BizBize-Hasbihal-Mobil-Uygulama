@@ -1,3 +1,4 @@
+import { canReactToChat, chatReactionsEnabled, isChatReaction } from './chatReactions';
 import { PHOTO_CAPTION_LIMIT, photoCaptionEnabled } from './photoCaption';
 import { CHAT_DELETED_BODY, canDeleteOwnChatMessage, canDeleteOwnChatMessageForEveryone, canEditOwnChatMessage, chatMessageMutationsEnabled } from './chatMessageMutation';
 import { personalStickerPhoto } from './personalSticker';
@@ -11,7 +12,7 @@ import { commitChatMessage } from './chatCommit';
 import { textAllowed } from '../../firebase/functions/src/content-safety';
 import { deleteUser } from 'firebase/auth';
 import {
-  Bytes, collection, deleteDoc, deleteField, doc, getDocFromServer, getDocsFromServer, limit, onSnapshot,
+  Bytes, FieldPath, collection, deleteDoc, deleteField, doc, getDocFromServer, getDocsFromServer, limit, onSnapshot,
   orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
@@ -328,6 +329,26 @@ export async function sparkCall(name: string, args: Record<string, unknown>): Pr
           return batch.commit();
         } : undefined, () => services().auth.currentUser?.uid === uid);
         return {};
+      }
+      case 'setChatReaction': {
+        if (!chatReactionsEnabled || (args.emoji !== null && !isChatReaction(args.emoji))
+          || typeof args.id !== 'string' || !validChatReplyId(args.id)) throw new Error('Tepki kaydedilemedi.');
+        const room = await activePair();
+        if (room.pid !== args.expectedPairId || room.pair.members.length !== 2 || services().auth.currentUser?.uid !== uid)
+          throw new Error('Eşleşme sona erdi.');
+        const target=doc(room.ref,'messages',args.id), emoji=args.emoji;
+        return await runTransaction(db(),async tx=>{
+          const current=(await tx.get(target)).data();
+          if (services().auth.currentUser?.uid !== uid || !current || current.id!==target.id
+            || current.couple_id!==room.pid || !canReactToChat(current)) throw new Error('Tepki kaydedilemedi.');
+          const reactions={...(current.reactions ?? {})};
+          if ((Object.hasOwn(reactions,uid) ? reactions[uid] : null)!==emoji) {
+            tx.update(target,new FieldPath('reactions',uid),emoji ?? deleteField());
+            if (emoji===null) delete reactions[uid];
+            else Object.defineProperty(reactions,uid,{value:emoji,enumerable:true,configurable:true,writable:true});
+          }
+          return {reactions};
+        });
       }
       case 'editChatMessage':
       case 'deleteChatMessage': {

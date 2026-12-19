@@ -1,3 +1,4 @@
+import { chatReactionCopy } from './chatReactions';
 import { photoGalleryCopy } from './photoGallery';
 import { english } from './catalog';
 import { german } from './german';
@@ -37,7 +38,9 @@ const errorCopy: Readonly<Record<string, string>> = {
 export function translate(language: Language, source: string, ...values: (string | number)[]): string {
   const catalog = language === 'tr' ? undefined : catalogs[language];
   const gallery = language === 'tr' ? undefined : photoGalleryCopy[language];
-  const message = gallery && Object.hasOwn(gallery, source) ? gallery[source]
+  const reactions = language === 'tr' ? undefined : chatReactionCopy[language];
+  const message = reactions && Object.hasOwn(reactions,source) ? reactions[source]
+    : gallery && Object.hasOwn(gallery, source) ? gallery[source]
     : catalog && Object.hasOwn(catalog, source) ? catalog[source]
     : catalog && Object.hasOwn(english, source) ? english[source as keyof typeof english] : source;
   return message.replace(/\{(\d+)\}/g, (matched, index: string) => values[Number(index)]?.toString() ?? matched);

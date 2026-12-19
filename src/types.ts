@@ -10,6 +10,7 @@ export type Message = import("./lib/privatePhoto").PrivatePhotoRecord & {
   sync?: { accepted: boolean; fresh: boolean; delivered: boolean };
   delivery_v?: 1;
   delivered?: true;
+  reactions?: Record<string, import("./lib/chatReactions").ChatReaction>;
   sticker_id?: string;
   photo_sticker?: true;
   server_created_at?: import("firebase/firestore").Timestamp;

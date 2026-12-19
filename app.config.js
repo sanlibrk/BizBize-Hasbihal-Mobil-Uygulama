@@ -17,6 +17,12 @@ module.exports = ({ config }) => {
   }
   const apns = process.env.BIZBIZE_APNS_ENV;
   const storePush = chatPush && apns === 'production' && process.env.EXPO_PUBLIC_FIREBASE_USE_EMULATORS === '0';
+  const reactions = process.env.EXPO_PUBLIC_FIREBASE_CHAT_REACTIONS === '1';
+  if (reactions && (process.env.EXPO_PUBLIC_FIREBASE_PRODUCT !== 'spark-notes'
+    || (process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID === 'biz-bize-65c02'
+      && process.env.BIZBIZE_CHAT_REACTION_RULES_ACKNOWLEDGED !== '1'))) {
+    throw new Error('Verify the deployed chat-reaction Rules before enabling production reactions.');
+  }
   const voice = process.env.EXPO_PUBLIC_FIREBASE_VOICE_NOTES === '1';
   if (voice && process.env.EXPO_PUBLIC_FIREBASE_PRODUCT !== 'spark-notes') {
     throw new Error('Voice notes require the Spark Notes Firestore backend.');

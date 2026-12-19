@@ -1,9 +1,10 @@
+import { ChatMessageHold } from './ChatMessageHold';
 import { PhotoFullscreen } from './PhotoFullscreen';
 import { chatPhotoPreviewSize } from '../lib/chatPhotoPreview';
 import { ViewOnceUnavailable } from './ViewOnceUnavailable';
 import { choosePhotoSender, type ViewOnceSeconds } from '../lib/viewOncePresentation';
 import { useColors } from './AppearanceProvider';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Image, Keyboard, Modal, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Camera, ImageIcon } from 'lucide-react-native';
@@ -180,6 +181,7 @@ export function PrivatePhotoView({ photo, draft, disabled, thumbnail = false, ca
 
   const { t } = useTranslation();
   const [open,setOpen] = useState(false);
+  const openMessageMenu=useContext(ChatMessageHold);
   useEffect(() => {
     const sub = AppState.addEventListener('change', s => { if (s === 'background') setOpen(false); });
     return () => sub.remove();
@@ -196,7 +198,7 @@ export function PrivatePhotoView({ photo, draft, disabled, thumbnail = false, ca
   const chatSize = inChat && !sticker && width && height ? chatPhotoPreviewSize(width,height) : undefined;
   if (!draft && !cachedBytes) return null;
   return <>
-    <Pressable testID="private-photo-open" accessibilityRole="button" accessibilityLabel={t('Fotoğrafı aç')} disabled={disabled} onPress={() => setOpen(true)}
+    <Pressable testID="private-photo-open" accessibilityRole="button" accessibilityLabel={t('Fotoğrafı aç')} disabled={disabled} onPress={() => setOpen(true)} onLongPress={openMessageMenu} delayLongPress={450}
       style={{ minHeight:44, flexDirection:'row', gap:8, alignItems:'center', paddingHorizontal:card ? 0 : inChat ? 8 : 12,
         ...(chatSize ? { paddingBottom:8 } : {}),
         ...(card ? {height:220,justifyContent:'center',backgroundColor:C.pale,borderRadius:5} : {}) }}>

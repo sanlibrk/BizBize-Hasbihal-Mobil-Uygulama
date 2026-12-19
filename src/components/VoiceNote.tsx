@@ -1,5 +1,6 @@
+import { ChatMessageHold } from './ChatMessageHold';
 import { useColors } from './AppearanceProvider';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, Keyboard, Modal, Pressable, Text, View } from 'react-native';
 import { AudioQuality, createAudioPlayer, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
@@ -268,6 +269,7 @@ export function VoicePlayButton({message,playing,position,onPress,onSeek,avatar}
   const C=useColors();
   const {t}=useTranslation();
   const [width,setWidth]=useState(0);
+  const openMessageMenu=useContext(ChatMessageHold);
   const duration=message.voice_seconds??0;
   const track=<VoiceTrack ratio={voiceProgress(position??0,duration)}/>;
   const interactive=position!==undefined && !!onSeek;
@@ -281,7 +283,7 @@ export function VoicePlayButton({message,playing,position,onPress,onSeek,avatar}
     </View>}
     <Pressable testID={message.id === 'draft' ? 'voice-draft-play' : 'chat-voice-play'}
       accessibilityRole="button" accessibilityLabel={t(playing?'Oynatmayı durdur':'Sesli mesajı oynat')}
-      onPress={onPress} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}>
+      onPress={onPress} onLongPress={openMessageMenu} delayLongPress={450} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}>
       {playing?<Pause size={21} color={C.pink}/>:<Play size={21} color={C.pink}/>}
     </Pressable>
     {interactive?<Pressable accessibilityRole="adjustable" accessibilityLabel={t('Sesli mesaj')}
@@ -289,6 +291,7 @@ export function VoicePlayButton({message,playing,position,onPress,onSeek,avatar}
       accessibilityActions={[{name:'increment'},{name:'decrement'}]}
       onAccessibilityAction={event=>onSeek(Math.max(0,Math.min(duration,position+(event.nativeEvent.actionName==='increment'?1:-1))))}
       onLayout={event=>setWidth(event.nativeEvent.layout.width)}
+      onLongPress={openMessageMenu} delayLongPress={450}
       onPress={event=>onSeek(voiceProgress(event.nativeEvent.locationX,width)*duration)}
       style={{flex:1,minWidth:64,minHeight:44,flexDirection:'row',alignItems:'center'}}>
       <View pointerEvents="none" style={{flex:1}}>{track}</View>

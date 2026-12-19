@@ -1,3 +1,4 @@
+import { ChatReactionBar, type ReactionPicker } from './ChatReactionBar';
 import { useRef, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from '../i18n/provider';
@@ -5,7 +6,7 @@ import { useColors } from './AppearanceProvider';
 import { Button, Heading } from './ui';
 
 type Action = { label:string; go:()=>void; destructive?:boolean };
-export function ChatMessageActions({entries,close}:{entries:readonly Action[];close:()=>void}) {
+export function ChatMessageActions({entries,close,reactions}:{entries:readonly Action[];close:()=>void;reactions?:ReactionPicker}) {
   const {t}=useTranslation(), C=useColors();
   const [visible,setVisible]=useState(true), pending=useRef<(()=>void) | null>(null), dismissing=useRef(false);
   const finish=()=>{
@@ -23,9 +24,10 @@ export function ChatMessageActions({entries,close}:{entries:readonly Action[];cl
   };
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={()=>dismiss()}
     onDismiss={Platform.OS==='ios' ? finish : undefined}>
-    <ScrollView keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="always" style={{backgroundColor:'#000A'}}
-      contentContainerStyle={{flexGrow:1,justifyContent:'center',alignItems:'center',padding:20}}>
-      <View accessibilityViewIsModal style={{width:'100%',maxWidth:400,padding:16,borderRadius:18,backgroundColor:C.white,gap:6}}>
+    <ScrollView accessibilityViewIsModal keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="always" style={{backgroundColor:'#000A'}}
+      contentContainerStyle={{flexGrow:1,justifyContent:'center',alignItems:'center',padding:20,gap:10}}>
+      {reactions && <ChatReactionBar selected={reactions.selected} pick={emoji=>dismiss(()=>reactions.pick(emoji))}/>}
+      <View style={{width:'100%',maxWidth:400,padding:16,borderRadius:18,backgroundColor:C.white,gap:6}}>
         <Heading size={19}>{t("Mesaj seçenekleri")}</Heading>
         {entries.map(entry=><Pressable key={entry.label} accessibilityRole="button"
           style={{minHeight:44,justifyContent:'center',paddingHorizontal:6}}
