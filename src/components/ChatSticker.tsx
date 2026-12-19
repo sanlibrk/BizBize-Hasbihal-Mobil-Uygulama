@@ -121,7 +121,7 @@ const characters = [
   ['all','Tüm karakterler','All characters','Alle Figuren'],
   ['rex','Rex','Rex','Rex'],['teddy','Teddy','Teddy','Teddy'],['duo','İkisi birlikte','Both','Zusammen'],
 ] as const;
-type Source = 'recent' | 'official' | 'mine';
+type Source = 'official' | 'mine';
 type Row = { id:string; heading:string } | { id:string; stickers:readonly ChatSticker[] };
 function rowsFor(group:string, stickers:readonly ChatSticker[], columns:number): Row[] {
   return Array.from({length:Math.ceil(stickers.length/columns)},(_,i)=>({
@@ -165,7 +165,6 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
   const searchLabel = ['Çıkartma ara','Search stickers','Sticker suchen'][locale];
   const filterLabel = ['Çıkartma filtreleri','Sticker filters','Sticker-Filter'][locale];
   const rows = useMemo(() => {
-    if (source==='recent') return rowsFor('recent',recent.flatMap(id=>chatSticker(id)??[]),columns);
     if (source==='mine') return [];
     const matches = searching ? findStickers(query,character) : chatStickers.filter(s=>character==='all'||s.character===character);
     const filtered = tab==='written' ? matches.filter(stickerHasText)
@@ -174,18 +173,27 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
     return groupOfficialStickers(filtered,locale).flatMap(({id,label,stickers})=>[
       {id,heading:label}, ...rowsFor(id,stickers,columns),
     ]);
-  },[source,recent,columns,tab,query,character,searching,locale]);
+  },[source,columns,tab,query,character,searching,locale]);
   const sources = [
-    ['recent','Son kullanılanlar','Recents','Zuletzt verwendet'],
     ['official','Rex & Teddy','Rex & Teddy','Rex & Teddy'],
     ['mine','Benimkiler','My stickers','Meine Sticker'],
   ] as const;
+  const recentRows = useMemo(()=>rowsFor('recent',recent.flatMap(id=>chatSticker(id)??[]),columns),[recent,columns]);
+  const renderRow = (row:Row) => 'heading' in row
+    ? <Text accessibilityRole="header" style={styles.packTitle}>{row.heading}</Text>
+    : <View key={row.id} style={styles.tabs}>{row.stickers.map(sticker=><Pressable key={sticker.id}
+      testID={(row.id.startsWith('recent-')?'chat-sticker-recent-art-':'chat-sticker-')+sticker.id}
+      accessibilityRole="button" accessibilityLabel={stickerLabel(sticker,language)} accessibilityState={{disabled:busy}}
+      disabled={busy} onPress={()=>onPick(sticker)}
+      style={({pressed})=>[styles.cell,{width:`${(100-2*columns)/columns}%`},pressed&&styles.selected]}>
+      <StickerArt sticker={sticker} size={54}/>
+    </Pressable>)}</View>;
   return <View testID="chat-sticker-panel" style={[styles.panel,{height:dragHeight??heights[mode]}]}>
     {/* Resize from the existing top row; only this row claims vertical drags. */}
     <View style={styles.sourceRow} {...panelEdge.panHandlers} testID="chat-sticker-top-edge">
     <View accessibilityRole="tablist" style={styles.sourceTabs}>
       {sources.filter(([id])=>id!=='mine'||personal).map(([id,...labels])=>
-        <Pressable key={id} testID={id==='recent'?'chat-sticker-tab-recent':'chat-sticker-source-'+id}
+        <Pressable key={id} testID={'chat-sticker-source-'+id}
           onPress={()=>{setQuery('');setTools(null);setSource(id);setCreateRequest(0);}}
           accessibilityRole="tab" accessibilityState={{selected:id===source}} accessibilityLabel={labels[locale]}
           accessibilityActions={id===source ? resizeActions : undefined}
@@ -196,7 +204,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
             }
           } : undefined}
           style={[styles.tab,styles.sourceTab,id===source&&styles.selected]}>
-          {id==='recent'? <Clock3 size={21} color={C.ink}/> : <Text numberOfLines={1} style={styles.tabText}>{labels[locale]}</Text>}
+          <Text numberOfLines={1} style={styles.tabText}>{labels[locale]}</Text>
         </Pressable>)}
     </View>
     {personal && <Pressable testID="chat-sticker-create-shortcut" accessibilityRole="button" disabled={busy}
@@ -205,7 +213,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
         <Plus color={C.pink} size={20}/>
       </Pressable>}
     </View>
-    {source!=='recent' && <View style={styles.toolbarActions} testID="chat-sticker-tools">
+    <View style={styles.toolbarActions} testID="chat-sticker-tools">
       <Pressable testID="chat-sticker-search-toggle" accessibilityRole="button"
         accessibilityLabel={searchLabel} accessibilityState={{expanded:tools==='search',selected:searching}}
         onPress={()=>{if(tools==='search'){setQuery('');setTools(null);}else setTools('search');}}
@@ -218,8 +226,8 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
         style={[styles.toolButton,(tools==='filters'||tab!=='all'||character!=='all')&&styles.selected]}>
         <SlidersHorizontal size={16} color={C.ink}/>
       </Pressable>}
-    </View>}
-    {source!=='recent' && tools==='search' &&
+    </View>
+    {tools==='search' &&
       <View style={styles.search}>
         <Search size={16} color={C.muted}/>
         <TextInput returnKeyType="search" testID="chat-sticker-search" style={styles.query} accessibilityLabel={searchLabel} placeholder={searchLabel}
@@ -239,20 +247,22 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
         </Pressable>)}
       </ScrollView>
     </>}
-    {source==='recent'&& <Text accessibilityRole="header" style={styles.packTitle}>Rex &amp; Teddy</Text>}
-    {source!=='mine' && <FlatList key={source+':'+tab+':'+character} {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false} keyboardShouldPersistTaps="always" style={source==='recent' ? styles.recents : styles.grid}
+    {source==='official' && <FlatList key={tab+':'+character} {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false}
+      keyboardShouldPersistTaps="always" style={styles.grid}
       data={rows} keyExtractor={row=>row.id} initialNumToRender={6} maxToRenderPerBatch={5} windowSize={5}
-      ListEmptyComponent={<Text style={styles.empty}>{source==='recent'
-        ? ['Gönderdiğin çıkartmalar burada görünür.','Sent stickers will appear here.','Hier erscheinen gesendete Sticker.'][locale]
-        : ['Sonuç yok','No stickers found','Keine Sticker gefunden'][locale]}</Text>}
-      renderItem={({item:row})=>'heading' in row ? <Text accessibilityRole="header" style={styles.packTitle}>{row.heading}</Text>
-        : <View style={styles.tabs}>{row.stickers.map(sticker=><Pressable key={sticker.id} testID={'chat-sticker-'+sticker.id}
-          accessibilityRole="button" accessibilityLabel={stickerLabel(sticker,language)} accessibilityState={{disabled:busy}}
-          disabled={busy} onPress={()=>onPick(sticker)}
-          style={({pressed})=>[styles.cell,{width:`${(100-2*columns)/columns}%`},pressed&&styles.selected]}>
-          <StickerArt sticker={sticker} size={54}/>
-        </Pressable>)}</View>}/>}
-    {source!=='official' && personal && <View style={styles.grid}>{personal({recentOnly:source==='recent',query:source==='mine'?query:'',createRequest:source==='mine'?createRequest:0})}</View>}
+      ListHeaderComponent={!searching && tab==='all' && character==='all' ? <View testID="chat-sticker-recent-section">
+        <View style={styles.recentHeading}>
+          <Clock3 size={15} color={C.muted}/>
+          <Text accessibilityRole="header" testID="chat-sticker-recent-heading" style={styles.packTitle}>
+            {['Son gönderilenler','Recently sent','Zuletzt gesendet'][locale]}
+          </Text>
+        </View>
+        {recentRows.map(renderRow)}
+        {personal?.({recentOnly:true,query:'',createRequest:0})}
+      </View> : undefined}
+      ListEmptyComponent={<Text style={styles.empty}>{['Sonuç yok','No stickers found','Keine Sticker gefunden'][locale]}</Text>}
+      renderItem={({item})=>renderRow(item)}/>}
+    {source==='mine' && personal && <View style={styles.grid}>{personal({recentOnly:false,query,createRequest})}</View>}
   </View>;
 }
 const makestyles = (C:ThemeColors) => StyleSheet.create({
@@ -266,7 +276,7 @@ const makestyles = (C:ThemeColors) => StyleSheet.create({
   toolButton:{width:44,height:36,borderRadius:10,alignItems:'center',justifyContent:'center'},
   filterStrip:{flexGrow:0,flexShrink:0},
   grid:{flex:1,minHeight:0},
-  recents:{flexShrink:1,maxHeight:104},
+  recentHeading:{flexDirection:'row',alignItems:'center',gap:5},
   packTitle:{color:C.ink,fontSize:13,fontWeight:'700',paddingVertical:3},
   search:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:10,backgroundColor:C.cream,borderRadius:10},
   query:{flex:1,minHeight:36,fontSize:14,color:C.ink},

@@ -171,29 +171,7 @@ export function PersonalStickers({ scope, busy, onSend, recentOnly = false, quer
       <Text style={{color:selected===id?C.ink:'white'}}>{name}</Text>
     </Pressable>)}
   </ScrollView>;
-  return <View testID="personal-sticker-picker" style={{flex:1,minHeight:0}}>
-    {recentOnly && <Text accessibilityRole="header" style={{color:C.ink,fontWeight:'700',paddingVertical:3}}>{tr('Benimkiler','My stickers','Meine Sticker')}</Text>}
-    {!recentOnly && <PrivatePhotoPicker camera mode="sticker" requestOpen={createRequest} disabled={locked}
-      canOpen={hasRoom} onSelect={async edited=>{if(!personalStickerPhoto(edited))throw Error('Invalid sticker'); await saveSticker(edited,'uncategorized');}}
-      trigger={open=><Pressable testID="personal-sticker-create" accessibilityRole="button" disabled={locked}
-        onPress={open} style={{minHeight:44,justifyContent:'center'}}>
-        <Text style={{color:C.pink,fontWeight:'700'}}>{tr('＋ Çıkartma oluştur', '＋ Create sticker', '＋ Sticker erstellen')}</Text>
-      </Pressable>}/>}
-    {!recentOnly && (files.length>0 || categories.length>0) && <ScrollView horizontal keyboardShouldPersistTaps="always" style={{flexGrow:0,flexShrink:0}} contentContainerStyle={{gap:4}}>
-      {choices.map(([id,label])=><Pressable key={id} testID={'personal-sticker-filter-'+id}
-        accessibilityRole="tab" accessibilityState={{selected:filter===id}} onPress={()=>setFilter(id)}
-        style={{minHeight:44,paddingHorizontal:10,borderRadius:8,justifyContent:'center',backgroundColor:filter===id?C.pale:'transparent'}}>
-        <Text style={{color:C.ink,fontWeight:filter===id?'700':'400'}}>{label}</Text>
-      </Pressable>)}
-    </ScrollView>}
-    {ready && visible.length===0 && <Text style={{color:C.muted,paddingVertical:3}}>
-      {recentOnly ? tr('Gönderdiklerin burada görünür.','Sent stickers appear here.','Gesendete Sticker stehen hier.')
-        : words.length ? tr('Bu adla kategori bulunamadı.','No matching category.','Keine passende Kategorie.')
-        : tr('Bu kategoride çıkartma yok.','No stickers in this category.','Keine Sticker in dieser Kategorie.')}
-    </Text>}
-    {!!visible.length && <ScrollView {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false} keyboardShouldPersistTaps="always" style={{flex:1,minHeight:0}}
-      contentContainerStyle={{gap:8,paddingVertical:3,flexDirection:'row',flexWrap:'wrap'}}>
-      {visible.map((file,i) => <Pressable key={file.name} testID="personal-sticker-send" accessibilityRole="button"
+  const tiles = visible.map((file,i) => <Pressable key={file.name} testID="personal-sticker-send" accessibilityRole="button"
         accessibilityLabel={tr('Kişisel sticker', 'Personal sticker', 'Persönlicher Sticker') + ' ' + (i+1)}
         accessibilityHint={tr('Gönder. Düzenlemek için basılı tut.', 'Send. Hold to edit.', 'Senden. Zum Bearbeiten gedrückt halten.')}
         disabled={locked} hitSlop={2}
@@ -210,7 +188,29 @@ export function PersonalStickers({ scope, busy, onSend, recentOnly = false, quer
         })}
         onLongPress={() => { setSelected(personalStickerCategoryFor(file.name,storedMeta.current)); setEditing(file); }}>
         <Image source={{uri:file.uri}} style={{width:54,height:54,borderRadius:8}} resizeMode="cover" />
+      </Pressable>);
+  return <View testID="personal-sticker-picker" style={recentOnly ? undefined : {flex:1,minHeight:0}}>
+    {!recentOnly && <PrivatePhotoPicker camera mode="sticker" requestOpen={createRequest} disabled={locked}
+      canOpen={hasRoom} onSelect={async edited=>{if(!personalStickerPhoto(edited))throw Error('Invalid sticker'); await saveSticker(edited,'uncategorized');}}
+      trigger={open=><Pressable testID="personal-sticker-create" accessibilityRole="button" disabled={locked}
+        onPress={open} style={{minHeight:44,justifyContent:'center'}}>
+        <Text style={{color:C.pink,fontWeight:'700'}}>{tr('＋ Çıkartma oluştur', '＋ Create sticker', '＋ Sticker erstellen')}</Text>
+      </Pressable>}/>}
+    {!recentOnly && (files.length>0 || categories.length>0) && <ScrollView horizontal keyboardShouldPersistTaps="always" style={{flexGrow:0,flexShrink:0}} contentContainerStyle={{gap:4}}>
+      {choices.map(([id,label])=><Pressable key={id} testID={'personal-sticker-filter-'+id}
+        accessibilityRole="tab" accessibilityState={{selected:filter===id}} onPress={()=>setFilter(id)}
+        style={{minHeight:44,paddingHorizontal:10,borderRadius:8,justifyContent:'center',backgroundColor:filter===id?C.pale:'transparent'}}>
+        <Text style={{color:C.ink,fontWeight:filter===id?'700':'400'}}>{label}</Text>
       </Pressable>)}
+    </ScrollView>}
+    {!recentOnly && ready && visible.length===0 && <Text style={{color:C.muted,paddingVertical:3}}>
+      {words.length ? tr('Bu adla kategori bulunamadı.','No matching category.','Keine passende Kategorie.')
+        : tr('Bu kategoride çıkartma yok.','No stickers in this category.','Keine Sticker in dieser Kategorie.')}
+    </Text>}
+    {recentOnly && !!visible.length && <View testID="personal-sticker-recent-inline" style={{gap:8,paddingVertical:3,flexDirection:'row',flexWrap:'wrap'}}>{tiles}</View>}
+    {!recentOnly && !!visible.length && <ScrollView {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false} keyboardShouldPersistTaps="always" style={{flex:1,minHeight:0}}
+      contentContainerStyle={{gap:8,paddingVertical:3,flexDirection:'row',flexWrap:'wrap'}}>
+      {tiles}
     </ScrollView>}
     <Modal visible={Boolean(preview || editing)} animationType="fade" transparent onRequestClose={() => { if (!locked) close(); }}>
       <View accessibilityViewIsModal style={{flex:1,backgroundColor:'#000B'}}>
