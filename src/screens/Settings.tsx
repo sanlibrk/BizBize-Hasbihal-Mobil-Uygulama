@@ -1,3 +1,5 @@
+import { usePhotoGallery } from '../components/PhotoGalleryProvider';
+import { gallerySupported } from '../lib/photoGallery';
 import { ProfileEditor } from '../components/ProfileEditor';
 import { usePairProfiles } from '../components/PairProfileProvider';
 import { AppearanceSettings } from '../components/AppearanceSettings';
@@ -16,21 +18,21 @@ import { useTranslation } from '../i18n/provider';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
-import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, View, Text, TextInput } from 'react-native';
-import { ArrowLeft, Bell, ChevronRight, Globe, MapPin, Palette, ShieldCheck, KeyRound, LogOut, Radio, Trash2, Unlink, Check, MapPinOff, UserRound, type LucideIcon } from 'lucide-react-native';
+import { AppState, BackHandler, Switch, Pressable, ScrollView, StyleSheet, View, Text, TextInput } from 'react-native';
+import { ArrowLeft, Bell, ChevronRight, ImageDown, Globe, MapPin, Palette, ShieldCheck, KeyRound, LogOut, Radio, Trash2, Unlink, Check, MapPinOff, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useApp } from '../store';
 import { inspectSharingMode, startSharing, stopSharing } from '../lib/location';
 import { selectedLocationOption, type DeviceSharingMode, type LocationOption } from '../lib/locationSelection';
 import { Body, Button, CloseRow, Heading, IconButton } from '../components/ui';
 import { locationState, relativeTime } from '../domain';
 
-type Pane = 'profile' | 'notifications' | 'appearance' | 'wallpaper' | 'language' | 'location' | 'privacy' | 'account';
+type Pane = 'profile' | 'notifications' | 'appearance' | 'wallpaper' | 'language' | 'location' | 'privacy' | 'account' | 'photos';
 const paneLabels = {
   profile:'Profiller', notifications:'Bildirimler', appearance:'Görünüm', wallpaper:'Sohbet arka planı', language:'Dil / Language',
-  location:'Konum paylaşımı', privacy:'Gizlilik ve destek', account:'Hesap',
+  location:'Konum paylaşımı', privacy:'Gizlilik ve destek', account:'Hesap', photos:'Fotoğraflar',
 } as const satisfies Record<Pane,string>;
 const paneIcons = {profile:UserRound,notifications:Bell,appearance:Palette,wallpaper:Palette,language:Globe,
-  location:MapPin,privacy:ShieldCheck,account:KeyRound} satisfies Record<Pane,LucideIcon>;
+  location:MapPin,privacy:ShieldCheck,account:KeyRound, photos:ImageDown} satisfies Record<Pane,LucideIcon>;
 
 export default function Settings({ close }: { close: () => void }) {
   const C = useColors();
@@ -39,6 +41,7 @@ export default function Settings({ close }: { close: () => void }) {
   const { t, language } = useTranslation();
   const app = useApp();
   const profiles = usePairProfiles();
+  const gallery = usePhotoGallery();
   const hasNotifications = !app.preview && !!app.session?.user.emailVerified && !!app.coupleId && app.data.members.length === 2;
   const [pane, setPane] = useState<Pane>();
   const [editingProfile, setEditingProfile] = useState(false);
@@ -97,7 +100,7 @@ export default function Settings({ close }: { close: () => void }) {
   const profileAvailable = !!ownMember && app.data.members.length === 2;
   const profileName = profiles.names[userId] || t('Sen');
   const groups:Pane[][] = [
-    ['appearance','notifications','language'],
+    ['appearance','notifications',...(gallerySupported && gallery.ready ? ['photos' as const] : []),'language'],
     ['privacy','location','account'],
   ];
   return <ScrollView key={pane ?? 'settings'} keyboardShouldPersistTaps="handled"
@@ -143,6 +146,16 @@ export default function Settings({ close }: { close: () => void }) {
       {profiles.enabled && <Button title={t("Profilini düzenle")} secondary onPress={() => setEditingProfile(x => !x)} />}
       {editingProfile && <ProfileEditor key={JSON.stringify([userId, coupleId])} />}
       {profiles.nicknameReady && <PrivatePartnerNickname key={JSON.stringify([userId, coupleId, app.data.members.find(m => m.couple_id === coupleId && m.user_id !== userId)?.user_id])} />}
+    </View>}
+    {pane === 'photos' && <View style={card}>
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}}>
+        <View style={{flex:1}}><Heading size={18}>{t('Otomatik kaydet')}</Heading></View>
+        <Switch testID="photos-auto-save" accessibilityLabel={t('Otomatik kaydet')} value={gallery.enabled} disabled={!gallery.ready || busy} onValueChange={next=>void run(async()=>{
+          if (!await gallery.setEnabled(next)) setNote('Fotoğraflar ayarı değiştirilemedi. Galeri iznini kontrol et.');
+        })} />
+      </View>
+      <Body muted>{t('Açıksa, yeni gelen normal sohbet fotoğrafları uygulama eşitlendikçe bu cihazın galerisine kaydedilir. Kapalıysa görüntüleyicideki indir düğmesini kullanabilirsin.')}</Body>
+      <Body muted>{t('Tek görünümlük fotoğraflar hiçbir zaman galeriye kaydedilmez.')}</Body>
     </View>}
     {pane === 'language' && <LanguageSelector />}
     {pane === 'appearance' && <AppearanceSettings onWallpapers={() => setPane('wallpaper')} />}

@@ -95,6 +95,8 @@ module.exports = ({ config }) => {
       'Partnerine göndermek için fotoğraf çekmeyi seçtiğinde kamera kullanılır. Fotoğraf onaylamadan gönderilmez.';
     if (photos) config.modResults.NSPhotoLibraryUsageDescription =
       "İzin verdiğin son fotoğrafları kamera ekranında göstermek için kullanılır. Fotoğraflar seçip onaylamadan gönderilmez.";
+    if (photos) config.modResults.NSPhotoLibraryAddUsageDescription =
+      'Sohbet veya Anılar fotoğraflarını, sen seçtiğinde bu cihazın galerisine kaydetmek için ekleme izni kullanılır.';
     return config;
   });
 };

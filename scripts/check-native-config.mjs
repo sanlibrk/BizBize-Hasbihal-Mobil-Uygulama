@@ -17,6 +17,7 @@ assert.ok(plist?.NSLocationWhenInUseUsageDescription, 'Missing foreground purpos
 assert.ok(plist?.NSLocationAlwaysAndWhenInUseUsageDescription, 'Missing background purpose string');
 const permissionFlags = {
   NSCameraUsageDescription: process.env.EXPO_PUBLIC_FIREBASE_PRIVATE_PHOTOS === '1',
+  NSPhotoLibraryAddUsageDescription: process.env.EXPO_PUBLIC_FIREBASE_PRIVATE_PHOTOS === '1',
   NSPhotoLibraryUsageDescription: process.env.EXPO_PUBLIC_FIREBASE_PRIVATE_PHOTOS === '1',
   NSMicrophoneUsageDescription: process.env.EXPO_PUBLIC_FIREBASE_VOICE_NOTES === '1',
 };
@@ -37,7 +38,6 @@ if (process.env.BIZBIZE_IOS_CHAT_PUSH === 'true' && process.env.BIZBIZE_APNS_ENV
   assert.deepEqual(plist?.NSAppTransportSecurity, { NSAllowsArbitraryLoads: false });
   assert.equal(config._internal.modResults.ios.entitlements?.['aps-environment'], 'production');
 }
-assert.equal(plist?.NSPhotoLibraryAddUsageDescription, undefined, 'Photo write permission must not be present in the Spark notes build');
 assert.equal(plist?.NSFaceIDUsageDescription, undefined, 'Unused Face ID permission must not be present');
 assert.equal(plist?.NSMotionUsageDescription, undefined, 'Unused motion permission must not be present');
 assert.equal(plist?.NSLocationAlwaysUsageDescription, undefined, 'Unused legacy location permission must not be present');

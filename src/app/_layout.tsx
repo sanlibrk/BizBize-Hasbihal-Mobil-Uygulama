@@ -7,6 +7,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Stack, useRouter } from 'expo-router';
 import { Provider, useApp } from '../store';
+import { PhotoGalleryProvider } from '../components/PhotoGalleryProvider';
 import { ChatPushLifecycle } from '../components/ChatPushLifecycle';
 import { applyEmailAction } from '../lib/auth';
 import { firebase } from '../lib/firebase';
@@ -45,6 +46,6 @@ function Routes() {
     <Stack.Screen name="password" options={{ presentation: 'modal' }} />
   </Stack><ChatPushLifecycle /></SafeAreaView></View>;
 }
-export default function Layout() { return <SafeAreaProvider><LanguageProvider><AppearanceProvider><Provider><TypingSettingProvider><PresenceLifecycle /><Routes /></TypingSettingProvider></Provider></AppearanceProvider></LanguageProvider></SafeAreaProvider>; }
+export default function Layout() { return <SafeAreaProvider><LanguageProvider><AppearanceProvider><Provider><PhotoGalleryProvider><TypingSettingProvider><PresenceLifecycle /><Routes /></TypingSettingProvider></PhotoGalleryProvider></Provider></AppearanceProvider></LanguageProvider></SafeAreaProvider>; }
 const makes = (C: ThemeColors) => StyleSheet.create({ outer: { flex: 1, backgroundColor: C.outer }, frame: { flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 480 : undefined, alignSelf: 'center', backgroundColor: C.cream, boxShadow: '0 0 70px #51403916' } });
 

@@ -1,3 +1,4 @@
+import { PhotoFullscreen } from './PhotoFullscreen';
 import { chatPhotoPreviewSize } from '../lib/chatPhotoPreview';
 import { ViewOnceUnavailable } from './ViewOnceUnavailable';
 import { choosePhotoSender, type ViewOnceSeconds } from '../lib/viewOncePresentation';
@@ -180,7 +181,7 @@ export function PrivatePhotoView({ photo, draft, disabled, thumbnail = false, ca
   const { t } = useTranslation();
   const [open,setOpen] = useState(false);
   useEffect(() => {
-    const sub = AppState.addEventListener('change', s => { if (s !== 'active') setOpen(false); });
+    const sub = AppState.addEventListener('change', s => { if (s === 'background') setOpen(false); });
     return () => sub.remove();
   },[]);
   const cachedBytes=photo?.photo_bytes, width=photo?.photo_width, height=photo?.photo_height;
@@ -203,12 +204,6 @@ export function PrivatePhotoView({ photo, draft, disabled, thumbnail = false, ca
         resizeMode={chatSize ? "contain" : "cover"} style={chatSize ? {...chatSize,borderRadius:12} : sticker ? { width:106,height:106,borderRadius:12 } : { width:'100%', height:220, borderRadius:5 }} />
         : <><ImageIcon color={C.pink} size={19} /><Text style={{ color:C.pink }}>{t('Fotoğrafı aç')}</Text></>}
     </Pressable>
-    <Modal visible={open} animationType="fade" transparent onRequestClose={() => setOpen(false)}>
-      <View accessibilityViewIsModal style={{ flex:1, justifyContent:'center', padding:22, backgroundColor:'#000C' }}>
-        {preview ? <Image source={{ uri:preview }} accessibilityLabel={t('Fotoğraf')} resizeMode="contain" style={{ height:'72%', width:'100%' }} />
-          : <Text style={{color:'white',textAlign:'center'}}>{t('Fotoğraf açılamadı.')}</Text>}
-        <View style={{alignSelf:'center',marginTop:12}}><Button title={t('Kapat')} onPress={() => setOpen(false)} /></View>
-      </View>
-    </Modal>
+    {open && <PhotoFullscreen uri={preview} photo={!draft && !sticker ? photo : undefined} close={() => setOpen(false)} />}
   </>;
 }

@@ -1,3 +1,4 @@
+import { photoGalleryCopy } from './photoGallery';
 import { english } from './catalog';
 import { german } from './german';
 
@@ -35,7 +36,9 @@ const errorCopy: Readonly<Record<string, string>> = {
 /** Only for app copy and known service messages, never arbitrary messages or other user content. */
 export function translate(language: Language, source: string, ...values: (string | number)[]): string {
   const catalog = language === 'tr' ? undefined : catalogs[language];
-  const message = catalog && Object.hasOwn(catalog, source) ? catalog[source]
+  const gallery = language === 'tr' ? undefined : photoGalleryCopy[language];
+  const message = gallery && Object.hasOwn(gallery, source) ? gallery[source]
+    : catalog && Object.hasOwn(catalog, source) ? catalog[source]
     : catalog && Object.hasOwn(english, source) ? english[source as keyof typeof english] : source;
   return message.replace(/\{(\d+)\}/g, (matched, index: string) => values[Number(index)]?.toString() ?? matched);
 }

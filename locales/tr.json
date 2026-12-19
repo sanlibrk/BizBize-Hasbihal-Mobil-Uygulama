@@ -5,6 +5,7 @@
     "NSLocationAlwaysAndWhenInUseUsageDescription": "Arka plan paylaşımını açarsan son konumun, uygulama açık değilken de yalnızca partnerinle paylaşılır. İstediğin an durdurabilirsin.",
     "NSMicrophoneUsageDescription": "Bu izin, kayıt düğmesine dokunduğunda sesli mesaj veya sesli anı kaydetmek için kullanılır.",
     "NSCameraUsageDescription": "Partnerine göndermek için fotoğraf çekmeyi seçtiğinde kamera kullanılır. Fotoğraf onaylamadan gönderilmez.",
-    "NSPhotoLibraryUsageDescription": "İzin verdiğin son fotoğrafları kamera ekranında göstermek için kullanılır. Fotoğraflar seçip onaylamadan gönderilmez."
+    "NSPhotoLibraryUsageDescription": "İzin verdiğin son fotoğrafları kamera ekranında göstermek için kullanılır. Fotoğraflar seçip onaylamadan gönderilmez.",
+    "NSPhotoLibraryAddUsageDescription": "Sohbet veya Anılar fotoğraflarını, sen seçtiğinde bu cihazın galerisine kaydetmek için ekleme izni kullanılır."
   }
 }
