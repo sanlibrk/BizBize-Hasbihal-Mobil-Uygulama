@@ -9,4 +9,4 @@ Mesaja basılı tutunca **Kopyala**, **Mesajı düzenle**, **Benden sil** ve **H
 
 ## Yayın sırası
 
-EXPO_PUBLIC_FIREBASE_CHAT_MUTATIONS=1 yeni oluşturulan metin/medya iletilerine sunucu gönderim saatini ekler ve işlemleri açar. Varsayılan kapalıdır. Etkin istemciyi dağıtmadan önce yeni kuralları ve silinen mesajı bildirim kuyruğundan atlayan relayı doğrulayın ve uygun sırayla dağıtın; yoksa eski kurallar yeni alanı reddeder. Eski istemciler yeni alanı yazmadan göndermeye devam eder. Gerçek cihazda uzun basma, pano ve klavye zinciri ayrıca doğrulanmalıdır.
+EXPO_PUBLIC_FIREBASE_CHAT_MUTATIONS=1 yeni oluşturulan metin/medya iletilerine sunucu gönderim saatini ekler ve işlemleri açar. Sunucu işlemleri varsayılan kapalıdır. Benden sil, aktif Spark sohbetlerinde bu bayraktan bağımsızdır. Gizlenen mesajın alıntı metni de bu cihazda gösterilmez. Etkin istemciyi dağıtmadan önce yeni kuralları ve silinen mesajı bildirim kuyruğundan atlayan relayı doğrulayın ve uygun sırayla dağıtın; yoksa eski kurallar yeni alanı reddeder. Eski istemciler yeni alanı yazmadan göndermeye devam eder. Gerçek cihazda uzun basma, pano ve klavye zinciri ayrıca doğrulanmalıdır.
