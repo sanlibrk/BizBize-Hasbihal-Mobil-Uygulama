@@ -84,7 +84,7 @@ module.exports = ({ config }) => {
   };
   // Image Picker explicitly disables microphone access; the voice-only mod reinstates the prompt
   // after all static plugins have run, and only when voice is enabled at build time.
-  return withInfoPlist(result, config => {
+  const nativeConfig = withInfoPlist(result, config => {
     if (storePush) {
       // The shipping client uses HTTPS; do not inherit Expo's local-development exceptions.
       config.modResults.NSAppTransportSecurity = { NSAllowsArbitraryLoads: false };
@@ -97,4 +97,7 @@ module.exports = ({ config }) => {
       "İzin verdiğin son fotoğrafları kamera ekranında göstermek için kullanılır. Fotoğraflar seçip onaylamadan gönderilmez.";
     return config;
   });
+  return process.env.BIZBIZE_BUILD_MAC_CATALYST === '1'
+    ? require('./config/with-mac-catalyst')(nativeConfig)
+    : nativeConfig;
 };
