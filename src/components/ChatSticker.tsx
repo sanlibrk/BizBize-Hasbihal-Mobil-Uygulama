@@ -1,9 +1,9 @@
 import { formKeyboardScroll } from './FormKeyboard';
 import { useColors } from './AppearanceProvider';
 import type { ThemeColors } from '../lib/themePreferences';
-import React, { memo, useMemo, useRef, useState } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { FlatList, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { Clock3, Plus, Search } from 'lucide-react-native';
+import { Clock3, Plus, Search, SlidersHorizontal } from 'lucide-react-native';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { type ChatSticker, type StickerMood, type StickerCharacter, chatStickers, chatSticker, findStickers, groupOfficialStickers, stickerCategory, stickerHasText, stickerLabel } from '../lib/chatStickers';
 import { illustratedStickerImages } from '../lib/illustratedStickerImages';
@@ -141,7 +141,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
   const [tab,setTab] = useState<typeof tabs[number][0]>('all');
   const [character,setCharacter] = useState<StickerCharacter|'all'>('all');
   const [query,setQuery] = useState('');
-  const queryInput = useRef<React.ElementRef<typeof TextInput>>(null);
+  const [tools,setTools] = useState<'search'|'filters'|null>(null);
   const searching = Boolean(query.trim());
   const columns = width >= 650 ? 7 : width >= 370 ? 5 : 4;
   const [mode,setMode] = useState<StickerPanelMode>('compact');
@@ -163,6 +163,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
     {name:'collapse',label:['Paneli küçült veya kapat','Shrink or close panel','Auswahl verkleinern oder schließen'][locale]},
   ];
   const searchLabel = ['Çıkartma ara','Search stickers','Sticker suchen'][locale];
+  const filterLabel = ['Çıkartma filtreleri','Sticker filters','Sticker-Filter'][locale];
   const rows = useMemo(() => {
     if (source==='recent') return rowsFor('recent',recent.flatMap(id=>chatSticker(id)??[]),columns);
     if (source==='mine') return [];
@@ -182,10 +183,10 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
   return <View testID="chat-sticker-panel" style={[styles.panel,{height:dragHeight??heights[mode]}]}>
     {/* Resize from the existing top row; only this row claims vertical drags. */}
     <View style={styles.sourceRow} {...panelEdge.panHandlers} testID="chat-sticker-top-edge">
-    <View accessibilityRole="tablist" style={styles.tabs}>
+    <View accessibilityRole="tablist" style={styles.sourceTabs}>
       {sources.filter(([id])=>id!=='mine'||personal).map(([id,...labels])=>
         <Pressable key={id} testID={id==='recent'?'chat-sticker-tab-recent':'chat-sticker-source-'+id}
-          onPress={()=>{setQuery('');setSource(id);setCreateRequest(0);}}
+          onPress={()=>{setQuery('');setTools(null);setSource(id);setCreateRequest(0);}}
           accessibilityRole="tab" accessibilityState={{selected:id===source}} accessibilityLabel={labels[locale]}
           accessibilityActions={id===source ? resizeActions : undefined}
           onAccessibilityAction={id===source ? event=>{
@@ -194,26 +195,38 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
               if(mode==='expanded') setMode('compact'); else onDismiss?.();
             }
           } : undefined}
-          style={[styles.tab,id===source&&styles.selected]}>
-          {id==='recent'? <Clock3 size={21} color={C.ink}/> : <Text style={styles.tabText}>{labels[locale]}</Text>}
+          style={[styles.tab,styles.sourceTab,id===source&&styles.selected]}>
+          {id==='recent'? <Clock3 size={21} color={C.ink}/> : <Text numberOfLines={1} style={styles.tabText}>{labels[locale]}</Text>}
         </Pressable>)}
     </View>
     {personal && <Pressable testID="chat-sticker-create-shortcut" accessibilityRole="button" disabled={busy}
-      accessibilityLabel={['Çıkartma oluştur','Create sticker','Sticker erstellen'][locale]}
-      onPress={()=>{setQuery('');setSource('mine');setCreateRequest(n=>n+1);}} style={styles.createShortcut}>
-      <Plus color={C.pink} size={20}/>
-    </Pressable>}
+        accessibilityLabel={['Çıkartma oluştur','Create sticker','Sticker erstellen'][locale]}
+        onPress={()=>{setQuery('');setTools(null);setSource('mine');setCreateRequest(n=>n+1);}} style={[styles.createShortcut,styles.selected]}>
+        <Plus color={C.pink} size={20}/>
+      </Pressable>}
     </View>
-    {source==='recent' ? <Text accessibilityRole="header" style={styles.packTitle}>{sources[0][locale+1]}</Text> :
+    {source!=='recent' && <View style={styles.toolbarActions} testID="chat-sticker-tools">
+      <Pressable testID="chat-sticker-search-toggle" accessibilityRole="button"
+        accessibilityLabel={searchLabel} accessibilityState={{expanded:tools==='search',selected:searching}}
+        onPress={()=>{if(tools==='search'){setQuery('');setTools(null);}else setTools('search');}}
+        style={[styles.toolButton,(tools==='search'||searching)&&styles.selected]}>
+        <Search size={16} color={C.ink}/>
+      </Pressable>
+      {source==='official' && <Pressable testID="chat-sticker-filter-toggle" accessibilityRole="button"
+        accessibilityLabel={filterLabel} accessibilityState={{expanded:tools==='filters',selected:tab!=='all'||character!=='all'}}
+        onPress={()=>setTools(tools==='filters' ? (searching ? 'search' : null) : 'filters')}
+        style={[styles.toolButton,(tools==='filters'||tab!=='all'||character!=='all')&&styles.selected]}>
+        <SlidersHorizontal size={16} color={C.ink}/>
+      </Pressable>}
+    </View>}
+    {source!=='recent' && tools==='search' &&
       <View style={styles.search}>
-        <Pressable accessibilityRole="button" accessibilityLabel={searchLabel} onPress={()=>queryInput.current?.focus()} style={styles.searchButton}>
-          <Search size={16} color={C.muted}/>
-        </Pressable>
-        <TextInput ref={queryInput} returnKeyType="search" testID="chat-sticker-search" style={styles.query} accessibilityLabel={searchLabel} placeholder={searchLabel}
+        <Search size={16} color={C.muted}/>
+        <TextInput returnKeyType="search" testID="chat-sticker-search" style={styles.query} accessibilityLabel={searchLabel} placeholder={searchLabel}
           placeholderTextColor={C.muted} value={query} onChangeText={value=>{setQuery(value);if(source==='official')setTab('all');}}
           autoCapitalize="none" autoCorrect={false} maxLength={80}/>
       </View>}
-    {source==='official' && <>
+    {source==='official' && tools==='filters' && <>
       <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} style={styles.filterStrip} contentContainerStyle={styles.tabs}>
         {characters.map(([id,...labels])=><Pressable key={id} testID={'chat-sticker-character-'+id}
           onPress={()=>setCharacter(id)} accessibilityRole="tab" accessibilityState={{selected:id===character}}
@@ -246,13 +259,16 @@ const makestyles = (C:ThemeColors) => StyleSheet.create({
   panel:{paddingHorizontal:6,gap:2,flexShrink:1,overflow:'hidden',backgroundColor:C.white,
     borderTopLeftRadius:18,borderTopRightRadius:18,borderColor:C.line,borderTopWidth:1},
   sourceRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:3,flexShrink:0},
-  createShortcut:{minWidth:42,minHeight:38,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:C.pale},
+  sourceTabs:{flex:1,minWidth:0,flexDirection:'row',gap:3,alignItems:'center'},
+  sourceTab:{flexShrink:1,paddingHorizontal:6,minHeight:44},
+  toolbarActions:{flexDirection:'row',flexShrink:0,alignItems:'center',gap:2},
+  createShortcut:{width:42,height:44,borderRadius:10,alignItems:'center',justifyContent:'center'},
+  toolButton:{width:44,height:36,borderRadius:10,alignItems:'center',justifyContent:'center'},
   filterStrip:{flexGrow:0,flexShrink:0},
   grid:{flex:1,minHeight:0},
   recents:{flexShrink:1,maxHeight:104},
   packTitle:{color:C.ink,fontSize:13,fontWeight:'700',paddingVertical:3},
   search:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:10,backgroundColor:C.cream,borderRadius:10},
-  searchButton:{minWidth:36,minHeight:36,alignItems:'center',justifyContent:'center'},
   query:{flex:1,minHeight:36,fontSize:14,color:C.ink},
   tabs:{flexDirection:'row',gap:3},
   tab:{minWidth:44,minHeight:34,borderRadius:10,justifyContent:'center',alignItems:'center',paddingHorizontal:8},

@@ -93,6 +93,15 @@ final class PreviewKeyboardTests: XCTestCase {
         let panel = app.descendants(matching: .any).matching(identifier: "chat-sticker-panel").firstMatch
         XCTAssertTrue(panel.waitForExistence(timeout: 6))
         let search = app.textFields["chat-sticker-search"].firstMatch
+        XCTAssertFalse(search.exists)
+        let filters = app.buttons["chat-sticker-filter-toggle"].firstMatch
+        XCTAssertTrue(filters.isHittable)
+        filters.tap()
+        let rex = app.descendants(matching: .any).matching(identifier: "chat-sticker-character-rex").firstMatch
+        XCTAssertTrue(rex.waitForExistence(timeout: 5))
+        filters.tap()
+        XCTAssertFalse(rex.exists)
+        app.buttons["chat-sticker-search-toggle"].firstMatch.tap()
         XCTAssertTrue(search.isHittable)
         search.tap()
         XCTAssertTrue(keyboard.waitForExistence(timeout: 6))

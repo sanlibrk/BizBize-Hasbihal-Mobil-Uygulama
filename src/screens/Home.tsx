@@ -598,7 +598,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
             onPress={()=>onConvertTask(item)} />)}
       </>}/>}
     <ChatKeyboardGesture composerHeight={composerHeight}>
-    <View style={{flex:1}}>
+    <View testID="chat-timeline" style={{flex:1,minHeight:stickerOpen ? 72 : 0}}>
     <ScrollView key={history?.anchor ?? 'latest'} ref={scroll} onLayout={event => { if (!history) receipts.resize(event.nativeEvent.layout.height); }}
       onContentSizeChange={(_width, height) => {
         if (history) return;

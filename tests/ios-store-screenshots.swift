@@ -54,7 +54,9 @@ final class StoreScreenshotTests: XCTestCase {
         preview()
         visit("chat-sticker-toggle")
         XCTAssertTrue(node("chat-sticker-panel").waitForExistence(timeout: 8))
-        XCTAssertTrue(node("chat-sticker-search").exists)
+        XCTAssertTrue(node("chat-sticker-search-toggle").exists)
+        XCTAssertTrue(node("chat-sticker-filter-toggle").exists)
+        XCTAssertFalse(node("chat-sticker-search").exists)
         let art = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "chat-sticker-rt-")).firstMatch
         XCTAssertTrue(art.waitForExistence(timeout: 8))
         save("02-stickers")
