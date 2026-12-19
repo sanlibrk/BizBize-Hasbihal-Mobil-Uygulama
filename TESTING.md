@@ -1,5 +1,7 @@
 # Test rehberi · 0.2.0
 
+Bu rehber, varsayılan dalın otomatik kontrollerini anlatır. **Spark iOS 0.1.3 (12)** için [kanıt ve kapsam ayrımını](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) ve [fiziksel iPhone/iPad senaryolarını](docs/app-store-0.1.3/physical-release-checklist.md) ayrı okuyun.
+
 ## İstemci
 
 ```bash

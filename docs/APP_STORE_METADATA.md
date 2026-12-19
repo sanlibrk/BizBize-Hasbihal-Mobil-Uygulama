@@ -1,5 +1,7 @@
 # App Store Connect içerikleri
 
+Bu sayfa önceki mağaza metninin kaydıdır. Güncel [iOS sürüm kapsamı](releases/BIZBIZE_0_1_3_BUILD_12.md) ve [sekiz dilli koşullu 0.1.3 metinleri ile ekran planı](app-store-0.1.3/release-gates.md) ayrı tutulur; taslaklar App Store Connect’e gönderilmiş sayılmaz.
+
 ## Türkçe mağaza metni
 
 **Ad:** Biz Bize  
@@ -36,9 +38,9 @@ Destek: sanlibrk13@gmail.com
 
 ## Bağlantılar
 
-- Gizlilik: https://github.com/sanlibrk/BizBize/blob/main/docs/PRIVACY.md
-- Destek: https://github.com/sanlibrk/BizBize/blob/main/docs/SUPPORT.md
-- Kullanım: https://github.com/sanlibrk/BizBize/blob/main/docs/TERMS.md
+- Gizlilik: https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/PRIVACY.md
+- Destek: https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/SUPPORT.md
+- Kullanım: https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/TERMS.md
 
 Bu herkese açık belge adresleri giriş yapmadan erişilebilir olmalı; App Store Connect'e girmeden önce erişimi kontrol edin. Daha sonra kendi alan adınıza taşınabilir.
 

@@ -1,5 +1,7 @@
 # App Review notes · submission worksheet
 
+**Sürüm ayrımı:** Bu çalışma sayfası tarihsel kayıttır. Güncel iOS test adayı ve App Review sınırları [0.1.3 (12) yayın dosyasında](releases/BIZBIZE_0_1_3_BUILD_12.md).
+
 Copy the reviewed text below into App Store Connect. Review credentials must be supplied privately in App Store Connect, never in this repository.
 
 ## Product and access

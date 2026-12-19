@@ -1,5 +1,7 @@
 # İki iPhone ile kabul testi
 
+Bu rehber önceki test iş akışının kaydıdır. Güncel [iOS sürüm kanıtı](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) ve [çekirdek fiziksel kabul listesi](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/docs/app-store-0.1.3/physical-release-checklist.md) test paketine bağlı olarak okunmalıdır.
+
 Önce kendi API’nizi HTTPS ile dağıtın. `.env` ve EAS development ortamında `EXPO_PUBLIC_API_URL` gerçek API adresini göstermeli. Fiziksel iPhone'da localhost bilgisayarınızı göstermez. Bundle identifier size ait olmalı; EAS proje UUID'si gerçek proje olmalı.
 
 ```bash

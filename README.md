@@ -6,11 +6,11 @@
 
 **İkinize özel sohbet, görevler, tarihli anılar ve isteğe bağlı konum paylaşımı.**
 
-iPhone ve iPad sürüm adayı · 333 özgün çıkartma · Sohbet, Konum, Anılar
+iPhone ve iPad · 0.1.3 (12) test kesiti · Sohbet, Konum, Anılar
 
 **Proje sahibi ve geliştirici: Burak Şanlı**
 
-[![Doğrulama](https://github.com/sanlibrk/BizBize/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/sanlibrk/BizBize/actions/workflows/validate.yml)
+[![Doğrulama](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/workflows/validate.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-527A72)](LICENSE)
 
 <p>
@@ -22,37 +22,37 @@ iPhone ve iPad sürüm adayı · 333 özgün çıkartma · Sohbet, Konum, Anıla
 
 </div>
 
-## iPhone ve iPad · 0.1.2 (11)
+## iPhone ve iPad · 0.1.3 (12)
 
-**App Store Connect, Xcode ile yeniden imzalanan Build 11’i doğruladı ve 0.1.2 taslağına ekledi. İncelemeye henüz gönderilmedi.** Bu depo hem mağaza adayını hem de ayrı PostgreSQL geliştirme hattını belgelemektedir.
+**En güncel iOS test kesiti:** 0.1.3 (12) için native arşiv üretildi ve iPhone’a yönelik imzalı test paketi hazırlandı. **Son doğrulanan App Store sürümü 0.1.2.** 0.1.3 için App Review gönderimi veya mağaza yayını doğrulanmadı. Bu depo iki ayrı mimariyi de belgelediğinden, ana daldaki PostgreSQL davranışları iOS paketinin özelliği gibi okunmamalı.
 
-[**Ana sunum · 30 slayt (PDF)**](docs/academic/BizBize_Sinif_Sunumu.pdf) · [**Sürüm kapsamı ve test kanıtı**](docs/releases/BIZBIZE_0_1_2_BUILD_11.md) · [**İmzalanan kaynak (5d9adee)**](https://github.com/sanlibrk/BizBize/tree/5d9adeea126d9fdde34cf944ae5435e047ac9d5a)
+[**Ana sunum · 30 slayt (PDF)**](docs/academic/BizBize_Sinif_Sunumu.pdf) · [**0.1.3 (12) sürüm kapsamı ve test kanıtı**](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [**Paket kaynağı `6f53045`**](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/6f5304594be00c39feab3e60f02fd9b6af3d2b89) · [**Önceki Build 11 kaydı**](docs/releases/BIZBIZE_0_1_2_BUILD_11.md)
 
-| Alan | Neler var? |
+| Alan | Çekirdek aday / test kapsamı |
 |---|---|
-| **Sohbet** | İki kişilik davetli eşleşme; kaydırarak yanıt; fotoğraf, ses ve fotoğraf düzenleme; mesaj arama, düzenleme ve silme. |
-| **Çıkartmalar** | 333 özgün Rex ve Teddy çizimi; duygu/karakter filtresi, arama ve son kullanılanlar. Kendi çıkartmalarınız ayrı görünür. |
-| **Konum** | İsteğe bağlı ön plan/arka plan paylaşımı, Rex ve Teddy harita işaretleri. |
-| **Anı Köşesi** | Takvimden açılan fotoğraflı, notlu ve sesli anı kartları; tamamlanmış görevi anıya dönüştürme. |
-| **Kişiselleştirme** | Profil fotoğrafı veya karakter, 11 hazır arka plan ve galeri seçimi, koyu mod, 8 dil, 7 bildirim sesi. |
+| **Sohbet** | Davet koduyla iki kişilik eşleşme, metin, arama, yanıt ve alıntıdan mesaja dönüş. Fotoğraf açıklaması ve sesli not; teslim/okundu işaretleri yapı profilinde açık, cihaz kabulü ayrı. |
+| **Çıkartmalar** | 333 özgün Rex ve Teddy görseli; duygu ve karakter filtreleri, arama, son kullanılanlar ve kişisel koleksiyon. Gönderim kanıtı yerel test ile üretim arasında ayrılır. |
+| **Konum** | İsteğe bağlı son konum; kendi konumuna ve partnerin konumuna ayrı odak; profil fotoğrafı ve adla harita işaretleri. Konum geçmişi veya sürekli takip vaadi yok. |
+| **Anı Köşesi ve görevler** | Takvim, tarihli notlar, fotoğraf ve ses; partner görevi ve iki onaylı ortak görev; tamamlanan görevi anıya dönüştürme. |
+| **Kişiselleştirme** | Paylaşılan profil adı/fotoğrafı, cihazda kalan takma ad, koyu mod, 11 hazır arka plan, galeri tercihi ve sekiz dil seçeneği. |
+| **Bildirimler** | Aç/kapat, sessiz veya iPhone varsayılanı ve 13 özgün ses; isteğe bağlı kısa metin önizlemesi. Canlı metin pilotu telefon testinde doğrulanmadı; medya türü etiketleri henüz yerel aday. |
 
-Ana sunum güncel ürün akışını ve önceki mühendislik kesitini içerir. Eski ekran görüntüleri ile eski test ve yayın kanıtları sunumda tarihsel olarak etiketlendi. Teknik rapor ve konuşma metni önceki teknik çalışmayı belgeler.
+### Build 12: ayrıntılı ürün akışı
 
-### Build 11: ayrıntılı ürün akışı
-
-1. **Başlangıç:** Hesap açmadan örnek dünya denenebilir. Gerçek kullanımda her iki kullanıcı da davet kodu oluşturabilir veya girebilir. Yanlış kod eşleştirmez. Aynı hesap ayrı oturumda mevcut eşleşmesini korur; bu akış emülatörde kontrol edildi.
-2. **Sohbet:** Sağa kaydırınca alıntı ve klavye açılır. Metin kopyalanabilir; gönderen ilk 15 dakikada düzenleyebilir veya herkesten silebilir. “Benden sil” karşı tarafı etkilemez. Kamera/galeri fotoğrafları kırpılabilir, yeniden boyutlandırılabilir; yazı, çizim ve çıkartma eklenebilir. Yazıyor göstergesi push bildirimi göndermez.
-3. **Çıkartmalar:** 333 özgün Rex ve Teddy çizimi; duygu ve karakter filtreleri, tarif/yazı ile arama ve saat simgesinden son kullanılanlar. Fotoğraftan üret, mevcut veya yeni kategoriye koy, yeniden sınıflandır. Kişisel ve yerleşik koleksiyonlar ayrı; başka paketlerden kopyalanan görseller dahil değil.
-4. **Konum, görev ve anılar:** İzinle, seçilen paylaşım modunda Rex/Teddy harita işaretleri. Görev listesi sohbet alanını daraltmadan ayrı açılır; ortak görev iki onayla tamamlanır. Anı kartı tarih, not, fotoğraf ve kısa ses kaydını bir araya getirir.
-5. **Ayarlar:** Profil fotoğrafı ya da karakter, 8 dil seçeneği, 11 yerleşik arka plan veya cihazda kalan galeri fotoğrafı, açık/koyu/sistem görünümü, 7 özgün bildirim sesi ve isteğe bağlı mesaj önizlemesi. Canlı bildirim teslimi ayrı doğrulama gerektirir.
+1. **Başlangıç:** Örnek dünya gerçek kullanıcı verisiyle karışmaz. Hesap ve davet kodu iki kişilik alanı açar. Açılış görünümü ile eşleşme kontrolü ayrıdır; Rex/Teddy görünümü hazır olana kadar gösterilir, davet kodu oluşturma ve girme akışı korunur.
+2. **Sohbet:** Mesaj alanı klavyeyle hareket edecek şekilde tasarlanır; boşken mikrofon, yazarken Gönder. Arama ve görevler başlıktadır. Alıntıya dokunmak asıl mesaja götürür. Tek tik gönderim, gri çift tik teslim, mavi çift tik okundu kaydını hedefler; durum paylaşımı ve ikinci cihaz sürümü önemlidir.
+3. **Fotoğraf, çıkartma ve ses:** Kamera/galeriden seçilen fotoğraf kırpılabilir, yazı/çizim/çıkartma eklenebilir ve açıklamayla gönderilebilir. Kişisel çıkartma, profil ve Anılar aynı düzenleyici dilini izler. Ses önizlemesinde dinle, sil, gönder/kaydet. Açılış, klavye, izinler ve çift yönlü medya teslimi fiziksel kabul kapsamındadır.
+4. **Konum, görev ve anılar:** İzinli son konum, paylaşımı durdurma ve iki ayrı harita odağı. Görev listesi sohbeti kaplamadan açılır; ortak görev iki onayla tamamlanır. Anılar tarih, not, fotoğraf ve sesle takvimden bulunabilir.
+5. **Profil ve bildirim:** Profil adı ve fotoğrafı eşleşilen kişiye görünür; takma ad sadece o cihazdadır. Çevrimiçi, son görülme ve okundu gösterimi tercihlerinize bağlıdır. Önizleme varsayılan olarak kapalıdır; kısa düz metnin görünmesi uygulama tercihi, servis kapsamı ve iOS ayarına bağlıdır.
+6. **Çekirdek paket dışında:** [Daha geniş QA kaynağında](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/d0cbce1e59019ad44b5a13dbf69a78f5734d5d27) 15 dakika sınırıyla mesaj düzenleme/herkesten silme ve süre seçilebilen tek görünümlük fotoğraf geliştirmesi vardır. Uzak mesaj mutasyonları ve tek görünümlük gönderim çekirdek profilinde kapalıdır. Bunlar mağaza metnine yayımlanmış özellik olarak eklenmez.
 
 ### Ders dosyaları
 
-[30 slaytlık ana sunum PDF](docs/academic/BizBize_Sinif_Sunumu.pdf), gerçek arayüz görselleri ve iOS kaynak kodundan alıntılarla daveti, rıza iptalini, bildirim hattını ve Apple başvurusunu anlatır. [Teknik rapor PDF](docs/academic/BizBize_Akademik_Rapor.pdf) yöntem ve kanıtın sınırlarını ayrıntılandırır. [Rapora metin olarak eriş](docs/academic/BIZBIZE_AKADEMIK_RAPOR.md) veya [konuşma metnini aç](docs/academic/BizBize_Konusma_Metni.pdf).
+[30 slaytlık ana sunum PDF](docs/academic/BizBize_Sinif_Sunumu.pdf), gerçek arayüz görselleri ve iOS kaynak kodundan alıntılarla daveti, rıza iptalini, bildirim hattını ve Apple başvurusunu anlatır. [Teknik rapor PDF](docs/academic/BizBize_Akademik_Rapor.pdf) yöntem ve kanıtın sınırlarını ayrıntılandırır. [Sunumu webde aç](docs/academic/BizBize_Sinif_Sunumu.html) · [Akademik raporu metin olarak oku](docs/academic/BIZBIZE_AKADEMIK_RAPOR.md) · [Rapor Word](docs/academic/BizBize_Akademik_Rapor.docx) · [Konuşma metni PDF](docs/academic/BizBize_Konusma_Metni.pdf).
 
 ## Geliştirme ve mühendislik vaka çalışması
 
-Bu bölüm Apple’a gönderilmiş üründen ayrı olan geliştirme kaynaklarını anlatır. PostgreSQL ana dalındaki albüm ve fotoğraf işlevleri, 0.1.0 (5) iPhone paketinde bulunmaz.
+Bu bölüm, mağaza ve cihaz adayıyla karıştırılmaması gereken karşılaştırmalı geliştirme kaynaklarını anlatır. PostgreSQL ana dalındaki albüm, eşitleme ve iş kuralları iOS Spark paketine ait değildir.
 
 Çalışmanın mühendislik odağı, aynı ürünün iki farklı backend yaklaşımıyla uygulanmasıdır: yönetilen kimlik/veri servisleriyle kurulan **Firebase sürümü** ve kimlikten veri silmeye kadar iş kurallarını uygulamanın üstlendiği **Fastify + PostgreSQL sürümü**. İki yaklaşımın kaynak kodu, güven sınırları, tutarlılık mekanizmaları ve işletim sorumlulukları birlikte incelenebilir.
 
@@ -60,15 +60,15 @@ Bu depo kişisel bir mühendislik vaka çalışmasıdır. Raporlar problem, yön
 
 ## Kaynak hatları ve yayın profili
 
-| | Güncel uygulama | Firebase uygulaması |
+| | PostgreSQL vaka çalışması | Tarihsel Firebase uygulaması |
 |---|---|---|
-| Kaynak | **Bu deponun `main` dalı** | [Firebase arşiv dalı](https://github.com/sanlibrk/BizBize/tree/archive/firebase) |
-| Durum | **Aktif geliştirme; proje buradan devam eder** | Tarihsel uygulama; inceleme ve karşılaştırma için korunur |
+| Kaynak | **Bu deponun `main` dalı** | [Firebase arşiv dalı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/archive/firebase) |
+| Durum | **Ana daldaki ayrı mühendislik uygulaması** | Tarihsel uygulama; inceleme ve karşılaştırma için korunur |
 | Backend | Fastify 5, Node.js, PostgreSQL 17 | Authentication, Firestore, callable Functions v2, Storage |
 | Ayrıntılı inceleme | [Kendi backend sürümü](docs/BACKEND_EDITION.md) | [Firebase sürümü](docs/FIREBASE_EDITION.md) |
-| Kurulum | [Güncel kurulum](docs/BACKEND_SETUP.md) | [Arşivdeki Firebase kurulumu](https://github.com/sanlibrk/BizBize/blob/archive/firebase/docs/FIREBASE_SETUP.md) |
+| Kurulum | [Güncel kurulum](docs/BACKEND_SETUP.md) | [Arşivdeki Firebase kurulumu](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/archive/firebase/docs/FIREBASE_SETUP.md) |
 
-Tablodaki iki kaynak çizgisi aynı ürün alanını uygular. Önceki fotoğrafsız Spark iOS profili tarihsel kayıt olarak aşağıda ayrı gösterilir. Teknik davranışları birebir aynı değildir. Firebase sürümünde belge dinleyicileri ve bulutta SafeSearch; güncel sürümde HTTP sorgulama, sunucuda görüntü decode etme ve üretimde insan incelemesi kullanılır. [Karşılaştırmalı rapor](docs/CASE_STUDY.md) bu tercihlerin etkilerini açıklar.
+Tablodaki iki kaynak çizgisi aynı ürün alanını uygular. Güncel Spark iOS paketi, iki vaka çalışmasıyla karıştırılmadan aşağıda ayrıca gösterilir. Teknik davranışları birebir aynı değildir. Firebase sürümünde belge dinleyicileri ve bulutta SafeSearch; güncel sürümde HTTP sorgulama, sunucuda görüntü decode etme ve üretimde insan incelemesi kullanılır. [Karşılaştırmalı rapor](docs/CASE_STUDY.md) bu tercihlerin etkilerini açıklar.
 
 **Önceki Firebase projesi silinmez.** Hesaplar ve içerikler iki backend arasında otomatik taşınmaz. Sürümleri ayrı çalışma klasörlerinde incelemek için [sürüm rehberini](docs/VERSIONS.md) kullanın.
 
@@ -81,15 +81,13 @@ Tablodaki iki kaynak çizgisi aynı ürün alanını uygular. Önceki fotoğrafs
 
 İstemci ayrımı, yukarıdaki iki backend mimarisine ek bir karşılaştırma kolu değildir. Android kodu `android-flutter/` altında ayrı derlenir, mevcut Expo ve Firebase kaynakları değişmez.
 
-## Önceki iPhone sürümü · Firebase Spark (arşiv)
+## iPhone ve iPad yayın hattı · Firebase Spark
 
-[İOS yayın adayı](https://github.com/sanlibrk/BizBize/tree/ios/firebase-spark-notes) bu deponun PostgreSQL ana dalını ve tarihsel Firebase arşivini değiştirmez. Eşleşme tamamlandıktan sonra açılış **Sohbet**; sol sekme **Konum**, sağ sekme **Anılar**. Anılar, tıklanınca açılan takvimle seçilen güne göre süzülen fotoğrafsız kısa notlardır. Arayüzde Türkçe, İngilizce ve Almanca seçilebilir. Konum paylaşımı her zaman kapalı başlar.
+[0.1.3 (12) çekirdek kaynak](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/6f5304594be00c39feab3e60f02fd9b6af3d2b89) önceki Spark çalışmasının devamıdır. Eşleşmeden sonra açılış **Sohbet**; sol sekme **Konum**, sağ sekme **Anılar**. Firebase Authentication ve Firestore çift alanını çalıştırır; bildirim aktarımı ayrıca Expo Push ve APNs’ye dayanır. Konum ve mesaj önizlemesi varsayılan olarak paylaşılmaz. [Build 12 yayın dosyası](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) ile [tarih sıralı iOS yayın günlüğü](docs/SPARK_IOS_STATUS.md) doğrulanmış kapsamı ve açık testleri ayrı gösterir.
 
-[Ücretsiz sürümün mimarisi, test kanıtı ve Apple yayın durumu](docs/SPARK_IOS_STATUS.md).
+## Ürün kapsamı · PostgreSQL uygulaması
 
-## Ürün kapsamı
-
-| Alan | Güncel davranış |
+| Alan | Bu vaka çalışmasındaki davranış |
 |---|---|
 | Hesap ve oturum | E-posta/şifre, altı haneli doğrulama kodu, şifre yenileme; web’de HttpOnly çerez, native’de SecureStore |
 | İki kişilik alan | 24 saat geçerli tek kullanımlık davet; üyelik sınırı API ve SQL kısıtlarıyla uygulanır |
@@ -107,8 +105,10 @@ flowchart TB
     Product["Biz Bize · Expo / React Native istemcisi"]
     Product --> Current["Aktif uygulama · HTTP API"]
     Product -. "Tarihsel uygulama" .-> Firebase["Firebase SDK + callable Functions"]
-    Product -. "iOS 0.1.0 (5)" .-> Spark["Firebase Spark: Authentication + Firestore"]
-    Spark --> Data["Davet işlemleri, çift içi erişim, tarihli anılar"]
+    Product --> Spark["iOS test adayı 0.1.3 (12) · Firebase Spark"]
+    Spark --> Data["Auth + Firestore · çift alanı, sohbet, görev ve anılar"]
+    Data --> Relay["Bildirim kuyruğu ve izin denetimi"]
+    Relay --> APNs["Expo Push / APNs"]
     Current --> Fastify["Fastify · kimlik ve iş kuralları"]
     Fastify --> Postgres[("PostgreSQL · ilişkiler, içerik ve posta kuyruğu")]
     Fastify --> Mail["SMTP · yerelde Mailpit"]
@@ -117,7 +117,7 @@ flowchart TB
     Firebase --> Storage["Storage + bulutta Vision SafeSearch"]
 ```
 
-Diyagram iki temel backend yaklaşımını ve Firebase’in ayrı Spark iOS yayın profilini gösterir; bir istemci aynı anda bu arka uçlara yazmaz. Ortak istemci temeli Expo SDK 58, React Native, React ve TypeScript’tir. Native harita ve izinli konum akışlarıyla birlikte web önizlemesi için Leaflet kullanılır.
+Diyagram ana daldaki alternatif backend’i, tarihsel Firebase uygulamasını ve ayrı Spark iOS yayın profilini gösterir; bir istemci aynı anda bu arka uçlara yazmaz. Ortak istemci temeli Expo SDK 58, React Native, React ve TypeScript’tir. Native harita ve izinli konum akışlarıyla birlikte web önizlemesi için Leaflet kullanılır.
 
 | Kaynak | Sorumluluk |
 |---|---|
@@ -131,7 +131,7 @@ Diyagram iki temel backend yaklaşımını ve Firebase’in ayrı Spark iOS yay�
 
 ## Hızlı başlangıç
 
-**Aktif PostgreSQL sürümü** için Node.js 22.18+, npm ve çalışan Docker Desktop gerekir. Proje kökünde:
+**Ana daldaki PostgreSQL vaka uygulaması** için Node.js 22.18+, npm ve çalışan Docker Desktop gerekir. Proje kökünde:
 
 ```powershell
 npm ci
@@ -151,7 +151,7 @@ npm run web
 
 ## Doğrulama ve mühendislik kanıtı
 
-[GitHub Actions](https://github.com/sanlibrk/BizBize/actions/workflows/validate.yml), gerçek PostgreSQL entegrasyonu, Docker/SMTP doğrulaması, iki oturumlu tarayıcı akışı, giriş ekranı regresyonu, TypeScript/lint ve web/iOS JS-varlık export kontrollerini çalıştırır. Kaynakta test bulunması ile belirli bir çalışmanın başarılı olması ayrı kanıtlardır; sonucu ilgili commit ile birlikte inceleyin.
+[GitHub Actions](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/workflows/validate.yml), gerçek PostgreSQL entegrasyonu, Docker/SMTP doğrulaması, iki oturumlu tarayıcı akışı, giriş ekranı regresyonu, TypeScript/lint ve web/iOS JS-varlık export kontrollerini çalıştırır. Kaynakta test bulunması ile belirli bir çalışmanın başarılı olması ayrı kanıtlardır; sonucu ilgili commit ile birlikte inceleyin.
 
 ```bash
 npm run typecheck
@@ -169,13 +169,15 @@ Güncel sürüm ortak veriyi varsayılan Docker profilinde ön planda yaklaşık
 
 Kişisel, ücretsiz ve reklamsız ilk sürüm için [Vercel Hobby + Neon Free pilot rehberi](docs/FREE_PILOT_DEPLOY.md) ve ayrı sunucusuz giriş dosyası eklendi. Bu bir canlı dağıtım veya sınırsız ücretsiz hizmet beyanı değildir.
 
-**Bu bölüm ana daldaki PostgreSQL sürümünü anlatır:** yerel geliştirme ve otomatik kontroller vardır, canlı dağıtımı doğrulanmış değildir. Ayrı Firebase Spark iOS sürümü Apple incelemesine gönderildi; mağaza yayını doğrulanmadı. Üretimde HTTPS, gerçek e-posta sağlayıcısı, yedekleme/geri yükleme, izleme ve insan moderasyonu yapılandırılmalıdır. Barındırma hizmetinin uygun HTTPS adresi kullanılabilir; bağımsız alan adı satın almak her pilot kurulum için zorunlu değildir. Ücretsiz kotalar ve öğrenci kredileri kalıcı ücretsiz hizmet garantisi vermez.
+**Bu bölüm ana daldaki PostgreSQL sürümünü anlatır:** yerel geliştirme ve otomatik kontroller vardır, canlı dağıtımı doğrulanmış değildir. Ayrı Firebase Spark hattında son doğrulanan mağaza sürümü 0.1.2; 0.1.3 (12) ise iPhone test paketidir. Üretimde HTTPS, gerçek e-posta sağlayıcısı, yedekleme/geri yükleme, izleme ve insan moderasyonu yapılandırılmalıdır. Barındırma hizmetinin uygun HTTPS adresi kullanılabilir; bağımsız alan adı satın almak her pilot kurulum için zorunlu değildir. Ücretsiz kotalar ve öğrenci kredileri kalıcı ücretsiz hizmet garantisi vermez.
 
 [Güvenlik modeli](docs/SECURITY.md) · [Bağımlılık taraması](docs/DEPENDENCY_AUDIT.md) · [Moderasyon](docs/MODERATION.md) · [Yayın kontrol listesi](docs/RELEASE_CHECKLIST.md)
 
 ## Planlanan geliştirme
 
-- [Uygulama açık değilken gelen mesaj bildirimi](https://github.com/sanlibrk/BizBize/issues/9): sonraki sürüm hedefidir; mevcut derlemede hazır değildir.
+- Genel bildirim ulaştı; kısa metin önizlemesinin canlı iPhone kabulü ve medya türü etiketlerinin dağıtımı açık.
+- İki gerçek cihazla medya, teslim/okundu, profil ve klavye geçişini; iPhone/iPad için ayrı mağaza ekranlarını tamamla.
+- Tek görünümlük fotoğraf ve uzak mesaj işlemlerini çekirdek sürüm dışında, ayrı test ve dağıtım koşullarıyla tut.
 
 ## Okuma yolları
 

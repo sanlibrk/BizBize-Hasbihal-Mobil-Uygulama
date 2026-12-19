@@ -1,21 +1,21 @@
-# Biz Bize · Karşılaştırmalı yazılım mühendisliği vaka çalışması
+# BizBize Hasbihal · Karşılaştırmalı yazılım mühendisliği vaka çalışması
 
-**Proje sahibi ve geliştirici:** Burak Şanlı  
-**Çalışma alanı:** Mobil uygulamalar, backend mimarisi, veri tutarlılığı ve mahremiyet  
-**Aktif uygulama:** Expo / React Native + Fastify + PostgreSQL  
+**Proje sahibi ve geliştirici:** Burak Şanlı<br>
+**Çalışma alanı:** Mobil uygulamalar, backend mimarisi, veri tutarlılığı ve mahremiyet<br>
+**İncelenen bağımsız backend hattı:** Expo / React Native + Fastify + PostgreSQL<br>
 **Karşılaştırma uygulaması:** Firebase Authentication + Firestore + Functions + Storage
 
 ## Özet
 
-Bu çalışma, iki kişinin özel bir ortak alanda mesaj, görev, fotoğraflı anı ve izinli konum paylaştığı Biz Bize ürününü iki farklı backend yaklaşımıyla uygular. İlk yaklaşım yönetilen Firebase servislerinden, devam eden yaklaşım ise bağımsız bir HTTP API’sinden ve PostgreSQL’den yararlanır. Karşılaştırma; kimlik ve yetkilendirme, üyelik yarışları, dosya erişimi, rızanın geri alınması, veri silme, test edilebilirlik ve işletim sorumluluğu üzerinden yapılır.
+Bu çalışma, iki kişinin özel bir ortak alanda mesaj, görev, fotoğraflı anı ve izinli konum paylaştığı Biz Bize ürününü iki farklı backend yaklaşımıyla uygular. İlk yaklaşım yönetilen Firebase servislerinden, karşılaştırılan bağımsız yaklaşım ise bir HTTP API’sinden ve PostgreSQL’den yararlanır. Karşılaştırma; kimlik ve yetkilendirme, üyelik yarışları, dosya erişimi, rızanın geri alınması, veri silme, test edilebilirlik ve işletim sorumluluğu üzerinden yapılır.
 
-Değerlendirme kaynak kod, şema/kurallar ve mevcut otomasyon kanıtlarına dayanır. Amaç bir platformun genel olarak daha hızlı, daha ucuz veya daha güvenli olduğunu ispatlamak değil; aynı ürünün iş kurallarının farklı mimari sınırlar altında nasıl karşılandığını açıklamaktır. Firebase uygulaması erişilebilir bir tarihsel kaynak olarak korunur; yeni geliştirme kendi backend uygulamasında sürer.
+Değerlendirme kaynak kod, şema/kurallar ve mevcut otomasyon kanıtlarına dayanır. Amaç bir platformun genel olarak daha hızlı, daha ucuz veya daha güvenli olduğunu ispatlamak değil; aynı ürünün iş kurallarının farklı mimari sınırlar altında nasıl karşılandığını açıklamaktır. Firebase arşiv uygulaması ve PostgreSQL geliştirme hattı ayrıdır. Güncel iOS mağaza/test hattı, aşağıda açıklanan Spark profilidir; karşılaştırma teknik tasarım kanıtı olarak korunur.
 
 Rapor, kişisel mühendislik çalışmasını akademik rapor düzeninde sunar; uygulama kararlarını ve değerlendirmelerin kanıt düzeyini birlikte açıklar.
 
 ## Ayrı iPhone yayın vakası
 
-Bu metindeki Firebase ve Fastify/PostgreSQL karşılaştırması, fotoğraflı iki işlevsel uygulama hattının tarihsel kanıtını korur. **iPhone mağaza paketi 0.1.0 (5)** ayrı bir Spark ürün profilidir: fotoğraf barındırmaz, Authentication ve Firestore kullanır. Bu paket ana dalın dağıtımı ya da karşılaştırmaya eklenmiş üçüncü bir backend değildir. Apple, 10 Aralık 2026’da 5’i incelemeye aldı. Onay ve mağaza yayını doğrulanmadı; Cloudflare bildirim sunucusu kapalı olarak kuruldu.
+Bu metindeki Firebase ve Fastify/PostgreSQL karşılaştırması iki uygulama hattının teknik kanıtını korur. Fotoğrafsız **iOS 0.1.0 (5)**, ilk Firebase Spark mağaza profilinin tarihsel kesitidir. **Türkiye App Store’da son doğrulanan sürüm 0.1.2**; **0.1.3 (12)** ise kayıtlı iPhone’lar için ayrı test paketidir. Fiziksel iPhone/iPad kabulü, gerçek mesaj önizlemesi ve yeni App Store gönderimi tamamlanmış sayılmaz. Süreli tek görünümlük medya ile yeni mesaj düzenleme/silme seçenekleri son mağaza adayının kapsamına alınmadı. Ayrıntılı durum, yöntem, tarihçe ve doğrulama kaydı [akademik raporda](academic/BIZBIZE_AKADEMIK_RAPOR.md).
 
 [Yayın günlüğü](SPARK_IOS_STATUS.md) · [Güncel akademik rapor](academic/BIZBIZE_AKADEMIK_RAPOR.md) · [Sınıf sunumu](academic/BizBize_Sinif_Sunumu.pdf)
 
@@ -48,7 +48,7 @@ Bu metindeki Firebase ve Fastify/PostgreSQL karşılaştırması, fotoğraflı i
 
 İki uygulama aynı ürün bağlamında incelenir; bileşen sorumlulukları ve güven sınırları kaynak kod üzerinden eşleştirilir. Kullanılan kanıtlar; istemci/API kodu, Firebase güvenlik kuralları, SQL kısıtları, test senaryoları ve GitHub Actions çalışma kayıtlarıdır. Ayrıntılı kaynak bağlantıları [Firebase raporunda](FIREBASE_EDITION.md) ve [güncel backend raporunda](BACKEND_EDITION.md) bulunur.
 
-Firebase temel görüntüsü [değişmez tarihsel commit](https://github.com/sanlibrk/BizBize/tree/0692aaa4a6a62ad3efbd6d29e54a9e24a2dc73a7) üzerinden referanslanır. Güncel uygulama `main` üzerinde gelişir; bir test sonucunu değerlendirirken ilgili commit ve ortam birlikte okunmalıdır. Arşiv erişimi ve yeniden üretme yolları [sürüm rehberinde](VERSIONS.md) açıklanır.
+Firebase temel görüntüsü [değişmez tarihsel commit](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/0692aaa4a6a62ad3efbd6d29e54a9e24a2dc73a7) üzerinden referanslanır. Bağımsız PostgreSQL uygulaması `main` üzerindedir; bir test sonucunu değerlendirirken ilgili commit ve ortam birlikte okunmalıdır. Arşiv erişimi ve yeniden üretme yolları [sürüm rehberinde](VERSIONS.md) açıklanır.
 
 Kontrollü yük testi, eşit donanımda performans deneyi, maliyet saha ölçümü veya bağımsız güvenlik denetimi yapılmış gibi sonuç sunulmaz. Kullanıcının yerel tarayıcı denemesi fiziksel iPhone testinin yerine geçirilmez.
 
@@ -111,7 +111,7 @@ Mimari kararı “Firebase kesin başlangıç ücreti istiyor” veya “kendi b
 | TypeScript/lint ve export | Statik kontroller ile JS/varlık paketleme doğrulanır | İmzalı native paket kabulü değildir |
 | Geliştiricinin yerel kabul bildirimi | Yerel tarayıcı akışlarının çalıştığı bildirilmiştir | Bağımsız kullanıcı araştırması veya saha deneyi değildir |
 
-Güncel otomasyon [Actions iş akışından](../.github/workflows/validate.yml) ve [çalışma geçmişinden](https://github.com/sanlibrk/BizBize/actions/workflows/validate.yml) izlenebilir. Örnek başarılı kaynak doğrulaması: [güncel backend ve arayüz kontrolleri](https://github.com/sanlibrk/BizBize/actions/runs/42870486542). Rapor düzenlemesi bu kaydın tarihini veya kapsamını genişletmez.
+Güncel otomasyon [Actions iş akışından](../.github/workflows/validate.yml) ve [çalışma geçmişinden](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/workflows/validate.yml) izlenebilir. Örnek başarılı kaynak doğrulaması: [güncel backend ve arayüz kontrolleri](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/42870486542). Rapor düzenlemesi bu kaydın tarihini veya kapsamını genişletmez.
 
 ## Sonuç ve devam yönü
 

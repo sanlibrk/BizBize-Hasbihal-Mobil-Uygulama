@@ -1,14 +1,14 @@
 # Biz Bize · Dokümantasyon dizini
 
-Bu dizin, aynı mobil ürünün Firebase ve kendi backend uygulamalarını karşılaştırmalı olarak sunar. **Aktif geliştirme hattı `main` üzerindeki Fastify/PostgreSQL uygulamasıdır.** Firebase kaynakları ayrı arşivde korunur.
+Bu dizin, aynı mobil ürünün Firebase ve kendi backend uygulamalarını karşılaştırmalı olarak sunar. **iOS test paketi Firebase Spark kullanır.** Ana daldaki Fastify/PostgreSQL uygulaması ve önceki Firebase arşivi ayrı karşılaştırma kaynaklarıdır.
 
 ## Mobil Uygulama Geliştirme dersi
 
-**Yayın:** 5’in Apple başvurusu korundu; 7 yerel kaynak adayı ve Apple’a yüklenmedi. Sunucu ve Expo bağlantısı doğrulandı; fiziksel iPhone teslimi doğrulanmadı. [Ayrıntılı yayın günlüğü](SPARK_IOS_STATUS.md).
+**Yayın:** Son doğrulanan mağaza sürümü 0.1.2. iPhone test paketi 0.1.3 (12), [sürüm kapsamı ve kanıt tablosunda](releases/BIZBIZE_0_1_3_BUILD_12.md) ayrıntılı anlatılır.
 
-- [Akademik teknik rapor](academic/BIZBIZE_AKADEMIK_RAPOR.md) · [PDF](academic/BizBize_Akademik_Rapor.pdf)
-- [Güncel sınıf sunumu (24 slayt, PDF)](academic/BizBize_Sinif_Sunumu.pdf) · [Konuşma metni PDF](academic/BizBize_Konusma_Metni.pdf) · [Konuşmacı notları](academic/BIZBIZE_KONUSMACI_NOTLARI.md) · [Slayt metin kaynağı](academic/BIZBIZE_SUNUM_KAYNAGI.json)
-- [Spark iOS yayın günlüğü](SPARK_IOS_STATUS.md): App Review’a gönderilen iOS sürümü, yöntem ve kanıt sınırları.
+- [Akademik teknik rapor](academic/BIZBIZE_AKADEMIK_RAPOR.md) · [PDF](academic/BizBize_Akademik_Rapor.pdf) · [Word](academic/BizBize_Akademik_Rapor.docx)
+- [Güncel sınıf sunumu (30 slayt, PDF)](academic/BizBize_Sinif_Sunumu.pdf) · [Web sunumu](academic/BizBize_Sinif_Sunumu.html) · [Konuşma metni PDF](academic/BizBize_Konusma_Metni.pdf) · [Konuşmacı notları](academic/BIZBIZE_KONUSMACI_NOTLARI.md) · [Slayt metin kaynağı](academic/BIZBIZE_SUNUM_KAYNAGI.json)
+- [Spark iOS yayın günlüğü](SPARK_IOS_STATUS.md): Tarih sıralı sürüm geçmişi, yöntem ve kanıt sınırları.
 
 ## Çalışmayı değerlendirmek için
 
@@ -21,7 +21,7 @@ Bu dizin, aynı mobil ürünün Firebase ve kendi backend uygulamalarını karş
 
 Önerilen sıra: vaka çalışması → iki teknik rapor → ilgili kaynak/test dosyaları. Bu belgeler kişisel yazılım mühendisliği çalışmasının raporlarıdır; değerlendirmeler kaynak kod ve doğrulama kanıtlarına dayanır.
 
-## Güncel uygulamayı çalıştırmak ve geliştirmek için
+## PostgreSQL vaka uygulamasını çalıştırmak için
 
 | Belge | İçerik |
 |---|---|
@@ -45,10 +45,10 @@ Bu dizin, aynı mobil ürünün Firebase ve kendi backend uygulamalarını karş
 
 ## Yayın hazırlığı için
 
-[Yayın kontrol listesi](RELEASE_CHECKLIST.md), [iPhone kabul rehberi](../IPHONE_TEST.md), [App Store metinleri](APP_STORE_METADATA.md), [App Privacy çalışma sayfası](APP_PRIVACY.md) ve [inceleme notları](APP_REVIEW_NOTES.md) kaynak hazırlığını canlı hizmet ve cihaz kabulünden ayırır.
+[0.1.3 mağaza taslağı ve 7+7 ekran görseli planı](app-store-0.1.3/release-gates.md), [yayın kontrol listesi](RELEASE_CHECKLIST.md), [iPhone kabul rehberi](../IPHONE_TEST.md), [App Store metinleri](APP_STORE_METADATA.md), [App Privacy çalışma sayfası](APP_PRIVACY.md) ve [inceleme notları](APP_REVIEW_NOTES.md) kaynak hazırlığını canlı hizmet ve cihaz kabulünden ayırır.
 
 Kullanıcı metinleri: [Gizlilik](PRIVACY.md) · [Kullanım koşulları](TERMS.md) · [Destek](SUPPORT.md).
 
-Firebase’i çalıştırmak için güncel backend rehberini kullanmayın; [Firebase kaynak görüntüsündeki kurulum rehberini](https://github.com/sanlibrk/BizBize/blob/0692aaa4a6a62ad3efbd6d29e54a9e24a2dc73a7/docs/FIREBASE_SETUP.md) izleyin. Eski bağımlılıkların güvenliği veya bulut yapılandırmasının hâlen geçerli olduğu varsayılmamalıdır.
+Firebase’i çalıştırmak için güncel backend rehberini kullanmayın; [Firebase kaynak görüntüsündeki kurulum rehberini](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/0692aaa4a6a62ad3efbd6d29e54a9e24a2dc73a7/docs/FIREBASE_SETUP.md) izleyin. Eski bağımlılıkların güvenliği veya bulut yapılandırmasının hâlen geçerli olduğu varsayılmamalıdır.
 
 [Ana sayfaya dön](../README.md)

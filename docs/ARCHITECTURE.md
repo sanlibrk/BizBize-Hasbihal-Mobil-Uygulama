@@ -1,5 +1,7 @@
 # Mimari · Kendi API’miz
 
+Bu şema **ana daldaki Fastify/PostgreSQL** uygulamasına aittir. iOS Spark mimarisi için [Build 12 yayın dosyasına](releases/BIZBIZE_0_1_3_BUILD_12.md#3-ios-çalışma-mimarisi) bakın.
+
 Bu özet aktif `main` sürümünü açıklar. [İki mimarinin karşılaştırması](CASE_STUDY.md), [Firebase raporu](FIREBASE_EDITION.md) ve [güncel backend raporu](BACKEND_EDITION.md) aynı ürünün iki uygulamasını ayrıntılı inceler.
 
 ```mermaid

@@ -1,5 +1,7 @@
 # App Privacy beyanı hazırlığı
 
+Bu belge bir hazırlık kaydıdır; kurulmuş uygulamanın Apple etiketlerini değiştirmez. [Güncel Spark iOS 0.1.3 (12) gizlilik ve haklar kontrolü](app-store-0.1.3/privacy-and-rights-release-gates.md) ve [gerçek sürüm kapsamı](releases/BIZBIZE_0_1_3_BUILD_12.md) birlikte incelenmelidir. Kamuya açık [BizBize Hasbihal gizlilik metni](PRIVACY_HASBIHAL.md) bu belge güncellemesinde değiştirilmedi.
+
 Bu eşleştirme kaynak koduna göre hazırlanmıştır. Son yanıtları App Store Connect'te gerçek dağıtılmış servisler, günlükler ve imzalı native SDK paketiyle doğrulayın. “Data Not Collected” seçmek bu ürün için uygun değildir.
 
 | Apple veri alanı | Uygulamadaki veri | Amaç | Hesapla ilişkili |

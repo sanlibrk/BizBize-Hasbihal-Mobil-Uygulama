@@ -1,5 +1,7 @@
 # Yayın hazırlığı · Kendi backend’imiz
 
+Bu kontrol listesi **kendi backend uygulaması** içindir. Güncel Spark iOS kabul adımları [Build 12 yayın dosyasında](releases/BIZBIZE_0_1_3_BUILD_12.md#4-kabul-yöntemi-ve-teslim-eşiği).
+
 Bu kontrol listesi **Fastify/PostgreSQL ana dalı** içindir. Apple’a gönderilen **Firebase Spark 0.1.0 (5)** bu hattın dağıtımı değildir. [iPhone App Review durumu ve kanıtları](SPARK_IOS_STATUS.md).
 
 ## Kaynakta hazırlananlar

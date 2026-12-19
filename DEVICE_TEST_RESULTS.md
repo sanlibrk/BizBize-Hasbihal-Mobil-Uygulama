@@ -1,5 +1,7 @@
 # Biz Bize · Cihaz testi sonuç şablonu
 
+Bu bir **sonuç şablonudur**. Doldurulmamış satırlar başarı kaydı değildir. [Build 12 için doğrulanan ve açık kalan durumlar](docs/releases/BIZBIZE_0_1_3_BUILD_12.md).
+
 Bu dosya boş kayıt şablonudur. Aşağıdaki “Çalıştırılmadı” alanları test yapıldıktan sonra doldurulmalıdır.
 
 | Alan | Değer |
