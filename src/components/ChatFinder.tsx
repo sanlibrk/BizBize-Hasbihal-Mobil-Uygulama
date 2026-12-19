@@ -1,3 +1,4 @@
+import { formKeyboardScroll, FormKeyboardFrame } from './FormKeyboard';
 import { useMemo,useState } from 'react';
 import { FlatList, Keyboard, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { CalendarDays, Search, Star, X } from 'lucide-react-native';
@@ -27,7 +28,7 @@ export function ChatFinder({messages,pair,starred,onJump,onClose}:{
     'Searches messages loaded here. Stars are visible only on this device.',
     'Durchsucht geladene Nachrichten. Markierungen sind nur auf diesem Gerät sichtbar.'][lang];
   return <Modal animationType="fade" transparent onRequestClose={onClose}>
-    <View accessibilityViewIsModal style={{flex:1,backgroundColor:'#0009',justifyContent:'center',padding:14}}>
+    <FormKeyboardFrame accessibilityViewIsModal style={{flex:1,backgroundColor:'#0009',justifyContent:'center',padding:14}}>
       <View style={{alignSelf:'center',width:'100%',maxWidth:660,height:'75%',padding:15,borderRadius:22,backgroundColor:C.white,gap:7}}>
         <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <Search color={C.pink} size={20}/>
@@ -56,7 +57,7 @@ export function ChatFinder({messages,pair,starred,onJump,onClose}:{
           </Pressable>)}
         </ScrollView>}
         <Text style={{color:C.muted,fontSize:12}}>{explained}</Text>
-        <FlatList data={results} keyExtractor={item=>item.id} keyboardShouldPersistTaps="handled"
+        <FlatList data={results} keyExtractor={item=>item.id} {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false}
           ListEmptyComponent={<Text style={{color:C.muted,paddingVertical:12}}>{['Sonuç bulunamadı.','No results.','Keine Ergebnisse.'][lang]}</Text>}
           renderItem={({item})=>{
             const sticker=messageSticker(item);
@@ -68,6 +69,6 @@ export function ChatFinder({messages,pair,starred,onJump,onClose}:{
             </Pressable>;
           }}/>
       </View>
-    </View>
+    </FormKeyboardFrame>
   </Modal>;
 }

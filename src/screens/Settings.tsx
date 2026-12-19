@@ -1,3 +1,4 @@
+import { formKeyboardScroll } from '../components/FormKeyboard';
 import { usePhotoGallery } from '../components/PhotoGalleryProvider';
 import { gallerySupported } from '../lib/photoGallery';
 import { ProfileEditor } from '../components/ProfileEditor';
@@ -103,7 +104,7 @@ export default function Settings({ close }: { close: () => void }) {
     ['appearance','notifications',...(gallerySupported && gallery.ready ? ['photos' as const] : []),'language'],
     ['privacy','location','account'],
   ];
-  return <ScrollView key={pane ?? 'settings'} keyboardShouldPersistTaps="handled"
+  return <ScrollView key={pane ?? 'settings'} {...formKeyboardScroll}
     contentContainerStyle={{ width:'100%', maxWidth:680, alignSelf:'center', padding:20, gap:14 }}>
     {pane ? <View style={{ flexDirection:'row',alignItems:'center',gap:11,paddingBottom:4 }}>
       <IconButton icon={ArrowLeft} label={t('Geri')} onPress={back}/>

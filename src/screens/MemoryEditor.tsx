@@ -1,8 +1,9 @@
+import { formKeyboardScroll } from '../components/FormKeyboard';
 import { useColors } from '../components/AppearanceProvider';
 import { errorSource } from '../i18n/translate';
 import { useTranslation } from '../i18n/provider';
 import React, { useState } from 'react';
-import { ScrollView, View, Image, Pressable, Text, Platform, KeyboardAvoidingView } from 'react-native';
+import { ScrollView, View, Image, Pressable, Text } from 'react-native';
 import { PrivatePhotoPicker, uriFor } from '../components/PrivatePhoto';
 import * as Location from 'expo-location';
 import { Camera, MapPin, LocateFixed, Check } from 'lucide-react-native';
@@ -38,7 +39,7 @@ export default function MemoryEditor({ close, taskId }: { close: () => void; tas
     const message = validateDraft(draft); if (message) throw new Error(message);
     await app.addMemory(draft, taskId); close();
   };
-  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView contentContainerStyle={{ padding: 24, gap: 19 }} keyboardShouldPersistTaps="handled">
+  return <ScrollView contentContainerStyle={{ padding: 24, gap: 19 }} {...formKeyboardScroll}>
     <CloseRow title={taskId ? t("Görevden bir anıya") : t("Küçük bir anı ekle")} close={busy ? () => {} : close} />
     <PrivatePhotoPicker add camera stretchTrigger mode="memory" disabled={busy} onSelect={async image=>{
       const uri=uriFor(image);
@@ -57,5 +58,5 @@ export default function MemoryEditor({ close, taskId }: { close: () => void; tas
     {!!error && <Body style={{ color: C.pink }}>{t(error)}</Body>}
     <Button title={taskId ? t("Anıyı kaydet ve görevi tamamla") : t("Anıyı birlikte saklayın")} busy={busy} icon={Check} onPress={() => void run(save)} />
     <Body muted style={{ fontSize: 11, textAlign: 'center' }}>{app.preview ? t("Yerel önizlemeye kaydedilir. Gerçek hesaba aktarılmaz.") : t("Fotoğraf, not ve seçtiğin yer ortak harita ve albümde görünür.")}</Body>
-  </ScrollView></KeyboardAvoidingView>;
+  </ScrollView>;
 }

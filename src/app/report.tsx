@@ -1,8 +1,9 @@
+import { formKeyboardScroll } from '../components/FormKeyboard';
 import { useColors } from '../components/AppearanceProvider';
 import { errorSource } from '../i18n/translate';
 import { useTranslation } from '../i18n/provider';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View, Linking, Platform } from 'react-native';
+import { Pressable, ScrollView, Text, View, Linking } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { Body, Button, CloseRow, Field, Heading } from '../components/ui';
@@ -28,7 +29,7 @@ export default function Report() {
     : kind === 'message' ? app.data.messages.find(row => row.id===params.id) : undefined;
   const canAttachMedia = !app.preview && selected?.author_id !== app.userId && !!(selected?.photo_bytes || selected?.voice_bytes);
   const run = async (work: () => Promise<void>) => { setBusy(true); setNote(''); try { await work(); } catch (e) { setNote(errorSource(e)); } finally { setBusy(false); } };
-  return <ScrollView contentContainerStyle={{ padding: 24, gap: 18 }} keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'} alwaysBounceVertical={Platform.OS === 'ios' ? true : undefined} keyboardShouldPersistTaps="handled">
+  return <ScrollView contentContainerStyle={{ padding: 24, gap: 18 }} {...formKeyboardScroll}>
     <CloseRow title={t("Güvenlik ve destek")} close={busy ? () => {} : () => router.back()} />
     <Heading size={25}>{t("Bildirim gönder")}</Heading>
     <Body>{t("Bildirim, gerekçe ve açıklamayla birlikte ilgili hesap ve metni özel inceleme kuyruğuna iletir. Konum kopyalanmaz.")}</Body>

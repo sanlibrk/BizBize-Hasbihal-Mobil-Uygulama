@@ -1,3 +1,4 @@
+import { formKeyboardScroll } from '../components/FormKeyboard';
 import { ChatMessageHold } from '../components/ChatMessageHold';
 import { canReactToChat, chatReactionsEnabled, chatReactionGroups, nextChatReaction, type ChatReaction } from '../lib/chatReactions';
 import { deliveryStage } from '../lib/deliveryPolicy';
@@ -608,7 +609,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
         const next=atBottom.current ? distance<130 : distance<65;
         if(!history&&next!==atBottom.current){atBottom.current=next;setShowLatest(!next);}
         if (!history) receipts.scrolling(contentOffset.y, layoutMeasurement.height); }}
-      scrollEventThrottle={32} keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'} alwaysBounceVertical={Platform.OS === 'ios' ? true : undefined} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: showTypingBubble ? 36 : 14, gap: 8, flexGrow: 1 }}>
+      scrollEventThrottle={32} {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: showTypingBubble ? 36 : 14, gap: 8, flexGrow: 1 }}>
     {hiddenMessages.ready && chatMessages.length === 0 && <Empty title={t("İlk merhabayı sen söyle")} text={t("Bir mesaj gönder veya birlikte yapacağınız küçük bir görev paylaş.")} icon={MessageCircle} />}
     {rows}
   </ScrollView>

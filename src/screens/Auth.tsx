@@ -1,9 +1,10 @@
+import { formKeyboardScroll } from '../components/FormKeyboard';
 import { useColors } from '../components/AppearanceProvider';
 import type { ThemeColors } from '../lib/themePreferences';
 import { LanguageSettingsShortcut } from '../components/LanguageSelector';
 import { useTranslation } from '../i18n/provider';
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { ArrowRight, Heart, LockKeyhole, ArrowLeft, MessageCircle } from 'lucide-react-native';
 import { Heading, Body, Button, Field, Logo, Eyebrow } from '../components/ui';
 import { useApp } from '../store';
@@ -42,7 +43,7 @@ export default function Auth() {
     } catch (e) { setNotice(authMessage(e)); }
     finally { setBusy(false); }
   };
-  return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}><ScrollView contentContainerStyle={s.page} keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'} alwaysBounceVertical={Platform.OS === 'ios' ? true : undefined} keyboardShouldPersistTaps="handled">
+  return <ScrollView contentContainerStyle={s.page} {...formKeyboardScroll}>
     <View style={s.brand}><Logo /><View style={s.pill}><Text style={s.pillText}>{t("SADECE İKİNİZE")}</Text></View></View>
     <LanguageSettingsShortcut />
     {mode === 'welcome' ? <>
@@ -70,7 +71,7 @@ export default function Auth() {
     </>}
     <View style={{ gap: 10, marginTop: 18 }}><Pressable accessibilityRole="link" onPress={() => router.push('/legal')} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={s.previewText}>{t("Gizlilik politikası")}</Text></Pressable><Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/legal', params: { page: 'terms' } })} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={s.previewText}>{t("Kullanım koşulları ve destek")}</Text></Pressable></View>
     <View style={s.privacy}><LockKeyhole size={12} color={C.muted} /><Text style={{ color: C.muted, fontSize: 10 }}>{t("İki kişilik alan. Konum paylaşımı senin kontrolünde.")}</Text></View>
-  </ScrollView></KeyboardAvoidingView>;
+  </ScrollView>;
 }
 const makes = (C: ThemeColors) => StyleSheet.create({ page: { padding: 27, flexGrow: 1, backgroundColor: C.cream }, brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }, pill: { backgroundColor: C.pale, borderRadius: 20, padding: 8 }, pillText: { color: C.pink, fontSize: 8, letterSpacing: 1.2, fontWeight: '600' }, hero: { marginTop: 24, marginBottom: 24, padding: 18, backgroundColor: C.pale, borderRadius: 22, gap: 10 }, heroIcon: { alignSelf: 'flex-start', padding: 9, backgroundColor: C.white, borderRadius: 13 }, exampleBubble: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '90%', paddingVertical: 9, paddingHorizontal: 12, borderRadius: 17 }, exampleIncoming: { alignSelf: 'flex-start', backgroundColor: C.white, borderBottomLeftRadius: 5 }, exampleOutgoing: { alignSelf: 'flex-end', backgroundColor: C.pale, borderBottomRightRadius: 5 }, exampleText: { fontSize: 15, color: C.ink, flexShrink: 1 }, preview: { alignItems: 'center', gap: 6, paddingTop: 21 }, previewText: { fontSize: 12, color: C.ink, textAlign: 'center' }, privacy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 29 }, info: { backgroundColor: C.pale, borderRadius: 14, padding: 14 } });
 

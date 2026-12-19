@@ -1,10 +1,10 @@
+import { formKeyboardScroll } from '../components/FormKeyboard';
 import { useColors } from '../components/AppearanceProvider';
 import { errorSource } from '../i18n/translate';
 import { LanguageSettingsShortcut } from '../components/LanguageSelector';
 import { useTranslation } from '../i18n/provider';
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Share, Platform, KeyboardAvoidingView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, Text, ScrollView, Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Copy, HeartHandshake, Link, LogOut, RefreshCw } from 'lucide-react-native';
 import { Button, Field, Heading, Body, Eyebrow, Logo } from '../components/ui';
@@ -18,7 +18,6 @@ export default function Pairing() {
 
   const { t } = useTranslation();
   const app = useApp();
-  const { top } = useSafeAreaInsets();
   const [code, setCode] = useState('');
   const [legacyInvite, setLegacyInvite] = useState<PairInvite | null>(null);
   // Spark confirms invitations through the signed-in owner's live startup check.
@@ -44,7 +43,7 @@ export default function Pairing() {
     setConfirmReset(false);
     await app.refresh();
   });
-  return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={top}><ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingVertical: 24 }} keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'} alwaysBounceVertical={Platform.OS === 'ios' ? true : undefined} keyboardShouldPersistTaps="handled"><View style={{ width: '100%', maxWidth: 620, alignSelf: 'center', gap: 16 }}><Logo />
+  return <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingVertical: 24 }} {...formKeyboardScroll}><View style={{ width: '100%', maxWidth: 620, alignSelf: 'center', gap: 16 }}><Logo />
     <View style={{ backgroundColor: C.pale, alignSelf: 'center', padding: 16, borderRadius: 60, marginTop: 2 }}><HeartHandshake size={42} strokeWidth={1.2} color={C.pink} /></View>
     <LanguageSettingsShortcut />
     <Eyebrow>{t("İKİ KİŞİ, BİR DÜNYA")}</Eyebrow><Heading size={36}>{t("Birbirinizi bulun.")}</Heading><Body muted>{t("Biriniz davet kodu oluştursun, diğeriniz kodu girsin. Ortak alanınız yalnızca ikinize açılır.")}</Body>
@@ -87,5 +86,5 @@ export default function Pairing() {
     <Body muted style={{ fontSize: 11 }}>{t(app.sync)}</Body><Button title={t("Çıkış yap")} icon={LogOut} secondary onPress={() => void run(app.exit)} />
     <Button title={t("Hesabımı sil")} secondary disabled={busy} onPress={() => setDeleting(true)} />
     {deleting && <View style={{ gap: 12 }}><Body>{t("Hesabın ve varsa ortak alanınız kalıcı olarak silinsin mi? Bu işlem geri alınamaz.")}</Body><Button title={t("Evet, hesabımı sil")} busy={busy} onPress={() => void run(app.deleteAccount)} /><Button title={t("Vazgeç")} secondary onPress={() => setDeleting(false)} /></View>}
-  </View></ScrollView></KeyboardAvoidingView>;
+  </View></ScrollView>;
 }

@@ -102,4 +102,55 @@ final class PreviewKeyboardTests: XCTestCase {
         field.typeText(" geri")
         XCTAssertTrue((field.value as? String)?.contains("Ikinci satir geri") == true)
     }
+    func testOtherEditorsKeepTheFocusedTextAboveTheKeyboard() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launch()
+        func item(_ id: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(identifier: id).firstMatch
+        }
+        let chat = item("home-tab-chat")
+        XCTAssertTrue(chat.waitForExistence(timeout: 45))
+        let keyboard = app.keyboards.firstMatch
+        func assertVisibleDraft(_ field: XCUIElement, sample: String) {
+            XCTAssertTrue(field.waitForExistence(timeout: 8))
+            XCTAssertTrue(field.isHittable)
+            field.tap()
+            XCTAssertTrue(keyboard.waitForExistence(timeout: 6))
+            field.typeText(sample)
+            XCTAssertTrue((field.value as? String)?.contains(sample) == true)
+            XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY + 2,
+                                     "The editing field must stay visible above the native keyboard.")
+            XCTAssertTrue(field.isHittable)
+        }
+
+        item("chat-finder-open").tap()
+        assertVisibleDraft(app.textFields["chat-finder-query"].firstMatch, sample: "test")
+        item("chat-finder-close").tap()
+
+        item("chat-task-board-open").tap()
+        let createTask = app.buttons["Görev gönder"].firstMatch
+        XCTAssertTrue(createTask.waitForExistence(timeout: 8))
+        createTask.tap()
+        assertVisibleDraft(app.textViews["chat-task-create-input"].firstMatch, sample: "Yeni gorev")
+
+        app.terminate()
+        app.launch()
+        let album = item("home-tab-album")
+        XCTAssertTrue(album.waitForExistence(timeout: 45))
+        album.tap()
+        let newMemory = app.buttons["Anı notu yaz"].firstMatch
+        XCTAssertTrue(newMemory.waitForExistence(timeout: 8))
+        newMemory.tap()
+        let note = app.textViews["daily-memory-input"].firstMatch
+        assertVisibleDraft(note, sample: "Ani taslagi")
+        let heading = item("daily-memory-editor-heading")
+        XCTAssertTrue(heading.isHittable)
+        let start = heading.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94)),
+                    withVelocity: .slow, thenHoldForDuration: 0)
+        let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: keyboard)
+        XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 6), .completed)
+        XCTAssertTrue((note.value as? String)?.contains("Ani taslagi") == true)
+    }
 }

@@ -1,5 +1,6 @@
+import { formKeyboardScroll } from './FormKeyboard';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
 import { errorSource } from '../i18n/translate';
 import { useTranslation } from '../i18n/provider';
 import { Body, Button, Field, Heading } from './ui';
@@ -21,8 +22,8 @@ export function ChatMessageEditor({body, cancel, save}:{
     finally { lock.current=false; if (active.current) setBusy(false); }
   };
   return <Modal transparent animationType="fade" onRequestClose={()=>{if(!lock.current) cancel();}}>
-    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:'#000A'}}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="always"
+    <View style={{flex:1,backgroundColor:'#000A'}}>
+      <ScrollView {...formKeyboardScroll} contentInsetAdjustmentBehavior="always"
         contentContainerStyle={{flexGrow:1,justifyContent:'center',alignItems:'center',padding:20}}>
         <View accessibilityViewIsModal style={{width:'100%',maxWidth:520,padding:16,gap:12,borderRadius:18,backgroundColor:colors.white}}>
           <Heading size={20}>{t("Mesajı düzenle")}</Heading>
@@ -32,6 +33,6 @@ export function ChatMessageEditor({body, cancel, save}:{
           <Button title={t("Vazgeç")} onPress={cancel} disabled={busy} secondary/>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   </Modal>;
 }

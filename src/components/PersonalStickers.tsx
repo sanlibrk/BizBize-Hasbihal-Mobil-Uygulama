@@ -1,6 +1,7 @@
+import { formKeyboardScroll } from './FormKeyboard';
 import { useColors } from './AppearanceProvider';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -190,7 +191,7 @@ export function PersonalStickers({ scope, busy, onSend, recentOnly = false, quer
         : words.length ? tr('Bu adla kategori bulunamadı.','No matching category.','Keine passende Kategorie.')
         : tr('Bu kategoride çıkartma yok.','No stickers in this category.','Keine Sticker in dieser Kategorie.')}
     </Text>}
-    {!!visible.length && <ScrollView keyboardShouldPersistTaps="always" style={{flex:1,minHeight:0}}
+    {!!visible.length && <ScrollView {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false} keyboardShouldPersistTaps="always" style={{flex:1,minHeight:0}}
       contentContainerStyle={{gap:8,paddingVertical:3,flexDirection:'row',flexWrap:'wrap'}}>
       {visible.map((file,i) => <Pressable key={file.name} testID="personal-sticker-send" accessibilityRole="button"
         accessibilityLabel={tr('Kişisel sticker', 'Personal sticker', 'Persönlicher Sticker') + ' ' + (i+1)}
@@ -212,9 +213,8 @@ export function PersonalStickers({ scope, busy, onSend, recentOnly = false, quer
       </Pressable>)}
     </ScrollView>}
     <Modal visible={Boolean(preview || editing)} animationType="fade" transparent onRequestClose={() => { if (!locked) close(); }}>
-      <KeyboardAvoidingView behavior="padding" accessibilityViewIsModal style={{flex:1,backgroundColor:'#000B'}}>
-        <ScrollView testID="personal-sticker-dialog-scroll" keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive" contentInsetAdjustmentBehavior="always"
+      <View accessibilityViewIsModal style={{flex:1,backgroundColor:'#000B'}}>
+        <ScrollView testID="personal-sticker-dialog-scroll" {...formKeyboardScroll} contentInsetAdjustmentBehavior="always"
           style={{flex:1}} contentContainerStyle={{flexGrow:1,justifyContent:'center',alignItems:'center',gap:10,padding:18}}>
           {newCategory === undefined && (preview || editing) && <Image source={{uri:preview || editing?.uri}} testID="personal-sticker-preview" resizeMode="contain"
             accessibilityLabel={tr('Sticker önizlemesi','Sticker preview','Stickervorschau')}
@@ -254,7 +254,7 @@ export function PersonalStickers({ scope, busy, onSend, recentOnly = false, quer
           {editing && newCategory === undefined && <Button title={tr('Kaldır','Remove','Entfernen')} secondary disabled={locked} onPress={removeEdited} />}
           <Button title={tr('Vazgeç', 'Cancel', 'Abbrechen')} secondary disabled={locked} onPress={close} />
         </ScrollView>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   </View>;
 }

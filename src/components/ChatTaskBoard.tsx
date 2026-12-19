@@ -1,5 +1,6 @@
+import { formKeyboardScroll, FormKeyboardFrame } from './FormKeyboard';
 import { useRef, useState, type ReactNode } from 'react';
-import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Modal, Pressable, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ArrowUpRight, Plus } from 'lucide-react-native';
 import type { TaskScope } from '../../firebase/functions/src/task-policy';
 import { errorSource } from '../i18n/translate';
@@ -48,10 +49,10 @@ export function ChatTaskBoard({groups,members,viewer,peer,loaded,close,onCreate,
     }
   };
   return <Modal visible transparent animationType="fade" onRequestClose={back}>
-    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.backdrop}>
+    <FormKeyboardFrame style={styles.backdrop}>
       <View accessibilityViewIsModal testID="chat-task-board" style={[styles.sheet,{backgroundColor:C.white}]}>
         <CloseRow title={creating?t("Görev gönder"):labels.title} close={back}/>
-        {creating ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.form}>
+        {creating ? <ScrollView {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false} contentContainerStyle={styles.form}>
           <View style={styles.scopes} accessibilityLabel={t("Görev türü")}>
             {(['partner','shared'] as const).map(option=><Pressable key={option} accessibilityRole="button"
               accessibilityState={{selected:option===scope,disabled:busy}} disabled={busy} onPress={()=>setScope(option)}
@@ -94,7 +95,7 @@ export function ChatTaskBoard({groups,members,viewer,peer,loaded,close,onCreate,
           }}/>
         </>}
       </View>
-    </KeyboardAvoidingView>
+    </FormKeyboardFrame>
   </Modal>;
 }
 

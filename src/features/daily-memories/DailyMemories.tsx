@@ -1,3 +1,4 @@
+import { formKeyboardScroll } from '../../components/FormKeyboard';
 import { PairAvatar } from '../../components/PairAvatar';
 import { usePairProfiles } from '../../components/PairProfileProvider';
 import { profileLabel } from '../../lib/chatDisplayName';
@@ -11,7 +12,7 @@ import { VoiceComposer, VoicePlayButton, useVoicePlayback } from '../../componen
 import { MEMORY_VOICE_PLACEHOLDER, voiceNotesEnabled } from '../../lib/voiceNote';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform, PanResponder } from 'react-native';
+import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform } from 'react-native';
 import { BookHeart, CalendarDays, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Trash2 } from 'lucide-react-native';
 import { Body, Button, Empty, Field, Heading, IconButton } from '../../components/ui';
 import { useTranslation } from '../../i18n/provider';
@@ -20,7 +21,6 @@ import type { DailyMemory, DailyMemoryActions, DailyMemoryInput } from '../../li
 import { civilDate, civilLabel, isCivilDay, MAX_DAILY_MEMORY_LENGTH, monthDays, monthKey, shiftMonth } from './calendar';
 import { useDailyMemories } from './useDailyMemories';
 import { noteKeyboardScrollTarget } from './noteKeyboardGeometry';
-import { isComposerDismissDrag } from '../../lib/chatComposerGesture';
 
 type Draft = { day: string; body: string; id?: string; voiceEdit?: DailyMemoryInput['voiceEdit']; photoEdit?: DailyMemoryInput['photoEdit'] };
 
@@ -73,13 +73,6 @@ export default function DailyMemories({ userId, preview, cloud, pairId, members 
       });
     });
   }, []);
-  // Keep native interactive dismissal on the scroll view. Give the editor
-  // heading a short pull gesture without intercepting the note's inner scroll.
-  const dismissFromEditorHeading = React.useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponderCapture: (_event, gesture) => Platform.OS === 'ios'
-      && Keyboard.isVisible() && isComposerDismissDrag(gesture),
-    onPanResponderGrant: Keyboard.dismiss,
-  }), []);
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
     const show = Keyboard.addListener('keyboardDidShow', revealFocusedNote);
@@ -143,7 +136,7 @@ export default function DailyMemories({ userId, preview, cloud, pairId, members 
     const {contentOffset,layoutMeasurement}=event.nativeEvent;
     const top=Math.max(0,Math.floor(contentOffset.y/220)*220), height=Math.ceil(layoutMeasurement.height/220)*220;
     setPhotoWindow(previous => previous.top===top && previous.height===height ? previous : {top,height});
-  }} automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'} contentContainerStyle={s.page} keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'} alwaysBounceVertical={Platform.OS === 'ios' ? true : undefined} keyboardShouldPersistTaps="handled">
+  }} contentContainerStyle={s.page} {...formKeyboardScroll}>
     <View style={s.intro}>
       <View style={s.introIcon}><Heart size={20} color={C.pink} /></View>
       <View style={s.introCopy}>
@@ -194,8 +187,7 @@ export default function DailyMemories({ userId, preview, cloud, pairId, members 
       setNotice(''); setDraft({ day: selected ?? today, body: '' });
     }} />}
     {draft && <View style={s.card}>
-      <View testID="daily-memory-editor-heading" collapsable={false} style={s.editorHeading}
-        {...dismissFromEditorHeading.panHandlers}>
+      <View testID="daily-memory-editor-heading" collapsable={false} style={s.editorHeading}>
         <Heading size={19}>{draft.id ? t("Anı notunu düzenle") : t("Yeni anı notu")}</Heading>
         <Body muted>{dayHeading(draft.day)}</Body>
       </View>

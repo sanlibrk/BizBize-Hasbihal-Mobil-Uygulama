@@ -1,3 +1,4 @@
+import { formKeyboardScroll } from './FormKeyboard';
 import { useColors } from './AppearanceProvider';
 import type { ThemeColors } from '../lib/themePreferences';
 import React, { memo, useMemo, useRef, useState } from 'react';
@@ -226,7 +227,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
       </ScrollView>
     </>}
     {source==='recent'&& <Text accessibilityRole="header" style={styles.packTitle}>Rex &amp; Teddy</Text>}
-    {source!=='mine' && <FlatList key={source+':'+tab+':'+character} keyboardShouldPersistTaps="always" style={source==='recent' ? styles.recents : styles.grid}
+    {source!=='mine' && <FlatList key={source+':'+tab+':'+character} {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false} keyboardShouldPersistTaps="always" style={source==='recent' ? styles.recents : styles.grid}
       data={rows} keyExtractor={row=>row.id} initialNumToRender={6} maxToRenderPerBatch={5} windowSize={5}
       ListEmptyComponent={<Text style={styles.empty}>{source==='recent'
         ? ['Gönderdiğin çıkartmalar burada görünür.','Sent stickers will appear here.','Hier erscheinen gesendete Sticker.'][locale]

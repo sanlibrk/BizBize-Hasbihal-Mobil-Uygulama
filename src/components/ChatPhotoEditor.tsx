@@ -1,9 +1,10 @@
+import { FormKeyboardFrame, FormKeyboardGesture } from './FormKeyboard';
 import { photoSession, type PhotoMode } from '../lib/photoSession';
 import { PHOTO_CAPTION_LIMIT, photoCaptionEnabled, trimPhotoCaption } from '../lib/photoCaption';
 import { viewOncePresentation, choosePhotoSender, VIEW_ONCE_SECONDS, type ViewOnceSeconds } from '../lib/viewOncePresentation';
 import { useColors } from './AppearanceProvider';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { Alert, FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View, type GestureResponderEvent } from 'react-native';
+import { Alert, FlatList, Image, Keyboard, Pressable, Text, TextInput, View, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 import { encode } from 'base64-arraybuffer';
 import { useTranslation } from '../i18n/provider';
@@ -132,7 +133,7 @@ export function ChatPhotoEditor({photo,disabled,onConfirm,onCancel,onConfirmOnce
   const selectedItem=stickers.find(s=>s.id===selected);
   return <SafeAreaView accessibilityViewIsModal testID={stickerModeInput?'personal-sticker-editor':'chat-photo-editor'}
     style={{flex:1,backgroundColor:'#111012'}}>
-    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1}}>
+    <FormKeyboardFrame bottomAlreadyReserved style={{flex:1}}>
       <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingHorizontal:12,minHeight:52}}>
         {icon(t('Vazgeç'),<X color="white" size={22}/>,onCancel,false,'photo-editor-close')}
         <View style={{flexDirection:'row',gap:4}}>
@@ -177,8 +178,8 @@ export function ChatPhotoEditor({photo,disabled,onConfirm,onCancel,onConfirmOnce
             <Text style={{color:'white'}}>{title}</Text>
           </Pressable>)}
       </View>}
-      {aux==='text'&&<View style={{gap:4,paddingHorizontal:12,paddingVertical:4}}>
-        <TextInput autoFocus editable={!locked} maxLength={120} value={edit.caption}
+      {aux==='text'&&<FormKeyboardGesture inputID="photo-overlay-keyboard"><View style={{gap:4,paddingHorizontal:12,paddingVertical:4}}>
+        <TextInput nativeID="photo-overlay-keyboard" testID="photo-overlay-input" autoFocus editable={!locked} maxLength={120} value={edit.caption}
           onChangeText={caption=>setEdit(previous=>({...previous,caption}))}
           placeholder={local('Fotoğrafa yazı ekle','Add text to photo','Text aufs Foto schreiben')} placeholderTextColor="#C9BFC6"
           accessibilityLabel={local('Fotoğrafa yazı ekle','Add text to photo','Text aufs Foto schreiben')}
@@ -188,7 +189,7 @@ export function ChatPhotoEditor({photo,disabled,onConfirm,onCancel,onConfirmOnce
           {([['top',local('Üst','Top','Oben')],['center',local('Orta','Middle','Mitte')],['bottom',local('Alt','Bottom','Unten')]] as const)
             .map(([placement,label])=>chip(label,edit.placement===placement,()=>setEdit(previous=>({...previous,placement}))))}
         </View>}
-      </View>}
+      </View></FormKeyboardGesture>}
       {draw&&<View style={{flexDirection:'row',justifyContent:'center',flexWrap:'wrap'}}>
         {inkColors.map((value,i)=><Pressable key={value} accessibilityRole="button" accessibilityState={{selected:inkColor===value}}
           accessibilityLabel={local(['Siyah','Beyaz','Pembe','Mavi','Yeşil','Sarı'][i],['Black','White','Pink','Blue','Green','Yellow'][i],['Schwarz','Weiß','Rosa','Blau','Grün','Gelb'][i])}
@@ -213,10 +214,11 @@ export function ChatPhotoEditor({photo,disabled,onConfirm,onCancel,onConfirmOnce
           })}
         </View>}
       </View>}
+      <FormKeyboardGesture inputID="photo-description-keyboard">
       {chatControls && (photoCaptionEnabled || oncePresentation === 'available') &&
         <View style={{marginHorizontal:12,flexDirection:'row',alignItems:'center',borderWidth:1,
           borderColor:'#545054',borderRadius:26,minHeight:46,paddingHorizontal:4,backgroundColor:'#181719'}}>
-          {photoCaptionEnabled && <TextInput value={description} onChangeText={setDescription}
+          {photoCaptionEnabled && <TextInput nativeID="photo-description-keyboard" value={description} onChangeText={setDescription}
             editable={!locked && !once} maxLength={PHOTO_CAPTION_LIMIT} placeholder={t('Açıklama ekle…')}
             accessibilityLabel={t('Açıklama ekle…')} placeholderTextColor="#C2B9BF" returnKeyType="done"
             testID="photo-editor-description" style={{flex:1,minHeight:44,paddingHorizontal:12,color:'white'}}/>}
@@ -244,7 +246,8 @@ export function ChatPhotoEditor({photo,disabled,onConfirm,onCancel,onConfirmOnce
             once ? <Check color="white" size={21}/> : <Send color="white" size={21}/>}
         </Pressable>
       </View>
-    </KeyboardAvoidingView>
+      </FormKeyboardGesture>
+    </FormKeyboardFrame>
   </SafeAreaView>;
 
 }
