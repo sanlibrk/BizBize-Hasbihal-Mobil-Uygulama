@@ -38,7 +38,7 @@ import { useTranslation } from '../i18n/provider';
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, Animated, Image, Keyboard, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CHAT_COMPOSER_NATIVE_ID, ChatKeyboardFrame, ChatKeyboardGesture } from '../components/ChatKeyboardFrame';
+import { CHAT_COMPOSER_NATIVE_ID, ChatKeyboardFrame } from '../components/ChatKeyboardFrame';
 import { Map as MapIcon, MessageCircle, BookHeart, Settings as SettingsIcon, LocateFixed, Heart, Send, ListTodo, Sparkles, Check, CheckCheck, MapPin, Search, Star, ArrowDown, Reply, Smile, Keyboard as KeyboardIcon, Mic, X } from 'lucide-react-native';
 import { useApp } from '../store';
 import { identifyLocation } from '../lib/locationIdentity';
@@ -179,7 +179,6 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   const s = makes(C);
 
   const typing = useTypingEmitter();
-  const [composerHeight, setComposerHeight] = useState(0);
   const { t,language } = useTranslation();
   const taskLabels=taskBoardLabels(language);
   const router = useRouter();
@@ -597,7 +596,6 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
           convertTaskToMemory&&<Button title={t("Anıya dönüştür")} icon={BookHeart} secondary busy={!!completing[item.id]}
             onPress={()=>onConvertTask(item)} />)}
       </>}/>}
-    <ChatKeyboardGesture composerHeight={composerHeight}>
     <View testID="chat-timeline" style={{flex:1,minHeight:stickerOpen ? 72 : 0}}>
     <ScrollView key={history?.anchor ?? 'latest'} ref={scroll} onLayout={event => { if (!history) receipts.resize(event.nativeEvent.layout.height); }}
       onContentSizeChange={(_width, height) => {
@@ -622,7 +620,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
       <ArrowDown size={19} color={C.pink}/>
     </Pressable>}
     </View>
-    <View testID="chat-composer" collapsable={false} style={s.composer} onLayout={event => { if (!stickerOpen) setComposerHeight(event.nativeEvent.layout.height); }}>
+    <View testID="chat-composer" collapsable={false} style={s.composer}>
       {reply && reply.pairId === conversation && <View testID="chat-reply-preview" style={s.replyPreview}>
         <View style={s.replyPreviewContent}>
           <Text style={s.replyLabel}>{t("Yanıtlanan mesaj")}</Text>
@@ -664,7 +662,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
         && <ChatMessageEditor key={editingMessage.message.id} body={editingMessage.message.body}
           cancel={()=>setEditingMessage(undefined)}
           save={async next=>{ await call('editChatMessage',{id:editingMessage.message.id,expectedPairId:editingMessage.pairId,body:next}); }} /> }
-  </View></ChatKeyboardGesture></View></>;
+  </View></View></>;
 }
 function VoiceMessageAvatar({members,authorId}:{members:readonly Member[]; authorId:string}) {
   const sender = members.find(member => member.user_id === authorId);

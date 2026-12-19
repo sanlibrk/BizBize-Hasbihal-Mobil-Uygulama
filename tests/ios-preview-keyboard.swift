@@ -53,6 +53,8 @@ final class PreviewKeyboardTests: XCTestCase {
         let composer = app.descendants(matching: .any).matching(identifier: "chat-composer").firstMatch
         let navigation = app.descendants(matching: .any).matching(identifier: "home-tab-chat").firstMatch
         XCTAssertTrue(composer.exists)
+        let timeline = app.descendants(matching: .any).matching(identifier: "chat-timeline").firstMatch
+        XCTAssertTrue(timeline.exists)
         func assertKeyboardDoesNotBounce() {
             XCTAssertTrue(keyboard.waitForExistence(timeout: 6))
             let earlyHide = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: keyboard)
@@ -68,12 +70,13 @@ final class PreviewKeyboardTests: XCTestCase {
             XCTAssertFalse(mic.exists)
             let before = field.value as? String
             XCTAssertTrue(before?.contains("Taslak") == true)
+            print("Keyboard geometry: app=\(app.frame), compose=\(composer.frame), keyboard=\(keyboard.frame)")
             XCTAssertLessThanOrEqual(abs(keyboard.frame.minY - composer.frame.maxY), 8,
                                      "The outside edge of the composer must meet the keyboard without a gap or overlap.")
             XCTAssertTrue(field.isHittable, "Draft remains visible and editable above the keyboard.")
             let corner = app.coordinate(withNormalizedOffset: .zero)
             let x = min(app.frame.width - 20, field.frame.midX - app.frame.minX)
-            let y = composer.frame.maxY - app.frame.minY
+            let y = timeline.frame.maxY - app.frame.minY
             let end = min(app.frame.height - 12, y + keyboard.frame.height * 0.83)
             corner.withOffset(CGVector(dx: x, dy: y - 5))
                 .press(forDuration: 0.1, thenDragTo: corner.withOffset(CGVector(dx: x, dy: end)),
@@ -81,7 +84,9 @@ final class PreviewKeyboardTests: XCTestCase {
             let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: keyboard)
             XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 6), .completed)
             XCTAssertEqual(field.value as? String, before)
-            XCTAssertTrue(navigation.isHittable, "The bottom tab bar must be usable when the keyboard closes.")
+            let navReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: navigation)
+            XCTAssertEqual(XCTWaiter.wait(for: [navReady], timeout: 3), .completed,
+                           "The bottom tab bar must be usable when the keyboard closes.")
         }
         field.tap()
         assertKeyboardDoesNotBounce()

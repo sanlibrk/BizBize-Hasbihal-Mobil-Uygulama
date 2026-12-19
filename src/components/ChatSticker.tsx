@@ -1,8 +1,8 @@
 import { formKeyboardScroll } from './FormKeyboard';
 import { useColors } from './AppearanceProvider';
 import type { ThemeColors } from '../lib/themePreferences';
-import React, { memo, useMemo, useState } from 'react';
-import { FlatList, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import React, { memo, useEffect, useMemo, useState } from 'react';
+import { Animated, FlatList, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Clock3, Plus, Search, SlidersHorizontal } from 'lucide-react-native';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { type ChatSticker, type StickerMood, type StickerCharacter, chatStickers, chatSticker, findStickers, groupOfficialStickers, stickerCategory, stickerHasText, stickerLabel } from '../lib/chatStickers';
@@ -145,19 +145,21 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
   const searching = Boolean(query.trim());
   const columns = width >= 650 ? 7 : width >= 370 ? 5 : 4;
   const [mode,setMode] = useState<StickerPanelMode>('compact');
-  const [dragHeight,setDragHeight] = useState<number>();
+
   const [createRequest,setCreateRequest] = useState(0);
   const heights = useMemo(()=>stickerPanelHeights(height,keyboardHeight),[height,keyboardHeight]);
+  const [panelHeight] = useState(()=>new Animated.Value(heights.compact));
+  useEffect(()=>{panelHeight.setValue(heights[mode]);},[panelHeight,heights,mode]);
   const panelEdge = useMemo(()=>PanResponder.create({
     onMoveShouldSetPanResponderCapture:(_,gesture)=>isStickerPanelDrag(gesture),
-    onPanResponderMove:(_,gesture)=>setDragHeight(stickerPanelDragHeight(mode,gesture.dy,heights)),
+    onPanResponderMove:(_,gesture)=>panelHeight.setValue(stickerPanelDragHeight(mode,gesture.dy,heights)),
     onPanResponderRelease:(_,gesture)=>{
-      setDragHeight(undefined);
       const next=finishStickerPanelDrag(mode,gesture.dy,heights);
-      if (next==='dismiss') onDismiss?.(); else setMode(next);
+      if (next==='dismiss') onDismiss?.();
+      else {panelHeight.setValue(heights[next]);setMode(next);}
     },
-    onPanResponderTerminate:()=>setDragHeight(undefined),
-  }),[heights,mode,onDismiss]);
+    onPanResponderTerminate:()=>panelHeight.setValue(heights[mode]),
+  }),[heights,mode,onDismiss,panelHeight]);
   const resizeActions = [
     {name:'expand',label:['Paneli büyüt','Expand panel','Auswahl vergrößern'][locale]},
     {name:'collapse',label:['Paneli küçült veya kapat','Shrink or close panel','Auswahl verkleinern oder schließen'][locale]},
@@ -188,7 +190,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
       style={({pressed})=>[styles.cell,{width:`${(100-2*columns)/columns}%`},pressed&&styles.selected]}>
       <StickerArt sticker={sticker} size={54}/>
     </Pressable>)}</View>;
-  return <View testID="chat-sticker-panel" style={[styles.panel,{height:dragHeight??heights[mode]}]}>
+  return <Animated.View testID="chat-sticker-panel" style={[styles.panel,{height:panelHeight}]}>
     {/* Resize from the existing top row; only this row claims vertical drags. */}
     <View style={styles.sourceRow} {...panelEdge.panHandlers} testID="chat-sticker-top-edge">
     <View accessibilityRole="tablist" style={styles.sourceTabs}>
@@ -263,7 +265,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
       ListEmptyComponent={<Text style={styles.empty}>{['Sonuç yok','No stickers found','Keine Sticker gefunden'][locale]}</Text>}
       renderItem={({item})=>renderRow(item)}/>}
     {source==='mine' && personal && <View style={styles.grid}>{personal({recentOnly:false,query,createRequest})}</View>}
-  </View>;
+  </Animated.View>;
 }
 const makestyles = (C:ThemeColors) => StyleSheet.create({
   panel:{paddingHorizontal:6,gap:2,flexShrink:1,overflow:'hidden',backgroundColor:C.white,

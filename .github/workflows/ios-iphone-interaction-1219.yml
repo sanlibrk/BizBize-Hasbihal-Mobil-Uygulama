@@ -103,7 +103,7 @@ jobs:
           test_run="$(find "$RUNNER_TEMP/biz-derived/Build/Products" -maxdepth 1 -name '*.xctestrun' -print -quit)"
           test -n "$test_run"
           printf 'BIZ_XCTESTRUN=%s\n' "$test_run" >> "$GITHUB_ENV"
-      - name: Exercise chat, tasks, search, memories, stickers and camera on iPhone
+      - name: Exercise native timeline dismissal, editor fields, sticker controls and camera on iPhone
         run: |
           set -eo pipefail
           xcrun simctl boot "$BIZ_IPHONE" || true
