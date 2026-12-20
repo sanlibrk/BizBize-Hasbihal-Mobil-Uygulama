@@ -28,6 +28,7 @@ import { civilDate } from '../features/daily-memories/calendar';
 import { watchPairStartup, type PairStartupObserver } from './watchPairStartup';
 import { confirmedMessage } from './sparkChatSnapshot';
 import { readSparkReplyWindow } from './sparkReplyWindow';
+import { acknowledgePhotoRevocation } from './viewOncePhoto';
 
 const db = () => services().firestore;
 const pairRef = (pid: string) => doc(db(), 'sparkPairs', pid);
@@ -147,9 +148,17 @@ export function watchSparkShared(uid: string, onData: (data: SharedData) => void
   return () => { stop(); resetFeeds(); };
 }
 
-async function closePair(block = false) {
-  const uid = uidOf(), state = await myPair(uid);
-  if (!state || state.pair.status === 'closed') return;
+type PairState = NonNullable<Awaited<ReturnType<typeof myPair>>>;
+const acknowledgeClosedPhotos = (state: PairState, uid: string) =>
+  state.pair.members.length === 2 ? acknowledgePhotoRevocation(uid, 'pair', state.pid) : Promise.resolve();
+async function closePair(block = false, uid = uidOf()) {
+  const state = await myPair(uid);
+  if (uidOf() !== uid) throw Error('Oturum değişti.');
+  if (!state) return null;
+  if (state.pair.status === 'closed') {
+    await acknowledgeClosedPhotos(state, uid);
+    return state;
+  }
   const partner = state.pair.members.find(id => id !== uid);
   if (block && !partner) throw new Error('Önce partnerinle eşleş.');
   const batch = writeBatch(db());
@@ -158,6 +167,8 @@ async function closePair(block = false) {
   batch.delete(doc(state.ref, 'consents', uid));
   if (block) batch.set(doc(db(), 'sparkBlocks', uid, 'accounts', partner!), { pair_id: state.pid, created_at: serverTimestamp() });
   await batch.commit();
+  await acknowledgeClosedPhotos(state, uid);
+  return state;
 }
 
 async function eraseAuthored(room: NonNullable<Awaited<ReturnType<typeof myPair>>>, uid: string) {
@@ -191,11 +202,10 @@ export async function sparkCall(name: string, args: Record<string, unknown>): Pr
       if (account.emailVerified) {
         const profile = userRef(account.uid);
         const hasProfile = (await getDocFromServer(profile)).exists();
-        if (hasProfile) {
-          await closePair();
-          const previous = await myPair(account.uid);
-          if (previous) await eraseAuthored(previous, account.uid);
-        }
+        const previous = hasProfile ? await closePair(false, account.uid) : null;
+        await acknowledgePhotoRevocation(account.uid, 'account');
+        if (services().auth.currentUser !== account) throw Error('Oturum değişti.');
+        if (previous) await eraseAuthored(previous, account.uid);
         // Account deletion applies to every device, not just this installation.
         // Close the pair first so another signed-in device cannot renew the registration.
         const cleanup = writeBatch(db());
@@ -211,27 +221,41 @@ export async function sparkCall(name: string, args: Record<string, unknown>): Pr
       case 'createInvite': {
         const previous = await myPair(uid);
         if (previous?.pair.status === 'active') throw new Error('Zaten eşleştin.');
-        if (previous?.pair.status === 'closed') await eraseAuthored(previous, uid);
+        if (previous?.pair.status === 'closed') {
+          await acknowledgeClosedPhotos(previous, uid);
+          await eraseAuthored(previous, uid);
+        }
         const bytes = await Crypto.getRandomBytesAsync(6);
         const code = Array.from(bytes, a => a.toString(16).padStart(2, '0')).join('').toUpperCase();
         const expires = Date.now() + 24 * 60 * 60 * 1000 - 15000;
-        const batch = writeBatch(db());
-        if (previous?.pair.status === 'pending') batch.update(previous.ref, { status: 'closed' });
-        batch.set(pairRef(code), { members:[uid], status:'pending', created_at: serverTimestamp(), expires_at: Timestamp.fromMillis(expires) });
-        batch.set(userRef(uid), { pair_id: code });
-        await batch.commit();
+        await runTransaction(db(), async tx => {
+          const profile = userRef(uid);
+          const priorId = (await tx.get(profile)).data()?.pair_id;
+          if ((priorId ?? null) !== (previous?.pid ?? null)) throw new Error('Eşleşme değişti. Tekrar dene.');
+          if (previous) {
+            const status = (await tx.get(previous.ref)).data()?.status;
+            if (status !== previous.pair.status) throw new Error('Eşleşme değişti. Tekrar dene.');
+            if (status === 'pending') tx.update(previous.ref, { status: 'closed' });
+          }
+          tx.set(pairRef(code), { members:[uid], status:'pending', created_at: serverTimestamp(), expires_at: Timestamp.fromMillis(expires) });
+          tx.set(profile, { pair_id: code });
+        });
         return { code, expires_at: new Date(expires).toISOString() };
       }
       case 'joinPair': {
         const code = normalizeInviteCode(String(args.code ?? ''));
         if (!isValidInviteCode(code)) throw new Error('Kod geçersiz, kullanılmış veya süresi dolmuş.');
         const previous = await myPair(uid);
-        if (previous?.pair.status === 'closed') await eraseAuthored(previous, uid);
+        if (previous?.pair.status === 'closed') {
+          await acknowledgeClosedPhotos(previous, uid);
+          await eraseAuthored(previous, uid);
+        }
         if (previous?.pair.status === 'active') throw new Error('Önce mevcut eşleşmeni veya davetini bitir.');
         try {
           return await runTransaction(db(), async tx => {
             const profile = userRef(uid);
             const priorId = (await tx.get(profile)).data()?.pair_id;
+            if ((priorId ?? null) !== (previous?.pid ?? null)) throw new Error('Eşleşme değişti. Tekrar dene.');
             if (priorId === code) throw new Error('Kendi kodunla eşleşemezsin.');
             const priorRef = typeof priorId === 'string' ? pairRef(priorId) : null;
             const prior = priorRef ? (await tx.get(priorRef)).data() as Pair | undefined : undefined;
