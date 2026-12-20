@@ -28,6 +28,34 @@ final class PreviewKeyboardTests: XCTestCase {
         add(shot)
     }
 
+    func testChatControlsStayInsideNativeSafeArea() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-BizKeyboardProbe", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launch()
+        let find = { (id: String) in app.descendants(matching: .any).matching(identifier: id).firstMatch }
+        let chat = find("home-tab-chat")
+        XCTAssertTrue(chat.waitForExistence(timeout: 45))
+        chat.tap()
+        let probe = app.staticTexts["qa-system-safe-edges"]
+        XCTAssertTrue(probe.waitForExistence(timeout: 10))
+        let ready = NSPredicate { _, _ in (probe.value as? String)?.contains(",") == true }
+        expectation(for: ready, evaluatedWith: probe)
+        waitForExpectations(timeout: 10)
+        let edges = (probe.value as? String ?? "").split(separator: ",").compactMap { Double($0) }
+        guard edges.count == 2 else { XCTFail("No UIKit safe area geometry"); return }
+        XCTAssertGreaterThan(edges[0], Double(app.frame.minY))
+        XCTAssertLessThan(edges[1], Double(app.frame.maxY))
+        for id in ["home-tab-map", "home-tab-chat", "home-tab-album"] {
+            let tab = find(id)
+            XCTAssertTrue(tab.isHittable)
+            XCTAssertGreaterThanOrEqual(tab.frame.height, 44)
+            XCTAssertLessThanOrEqual(Double(tab.frame.maxY), edges[1] + 1)
+        }
+        let top = app.buttons["Görevler"].firstMatch
+        XCTAssertTrue(top.isHittable)
+        XCTAssertGreaterThanOrEqual(Double(top.frame.minY), edges[0] - 1)
+    }
+
     func testCameraCloseStaysOutsideSystemStatusAreaAndReturnsToChat() {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
