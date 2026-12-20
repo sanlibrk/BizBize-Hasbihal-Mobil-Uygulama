@@ -31,6 +31,18 @@ delegate.write_text("import UIKit\n" + source.replace(needle, needle + '''
     probe.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.8)
     probe.isUserInteractionEnabled = false
     window.addSubview(probe)
+    let safe = UILabel(frame: CGRect(x: 7, y: 80, width: 4, height: 4))
+    safe.isAccessibilityElement = true
+    safe.accessibilityIdentifier = "qa-system-safe-edges"
+    safe.accessibilityLabel = "Simulator safe area reference"
+    safe.isUserInteractionEnabled = false
+    safe.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.8)
+    window.addSubview(safe)
+    DispatchQueue.main.async { [weak safe, weak window] in
+      guard let window else { return }
+      let frame = window.convert(window.bounds.inset(by: window.safeAreaInsets), to: window.screen.coordinateSpace)
+      safe?.accessibilityValue = String(Double(frame.minY)) + "," + String(Double(frame.maxY))
+    }
     NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidChangeFrameNotification,
                                            object: nil, queue: .main) { [weak probe] note in
       guard let rect = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
