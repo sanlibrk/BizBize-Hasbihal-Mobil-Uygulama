@@ -9,6 +9,10 @@ public final class BizPhotoEditorModule: Module {
   public func definition() -> ModuleDefinition {
     Name("BizPhotoEditor")
     Function("supportsOncePhoto") { (origin: String) in OncePhotoTransport.available(origin) }
+    Function("supportsOncePhotoRevocation") { (origin: String) in OncePhotoTransport.revocationAvailable(origin) }
+    AsyncFunction("revokeOncePhotoAccess") { (origin: String, token: String, scope: String, pair: String?) in
+      try await OncePhotoTransport.revoke(origin, token: token, scope: scope, pair: pair)
+    }
     AsyncFunction("sendTimedOncePhoto") { (origin: String, token: String, pair: String, id: String, encoded: String, seconds: Int) in
       guard encoded.utf8.count <= 160_000 else { throw OncePhotoTransport.Failure.unavailable }
       _ = try await OncePhotoTransport.request(origin, operation: .send, token: token, pair: pair, id: id, encoded: encoded, seconds: seconds)
