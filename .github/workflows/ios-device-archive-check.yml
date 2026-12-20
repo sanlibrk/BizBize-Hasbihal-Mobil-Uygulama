@@ -1,0 +1,71 @@
+name: BizBize unsigned ARM64 device archive check
+on:
+  push:
+    branches: [qa/iphone-interaction-1219]
+    paths: ['.github/workflows/ios-device-archive-check.yml']
+permissions:
+  contents: read
+jobs:
+  archive-check:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/qa/iphone-interaction-1219'
+    runs-on: macos-26
+    timeout-minutes: 70
+    env:
+      QA_TESTED_SHA: 'eebfd649cb82b7f5a9f4abd0a8331e0d0046c046'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_FIREBASE_PRODUCT: spark-notes
+      EXPO_PUBLIC_FIREBASE_VOICE_NOTES: '1'
+      EXPO_PUBLIC_FIREBASE_PRIVATE_PHOTOS: '1'
+      EXPO_PUBLIC_BIZBIZE_PHOTO_CAPTION: '1'
+      EXPO_PUBLIC_BIZBIZE_DELIVERY_RECEIPTS: '1'
+      EXPO_PUBLIC_FIREBASE_CHAT_REACTIONS: '1'
+      EXPO_PUBLIC_BIZBIZE_SPARK_PRESENCE: '1'
+      BIZBIZE_IOS_CHAT_PUSH: 'true'
+      BIZBIZE_APNS_ENV: production
+      BIZBIZE_CHAT_PUSH_TONES: 'true'
+      BIZBIZE_PUSH_CONTENT_PREVIEW: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.QA_TESTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check source and stay disconnected from live delivery
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$QA_TESTED_SHA"
+          test -z "${EXPO_PUBLIC_FIREBASE_PROJECT_ID:-}"
+          test -z "${EXPO_PUBLIC_FIREBASE_RELEASE_PUSH_QUEUE:-}"
+          test -z "${EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS:-}"
+          test -z "${BIZBIZE_PUSH_PREVIEW_ROLLOUT_ACKNOWLEDGED:-}"
+      - run: npm ci --no-audit
+      - name: Build unsigned archive for ARM64 devices without any credentials
+        run: |
+          set -euo pipefail
+          npx expo prebuild --platform ios --no-install
+          pod install --project-directory=ios
+          workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          test -n "$workspace"
+          scheme="$(xcodebuild -list -json -workspace "$workspace" | ruby -rjson -e 'puts JSON.parse(STDIN.read).fetch("workspace").fetch("schemes").find { |s| s.gsub(/[^a-z]/i, "").casecmp?("BizBize") }')"
+          test -n "$scheme"
+          entitlements="$(find ios -maxdepth 3 -name '*.entitlements' -not -path '*/Pods/*' -print -quit)"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :aps-environment' "$entitlements")" = production
+          xcodebuild -quiet archive -workspace "$workspace" -scheme "$scheme" -destination 'generic/platform=iOS' -configuration Release -archivePath "$RUNNER_TEMP/BizBize.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          plist="$(find "$RUNNER_TEMP/BizBize.xcarchive/Products/Applications" -maxdepth 2 -name Info.plist -print -quit)"
+          test -n "$plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = com.sanlibrk.bizbize
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = 0.1.3
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = 12
+          test "$(/usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily:0' "$plist")" = 1
+          test "$(/usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily:1' "$plist")" = 2
+          for key in NSMicrophoneUsageDescription NSCameraUsageDescription NSPhotoLibraryUsageDescription NSPhotoLibraryAddUsageDescription; do
+            test -n "$(/usr/libexec/PlistBuddy -c "Print :$key" "$plist")"
+          done
+          appdir="$(dirname "$plist")"
+          executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
+          test "$(xcrun lipo -archs "$appdir/$executable")" = arm64
+          test ! -e "$appdir/embedded.mobileprovision"
+          node scripts/check-archived-notification-tones.mjs "$appdir"
+          printf 'Unsigned ARM64 archive check passed for %s. No app exported, signed, uploaded, or submitted.\n' "$QA_TESTED_SHA"
