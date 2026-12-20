@@ -47,3 +47,52 @@ test('exactly one simultaneous valid opening is still delivered', async t=>{
  assert.equal(out.filter(x=>x.status==='fulfilled').length,1);
  assert.deepEqual(out.find(x=>x.status==='fulfilled').value,bytes);
 });
+
+test('staging revocation endpoint closes an exact pair in D1 after Firebase checks', async t=>{
+ const {db,fixture,store}=await setup(t);
+ const {stagingRevocationFromEnv}=await import('./worker-guard-staging.mjs');
+ await store.send(fixture('alice','existing'),bytes,120);
+ let stamp=now, status='active', uid='alice', age=0;
+ const origin='https://isolated-staging.example', project='test-photos-1';
+ const env={
+   STAGING_REVOCATION_ENABLED:'1', STAGING_REVOCATION_D1:db,
+   STAGING_REVOCATION_ORIGIN:origin, STAGING_REVOCATION_PAIR:pairId,
+   STAGING_REVOCATION_USER_A:'alice', STAGING_REVOCATION_USER_B:'bob',
+   STAGING_REVOCATION_UNTIL:now+60_000, STAGING_FIREBASE_PROJECT:project,
+   STAGING_FIREBASE_KEY:'a'.repeat(36)
+ };
+ const fetcher=async (url,opts)=>{
+   if(url.hostname==='identitytoolkit.googleapis.com')
+      return Response.json({users:[{localId:uid,emailVerified:true,validSince:'1'}]});
+   assert.equal(url.hostname,'firestore.googleapis.com');
+   assert.equal(url.pathname.endsWith(pairId),true);
+   assert.match(opts.headers.authorization,/^Bearer /);
+   return Response.json({fields:{status:{stringValue:status},
+     members:{arrayValue:{values:['alice','bob'].map(stringValue=>({stringValue}))}}}});
+ };
+ const stage=(conf=env)=>stagingRevocationFromEnv(conf,{fetcher,now:()=>stamp});
+ const req=(scope='pair',data={pairId},host=origin)=>{
+   const time=Math.floor(stamp/1000), auth_time=time-age;
+   const claims={aud:project,iss:'https://securetoken.google.com/'+project,sub:uid,email_verified:true,auth_time,iat:time,exp:time+3600};
+   const synthetic='e30.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.synthetic';
+   return new Request(host+'/v1/view-once/revocation/'+scope,{
+     method:'POST',headers:{authorization:'Bearer '+synthetic,'content-type':'application/json'},body:JSON.stringify(data)
+   });
+ };
+ assert.equal((await stage({...env,STAGING_REVOCATION_ENABLED:'0'})(req())).status,404);
+ assert.equal((await stage({...env,STAGING_FIREBASE_PROJECT:'biz-bize-65c02'})(req())).status,404);
+ assert.equal((await stage()(req('pair',{pairId},'https://different.example'))).status,404);
+ assert.equal((await stage()(req('pair',{pairId:other}))).status,404);
+ assert.equal((await stage()(req())).status,404);
+ uid='unrelated';
+ assert.equal((await stage()(req('account',{}))).status,401);
+ uid='alice'; age=241;
+ assert.equal((await stage()(req('account',{}))).status,403);
+ age=0; status='closed';
+ const result=await stage()(req());
+ assert.equal(result.status,204);
+ assert.equal(result.headers.get('cache-control'),'no-store');
+ await assert.rejects(store.open(fixture('bob','existing')),/unavailable/);
+ stamp=env.STAGING_REVOCATION_UNTIL;
+ assert.equal((await stage()(req('account',{}))).status,404);
+});
