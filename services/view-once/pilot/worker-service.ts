@@ -25,6 +25,6 @@ export function makeViewOnceRestHandler({
       bytes.length <= MAX_PRIVATE_PHOTO_BYTES ? cleanPrivateJpeg(bytes) : null,
   });
   const cleanup = makeViewOnceRestExpiry({projectId,pairId,getAccessToken,service,now,fetcher});
-  return { fetch: makeViewOnceWorkerRoute({ enabled, verifyIdentity, service }),
+  return { fetch: makeViewOnceWorkerRoute({ enabled, pairId, verifyIdentity, service }),
     runExpiry: () => enabled ? cleanup() : Promise.resolve(0) };
 }

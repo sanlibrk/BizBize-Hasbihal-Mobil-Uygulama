@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {viewOnceIngress} from '../services/view-once/worker-ingress.mjs';
-import {makeViewOnceWorkerRoute} from '../services/view-once/worker-route.mjs';
-import {makeViewOnce} from '../services/view-once/contract.mjs';
+import {makeViewOnceWorkerRoute} from '../services/view-once/pilot/worker-route.mjs';
+import {makeViewOnce} from '../services/view-once/pilot/contract.mjs';
 const PAIR='ABCDEF123456';
 const JPG=Uint8Array.of(255,216,255,217);
 test('ingress and one-open contract deliver only after commit, once to the recipient, and never at expiry', async()=>{
@@ -28,7 +28,7 @@ test('ingress and one-open contract deliver only after commit, once to the recip
     return commit;
   }};
   const service=makeViewOnce({repository,now:()=>now,validatePhoto:bytes=>Buffer.from(bytes).equals(Buffer.from(JPG))?{bytes}:null});
-  const route=makeViewOnceWorkerRoute({enabled:true,service,async verifyIdentity(token){
+  const route=makeViewOnceWorkerRoute({enabled:true,pairId:PAIR,service,async verifyIdentity(token){
     const uid={s:'sender',r:'receiver',x:'outsider'}[token[0]];
     return uid?{uid,emailVerified:true}:null;
   }});
@@ -38,7 +38,10 @@ test('ingress and one-open contract deliver only after commit, once to the recip
     body:JSON.stringify({pairId:PAIR,messageId:id,...extra}),
   }),env);
   const photo={jpeg:Buffer.from(JPG).toString('base64'),seconds:15};
+  assert.equal((await call('send','s','wrong-pair',{...photo,pairId:'FEDCBA654321'})).status,404);
+  assert.equal(messages.size,0);assert.equal(payloads.size,0);
   assert.equal((await call('send','s','photo',photo)).status,200);
+  assert.equal((await call('open','r','photo',{pairId:'FEDCBA654321'})).status,404);
   assert.equal((await call('open','x','photo')).status,404);
   assert.equal((await call('open','s','photo')).status,404);
   denyCommit=true;
