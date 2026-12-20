@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 final class PreviewKeyboardTests: XCTestCase {
     // UIKit's accessory/predictive area is not always included in
@@ -245,4 +246,63 @@ final class PreviewKeyboardTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 6), .completed)
         XCTAssertTrue((note.value as? String)?.contains("Ani taslagi") == true, "Memory: draft lost after drag")
     }
+    func testFullscreenPhotoSupportsPinchAndManualGallerySave() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "home-tab-chat").firstMatch.waitForExistence(timeout: 45))
+
+        let open = app.buttons["private-photo-open"].firstMatch
+        for _ in 0..<4 where !open.isHittable { app.swipeDown() }
+        XCTAssertTrue(open.isHittable, "Synthetic conversation photo could not be opened")
+        open.tap()
+        let zoom = app.descendants(matching: .any).matching(identifier: "photo-fullscreen-zoom").firstMatch
+        let close = app.buttons["photo-fullscreen-close"].firstMatch
+        let save = app.buttons["photo-gallery-save"].firstMatch
+        XCTAssertTrue(zoom.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(zoom.frame.height, 200)
+        XCTAssertTrue(close.isHittable)
+        XCTAssertTrue(save.isEnabled)
+        XCTAssertLessThan(save.frame.midX, close.frame.midX)
+
+        func sample() throws -> [UInt8] {
+            let resolution = 32
+            let image = try XCTUnwrap(zoom.screenshot().image.cgImage)
+            var output = [UInt8](repeating: 0, count: resolution * resolution * 4)
+            let ok = output.withUnsafeMutableBytes { buffer in
+                guard let context = CGContext(data: buffer.baseAddress, width: resolution, height: resolution,
+                    bitsPerComponent: 8, bytesPerRow: resolution * 4, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
+                context.interpolationQuality = .medium
+                context.draw(image, in: CGRect(x: 0, y: 0, width: CGFloat(resolution), height: CGFloat(resolution)))
+                return true
+            }
+            XCTAssertTrue(ok, "Could not compare simulator image pixels")
+            return output
+        }
+        func difference(_ a: [UInt8], _ b: [UInt8]) -> Double {
+            let absolute = zip(a,b).reduce(0) { sum, pair in sum + abs(Int(pair.0) - Int(pair.1)) }
+            return Double(absolute) / Double(a.count * 255)
+        }
+        let initial = try sample()
+        zoom.pinch(withScale: 2, velocity: 1)
+        let expanded = try sample()
+        let increase = difference(initial, expanded)
+        XCTAssertGreaterThan(increase, 0.018, "Pinching in must actually change the photo viewport")
+        attachSnapshot("photo-pinch-in")
+        zoom.pinch(withScale: 0.4, velocity: -1)
+        let restored = try sample()
+        XCTAssertLessThan(difference(initial, restored), increase * 0.65, "Pinching out must restore the original framing")
+        attachSnapshot("photo-pinch-out")
+
+        save.tap()
+        let saved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Galeriye kaydedildi."), object: save)
+        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 12), .completed, "Manual gallery save did not return success")
+        attachSnapshot("photo-gallery-saved")
+        close.tap()
+        XCTAssertTrue(app.textViews["chat-compose-input"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertFalse(zoom.exists)
+    }
+
 }
