@@ -37,7 +37,7 @@ export function ChatFinder({messages,pair,starred,onJump,onClose}:{
             onPress={onClose} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><X size={20} color={C.ink}/></Pressable>
         </View>
         <TextInput testID="chat-finder-query" value={query} onChangeText={setQuery} placeholder={search} accessibilityLabel={search}
-          placeholderTextColor={C.muted} returnKeyType="search" maxLength={100} style={{color:C.ink,backgroundColor:C.cream,borderRadius:9,minHeight:44,paddingHorizontal:10}}/>
+          placeholderTextColor={C.muted} returnKeyType="search" autoCapitalize="none" autoCorrect={false} maxLength={100} style={{color:C.ink,backgroundColor:C.cream,borderRadius:9,minHeight:44,paddingHorizontal:10}}/>
         <ScrollView horizontal keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:5}}>
           {finderFilters.map((key,index)=><Pressable key={key} testID={'chat-finder-'+key} onPress={()=>setFilter(key)}
             accessibilityRole="tab" accessibilityState={{selected:filter===key}}

@@ -1,6 +1,25 @@
 import XCTest
 
 final class PreviewKeyboardTests: XCTestCase {
+    // UIKit's accessory/predictive area is not always included in
+    // XCUIElementTypeKeyboard. The simulator fixture exposes a non-layout-
+    // affecting pin at UIKeyboardLayoutGuide.topAnchor for an independent edge.
+    private func keyboardSurfaceTop(_ app: XCUIApplication, _ keyboard: XCUIElement) -> CGFloat {
+        guard app.launchArguments.contains("-BizKeyboardProbe") else { return keyboard.frame.minY }
+        let probe = app.descendants(matching: .any).matching(identifier: "qa-system-keyboard-edge").firstMatch
+        XCTAssertTrue(probe.waitForExistence(timeout: 4), "UIKit keyboard surface reference missing")
+        guard probe.exists else { return keyboard.frame.minY }
+        XCTAssertLessThanOrEqual(probe.frame.minY, keyboard.frame.minY + 2, "UIKit edge must not be below the keys")
+        return probe.frame.minY
+    }
+
+    private func attachSnapshot(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
     func testCameraCloseStaysOutsideSystemStatusAreaAndReturnsToChat() {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
@@ -71,8 +90,10 @@ final class PreviewKeyboardTests: XCTestCase {
             XCTAssertFalse(mic.exists)
             let before = field.value as? String
             XCTAssertTrue(before?.contains("Taslak") == true)
-            let diagnostic = "app=\(app.frame), compose=\(composer.frame), keyboard=\(keyboard.frame), dock=\(dock.frame), navigation=\(navigation.frame)"
-            XCTAssertLessThanOrEqual(abs(keyboard.frame.minY - composer.frame.maxY), 8,
+            let edge = keyboardSurfaceTop(app, keyboard)
+            attachSnapshot(chunk == "Taslak" ? "keyboard-first-open" : "keyboard-reopen")
+            let diagnostic = "systemEdge=\(edge), app=\(app.frame), compose=\(composer.frame), keyboard=\(keyboard.frame), dock=\(dock.frame), navigation=\(navigation.frame)"
+            XCTAssertLessThanOrEqual(abs(edge - composer.frame.maxY), 8,
                                      "The outside edge of the composer must meet the keyboard without a gap or overlap. \(diagnostic)")
             XCTAssertTrue(field.isHittable, "Draft remains visible and editable above the keyboard.")
             let corner = app.coordinate(withNormalizedOffset: .zero)
@@ -91,13 +112,43 @@ final class PreviewKeyboardTests: XCTestCase {
         }
         field.tap()
         assertKeyboardDoesNotBounce()
-        XCTAssertTrue((field.value as? String)?.contains("Ikinci satir") == true)
+        XCTAssertTrue((field.value as? String)?.contains("Ikinci satir") == true, "Multiline draft not retained on reopen")
 
         let stickers = app.buttons["chat-sticker-toggle"].firstMatch
-        XCTAssertTrue(stickers.isHittable)
+        XCTAssertTrue(stickers.isHittable, "Sticker switch not tappable above keyboard")
         stickers.tap()
         let panel = app.descendants(matching: .any).matching(identifier: "chat-sticker-panel").firstMatch
-        XCTAssertTrue(panel.waitForExistence(timeout: 6))
+        XCTAssertTrue(panel.waitForExistence(timeout: 6), "Sticker panel did not open")
+        let edge = app.descendants(matching: .any).matching(identifier: "chat-sticker-top-edge").firstMatch
+        let collapsed = panel.frame.height
+        XCTAssertTrue(edge.exists, "Panel resize row missing")
+        let grip = edge.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5))
+        grip.press(forDuration: 0.08, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: -124)),
+                   withVelocity: .slow, thenHoldForDuration: 0)
+        let expanded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            panel.frame.height >= collapsed + 30
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [expanded], timeout: 5), .completed)
+        XCTAssertGreaterThanOrEqual(timeline.frame.height, 71)
+        XCTAssertTrue(field.isHittable)
+        let recent = app.descendants(matching: .any).matching(identifier: "chat-sticker-recent-heading").firstMatch
+        XCTAssertTrue(recent.isHittable, "Recent stickers must be at the top")
+        let draftBeforePick = field.value as? String
+        let sticker = app.buttons.matching(NSPredicate(format:
+            "identifier BEGINSWITH %@ AND NOT identifier BEGINSWITH %@ AND NOT identifier IN %@",
+            "chat-sticker-", "chat-sticker-recent", ["chat-sticker-toggle", "chat-sticker-source-official",
+             "chat-sticker-source-mine", "chat-sticker-search-toggle", "chat-sticker-filter-toggle",
+             "chat-sticker-create-shortcut"])).allElementsBoundByIndex.first(where: { $0.isHittable })
+        if let sticker {
+            let recentID = "chat-sticker-recent-art-" + String(sticker.identifier.dropFirst("chat-sticker-".count))
+            sticker.tap()
+            XCTAssertTrue(app.buttons[recentID].firstMatch.waitForExistence(timeout: 8),
+                          "Only a sent sticker should appear in recents")
+            XCTAssertEqual(field.value as? String, draftBeforePick,
+                           "Sticker must not be inserted into the text draft")
+        } else { XCTFail("Original sticker grid is unavailable") }
+        attachSnapshot("sticker-expanded-keeps-chat-visible")
+
         let search = app.textFields["chat-sticker-search"].firstMatch
         XCTAssertFalse(search.exists)
         let filters = app.buttons["chat-sticker-filter-toggle"].firstMatch
@@ -108,14 +159,14 @@ final class PreviewKeyboardTests: XCTestCase {
         filters.tap()
         XCTAssertFalse(rex.exists)
         app.buttons["chat-sticker-search-toggle"].firstMatch.tap()
-        XCTAssertTrue(search.isHittable)
+        XCTAssertTrue(search.isHittable, "Visible sticker search input not tappable")
         search.tap()
         XCTAssertTrue(keyboard.waitForExistence(timeout: 6))
         stickers.tap()
         assertKeyboardDoesNotBounce()
         XCTAssertFalse(panel.exists)
         field.typeText(" geri")
-        XCTAssertTrue((field.value as? String)?.contains("Ikinci satir geri") == true)
+        XCTAssertTrue((field.value as? String)?.contains("Ikinci satir geri") == true, "Sticker search back to composer: actual draft \(field.value ?? "")")
     }
     func testOtherEditorsKeepTheFocusedTextAboveTheKeyboard() {
         let app = XCUIApplication()
@@ -133,8 +184,8 @@ final class PreviewKeyboardTests: XCTestCase {
             field.tap()
             XCTAssertTrue(keyboard.waitForExistence(timeout: 6))
             field.typeText(sample)
-            XCTAssertTrue((field.value as? String)?.contains(sample) == true, "\(stage): draft text did not remain")
-            XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY + 2,
+            XCTAssertTrue((field.value as? String)?.contains(sample) == true, "\(stage): draft text did not remain (actual: \(field.value ?? ""))")
+            XCTAssertLessThanOrEqual(field.frame.maxY, keyboardSurfaceTop(app, keyboard) + 2,
                                      "The editing field must stay visible above the native keyboard (\(stage)).")
             XCTAssertTrue(field.isHittable, "\(stage): field not hittable")
         }

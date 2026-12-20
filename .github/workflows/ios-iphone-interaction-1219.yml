@@ -32,7 +32,7 @@ jobs:
           git rev-parse HEAD | tee "$RUNNER_TEMP/capture-commit.txt"
           release=8345bf5a1f0b4a31ea72dbf694d7dd9bcb1c6486
           git merge-base --is-ancestor "$release" HEAD
-          git diff --quiet "$release" HEAD -- . ':!.github/workflows/ios-store-screenshots.yml' ':!scripts/prepare-ios-store-capture.py' ':!tests/ios-store-screenshots.swift' ':!.github/workflows/ios-iphone-interaction-1219.yml' ':!tests/ios-preview-keyboard.swift' ':!src/screens/Home.tsx' ':!src/components/ChatKeyboardFrame.tsx' ':!src/components/ChatKeyboardFrame.ios.tsx' ':!package.json' ':!package-lock.json' ':!src/components/FormKeyboard.ios.tsx' ':!src/components/FormKeyboard.tsx' ':!src/app/password.tsx' ':!src/app/report.tsx' ':!src/components/ChatFinder.tsx' ':!src/components/ChatMessageEditor.tsx' ':!src/components/ChatPhotoEditor.tsx' ':!src/components/ChatSticker.tsx' ':!src/components/ChatTaskBoard.tsx' ':!src/components/PersonalStickers.tsx' ':!src/features/daily-memories/DailyMemories.tsx' ':!src/screens/Auth.tsx' ':!src/screens/MemoryEditor.tsx' ':!src/screens/Pairing.tsx' ':!src/screens/Settings.tsx'
+          git diff --quiet "$release" HEAD -- . ':!.github/workflows/ios-store-screenshots.yml' ':!scripts/prepare-ios-store-capture.py' ':!scripts/prepare-ios-keyboard-probe.py' ':!tests/ios-store-screenshots.swift' ':!.github/workflows/ios-iphone-interaction-1219.yml' ':!tests/ios-preview-keyboard.swift' ':!src/screens/Home.tsx' ':!src/components/ChatKeyboardFrame.tsx' ':!src/components/ChatKeyboardFrame.ios.tsx' ':!package.json' ':!package-lock.json' ':!src/components/FormKeyboard.ios.tsx' ':!src/components/FormKeyboard.tsx' ':!src/app/password.tsx' ':!src/app/report.tsx' ':!src/components/ChatFinder.tsx' ':!src/components/ChatMessageEditor.tsx' ':!src/components/ChatPhotoEditor.tsx' ':!src/components/ChatSticker.tsx' ':!src/components/ChatTaskBoard.tsx' ':!src/components/PersonalStickers.tsx' ':!src/features/daily-memories/DailyMemories.tsx' ':!src/screens/Auth.tsx' ':!src/screens/MemoryEditor.tsx' ':!src/screens/Pairing.tsx' ':!src/screens/Settings.tsx'
           printf '%s\n' "$release" | tee "$RUNNER_TEMP/release-source-parent.txt"
       - name: Make unsigned simulator build only
         run: |
@@ -45,9 +45,10 @@ jobs:
           s = p.read_text()
           s, n = re.subn(r'        let preview = .*?        chat\.tap\(\)\n', '        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "home-tab-chat").firstMatch.waitForExistence(timeout: 45))\n', s, flags=re.S)
           assert n == 2, n
-          p.write_text(s)
+          p.write_text(s.replace('["-AppleLanguages"', '["-BizKeyboardProbe", "-AppleLanguages"'))
           PY
           npx expo prebuild --platform ios --no-install
+          python3 scripts/prepare-ios-keyboard-probe.py
           pod install --project-directory=ios
           ruby -r xcodeproj <<'RUBY'
           path = Dir['ios/*.xcodeproj'].first or abort 'No generated Xcode project'
@@ -115,6 +116,7 @@ jobs:
         run: |
           set -eo pipefail
           test -n "${BIZ_XCTESTRUN:-}" || exit 0
+          xcrun simctl shutdown "$BIZ_IPHONE" || true
           xcrun simctl boot "$BIZ_IPAD" || true
           xcrun simctl bootstatus "$BIZ_IPAD" -b
           xcodebuild -quiet test-without-building -xctestrun "$BIZ_XCTESTRUN" -destination "id=$BIZ_IPAD" -parallel-testing-enabled NO -only-testing:BizBizeStoreCapture/PreviewKeyboardTests/testOtherEditorsKeepTheFocusedTextAboveTheKeyboard -resultBundlePath "$RUNNER_TEMP/ipad-interaction.xcresult" CODE_SIGNING_ALLOWED=NO
@@ -125,6 +127,7 @@ jobs:
             if test -d "$RUNNER_TEMP/$device-interaction.xcresult"; then
               result="$RUNNER_TEMP/$device-interaction.xcresult"
               xcrun xcresulttool get test-results summary --path "$result" || true
+              xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/$device-proof" || true
               for test in testSwipeDownDismissesAndReopensWithoutLosingDraft testOtherEditorsKeepTheFocusedTextAboveTheKeyboard; do
                 xcrun xcresulttool get test-results test-details --path "$result" --test-id "PreviewKeyboardTests/$test()" || true
               done
@@ -134,6 +137,8 @@ jobs:
         if: always()
         with:
           name: bizbize-iphone-interaction-diagnostics
-          path: ${{ runner.temp }}/*-interaction.xcresult
+          path: |
+            ${{ runner.temp }}/*-interaction.xcresult
+            ${{ runner.temp }}/*-proof
           if-no-files-found: ignore
           retention-days: 3
