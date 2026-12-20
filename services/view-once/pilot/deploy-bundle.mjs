@@ -1,3 +1,26 @@
+// services/view-once/pilot/deploy-config.mjs
+var ORIGIN = "https://bizbize-view-once-restricted-pilot.sanlibrk13.workers.dev";
+function parsePilotConfig(raw, now = Date.now()) {
+  if (typeof raw !== "string" || raw.length > 1800) return null;
+  try {
+    const c = JSON.parse(raw);
+    if (!c || Object.keys(c).length !== 6 || !["pair", "uid", "key", "email", "password", "expiresAt"].every((k) => Object.hasOwn(c, k)) || !/^[A-F0-9]{12}$/.test(c.pair) || !/^[A-Za-z0-9_-]{10,128}$/.test(c.uid) || !/^[A-Za-z0-9_-]{30,100}$/.test(c.key) || !/^sanlibrk13\+bizfoto[0-9a-z-]+-worker@gmail\.com$/.test(c.email) || typeof c.password !== "string" || c.password.length < 24 || c.password.length > 128 || !Number.isSafeInteger(c.expiresAt) || now >= c.expiresAt || c.expiresAt - now > 2 * 60 * 60 * 1e3) return null;
+    return Object.freeze({
+      VIEW_ONCE_ENABLED: "true",
+      VIEW_ONCE_PROJECT: "biz-bize-65c02",
+      VIEW_ONCE_ORIGIN: ORIGIN,
+      VIEW_ONCE_PAIR: c.pair,
+      VIEW_ONCE_ACTOR_UID: c.uid,
+      VIEW_ONCE_API_KEY: c.key,
+      VIEW_ONCE_ACTOR_EMAIL: c.email,
+      VIEW_ONCE_ACTOR_PASSWORD: c.password,
+      expiresAt: c.expiresAt
+    });
+  } catch {
+    return null;
+  }
+}
+
 // services/view-once/pilot/firebase-identity.mjs
 var PROJECT = /^[a-z][a-z0-9-]{4,29}$/;
 var API_KEY = /^[A-Za-z0-9_-]{30,100}$/;
@@ -508,6 +531,15 @@ function getPhotoActorToken(env) {
 }
 var installed;
 var previousEnv;
+var openedConfig = null;
+var previousSecret;
+function configFor(raw) {
+  if (raw !== previousSecret) {
+    openedConfig = parsePilotConfig(raw);
+    previousSecret = raw;
+  }
+  return openedConfig && Date.now() < openedConfig.expiresAt ? openedConfig : null;
+}
 function handler(env) {
   const actor = env.VIEW_ONCE_ACTOR_UID, projectId = env.VIEW_ONCE_PROJECT, pairId = env.VIEW_ONCE_PAIR;
   if (env.VIEW_ONCE_ENABLED !== "true" || !projectId || !pairId || !/^[A-F0-9]{12}$/.test(pairId) || !env.VIEW_ONCE_API_KEY || !actor || !env.VIEW_ONCE_ACTOR_EMAIL || !env.VIEW_ONCE_ACTOR_PASSWORD) return null;
@@ -531,12 +563,14 @@ function handler(env) {
 var pilot_worker_default = {
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (u.origin !== env.VIEW_ONCE_ORIGIN || u.protocol !== "https:" || u.search || u.hash) return reply(404, "not-found");
-    const current = handler(env);
+    if (u.origin !== ORIGIN || u.search || u.hash) return reply(404, "not-found");
+    const cfg = configFor(env.VIEW_ONCE_PILOT_CONFIG);
+    const current = cfg && handler(cfg);
     return current ? current.fetch(req) : reply(404, "not-found");
   },
   async scheduled(_event, env) {
-    await handler(env)?.runExpiry();
+    const cfg = configFor(env.VIEW_ONCE_PILOT_CONFIG);
+    if (cfg) await handler(cfg)?.runExpiry();
   }
 };
 export {
