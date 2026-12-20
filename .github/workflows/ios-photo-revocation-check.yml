@@ -1,4 +1,4 @@
-name: BizBize iOS photo revocation compile check
+name: BizBize iOS photo revocation and voice compile check
 on:
   push:
     branches: [qa/iphone-photo-revocation-1221]
@@ -11,7 +11,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 70
     env:
-      QA_TESTED_SHA: '30ba5a13e45bb475fe459c7eef70138c0a5f9efd'
+      QA_TESTED_SHA: 'ea82b5921f09e97cee0445e41e7319490c96f6e4'
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_FIREBASE_PRODUCT: spark-notes
       EXPO_PUBLIC_FIREBASE_VOICE_NOTES: '1'
@@ -38,6 +38,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$QA_TESTED_SHA"
           test -z "${EXPO_PUBLIC_FIREBASE_PROJECT_ID:-}"
+          test -z "${EXPO_PUBLIC_FIREBASE_EXTENDED_VOICE_NOTES:-}"
+          test -z "${EXPO_PUBLIC_BIZBIZE_PHOTO_REVOCATION:-}"
           test -z "${EXPO_PUBLIC_FIREBASE_RELEASE_PUSH_QUEUE:-}"
           test -z "${EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS:-}"
           test -z "${BIZBIZE_PUSH_PREVIEW_ROLLOUT_ACKNOWLEDGED:-}"
