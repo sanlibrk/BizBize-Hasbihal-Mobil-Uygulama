@@ -1,4 +1,4 @@
-import { cleanPrivateJpeg, MAX_PRIVATE_PHOTO_BYTES } from './privatePhoto.ts';
+import { cleanPrivateJpeg, MAX_PRIVATE_PHOTO_BYTES } from './privatePhoto';
 import { makeViewOnceRestExpiry } from './expiry.mjs';
 import { makeViewOnce } from './contract.mjs';
 import { makeViewOnceRestRepository } from './firestore-rest.mjs';

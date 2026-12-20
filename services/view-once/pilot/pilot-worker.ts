@@ -1,7 +1,7 @@
 // Dedicated Cloudflare worker. This does not modify the notification worker.
 // The only privileged identity is a Firebase Auth account scoped by Firestore rules to a synthetic pair.
 import { makeFirebaseRestIdentity } from './firebase-identity.mjs';
-import { makeViewOnceRestHandler } from './worker-service.ts';
+import { makeViewOnceRestHandler } from './worker-service';
 type Config = {
   VIEW_ONCE_ENABLED?: string;
   VIEW_ONCE_PROJECT?: string;
@@ -52,7 +52,7 @@ function handler(env:Config) {
         projectId,pairId,enabled:true,getAccessToken:getPhotoActorToken(env),
         verifyIdentity:async token=>{
           const identity=await verify(token);
-          return identity?.uid===actor?null:identity;
+          return identity?.emailVerified === true && identity.uid !== actor ? {uid: identity.uid, emailVerified: true} : null;
         },
       });
       previousEnv=env;
