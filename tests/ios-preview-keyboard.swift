@@ -226,6 +226,7 @@ final class PreviewKeyboardTests: XCTestCase {
                        "Resuming typing must preserve the full previously composed draft.")
     }
     func testOtherEditorsKeepTheFocusedTextAboveTheKeyboard() {
+        continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
         app.launch()
@@ -238,8 +239,15 @@ final class PreviewKeyboardTests: XCTestCase {
         func assertVisibleDraft(_ field: XCUIElement, sample: String, stage: String) {
             XCTAssertTrue(field.waitForExistence(timeout: 8), "\(stage): field missing")
             XCTAssertTrue(field.isHittable, "\(stage): field not hittable")
-            field.tap()
-            XCTAssertTrue(keyboard.waitForExistence(timeout: 6))
+            // XCUI's inferred tap landed at x=206 on a field starting at
+            // x=201 on iPad, outside the visible text inset. Tap the text
+            // surface explicitly; require the system keyboard on one tap.
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
+            guard keyboard.waitForExistence(timeout: 8) else {
+                attachSnapshot("form-\(stage.lowercased())-keyboard-missing")
+                XCTFail("\(stage): one tap did not show the software keyboard, field=\(field.frame)")
+                return
+            }
             let top = keyboardSurfaceTop(app, keyboard)
             field.typeText(sample)
             let textReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", sample),

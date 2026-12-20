@@ -135,6 +135,7 @@ jobs:
           set -eo pipefail
           test -n "${BIZ_XCTESTRUN:-}" || exit 0
           xcrun simctl shutdown "$BIZ_IPHONE" || true
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
           xcrun simctl boot "$BIZ_IPAD" || true
           xcrun simctl bootstatus "$BIZ_IPAD" -b
           xcodebuild -quiet test-without-building -xctestrun "$BIZ_XCTESTRUN" -destination "id=$BIZ_IPAD" -parallel-testing-enabled NO -only-testing:BizBizeStoreCapture/PreviewKeyboardTests/testOtherEditorsKeepTheFocusedTextAboveTheKeyboard -resultBundlePath "$RUNNER_TEMP/ipad-interaction.xcresult" CODE_SIGNING_ALLOWED=NO
