@@ -198,11 +198,11 @@ final class PreviewKeyboardTests: XCTestCase {
             XCTAssertTrue(keyboard.waitForExistence(timeout: 6))
             let top = keyboardSurfaceTop(app, keyboard)
             field.typeText(sample)
-            let textReady = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-                (field.value as? String)?.contains(sample) == true
-            }, object: nil)
-            XCTAssertEqual(XCTWaiter.wait(for: [textReady], timeout: 3), .completed,
-                           "\(stage): draft text did not remain (actual: \(field.value ?? ""))")
+            let textReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", sample),
+                                                        object: field)
+            XCTAssertEqual(XCTWaiter.wait(for: [textReady], timeout: 8), .completed,
+                           "\(stage): draft text did not become exactly \(sample) (actual: \(field.value ?? ""))")
+            XCTAssertEqual(field.value as? String, sample, "\(stage): draft changed after entry.")
             XCTAssertLessThanOrEqual(field.frame.maxY, top + 2,
                                      "The editing field must stay visible above the native keyboard (\(stage)), field=\(field.frame), system=\(top), keys=\(keyboard.frame).")
             attachSnapshot("form-\(stage.lowercased())-keyboard-open")
