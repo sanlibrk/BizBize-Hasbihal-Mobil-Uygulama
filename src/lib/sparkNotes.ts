@@ -4,7 +4,7 @@ import { CHAT_DELETED_BODY, canDeleteOwnChatMessage, canDeleteOwnChatMessageForE
 import { personalStickerPhoto } from './personalSticker';
 import { chatSticker, stickerLabel } from './chatStickers';
 import { MEMORY_PHOTO_PLACEHOLDER, PHOTO_PLACEHOLDER, privatePhotosEnabled, type PrivatePhoto, validPrivatePhoto } from './privatePhoto';
-import { MAX_VOICE_SECONDS, MEMORY_VOICE_PLACEHOLDER, validVoiceRecording, VOICE_PLACEHOLDER, voiceNotesEnabled } from './voiceNote';
+import { MEMORY_VOICE_PLACEHOLDER, validOutgoingVoiceRecording, VOICE_PLACEHOLDER, voiceNotesEnabled } from './voiceNote';
 import { validChatReplyId } from './chatReply';
 import { isTaskScope, taskActionPatch, taskActions, taskIsOpen } from '../../firebase/functions/src/task-policy';
 import { deliveryEnabled, shouldConfirmDelivery } from './deliveryPolicy';
@@ -288,8 +288,8 @@ export async function sparkCall(name: string, args: Record<string, unknown>): Pr
             && (!photoCaptionEnabled || typeof args.body !== 'string' || args.body.length > PHOTO_CAPTION_LIMIT))))
           throw new Error('Fotoğraf hazırlanamadı.');
         if (voice !== undefined && (!voiceNotesEnabled || args.kind !== 'text' || args.body !== VOICE_PLACEHOLDER
-          || !(voice instanceof Uint8Array) || typeof duration !== 'number' || duration > MAX_VOICE_SECONDS
-          || !validVoiceRecording(voice, duration))) throw new Error('Ses kaydı geçersiz.');
+          || !(voice instanceof Uint8Array) || typeof duration !== 'number'
+          || !validOutgoingVoiceRecording(voice, duration))) throw new Error('Ses kaydı geçersiz.');
         if (typeof args.body !== 'string' || !textAllowed(args.body)) throw new Error('Bu metin içerik kurallarına uygun değil.');
         const room = await activePair();
         if (room.pid !== args.expectedPairId || services().auth.currentUser?.uid !== uid) throw new Error('Eşleşme sona erdi.');
@@ -460,7 +460,7 @@ function memoryVoice(input: DailyMemoryInput, room: Awaited<ReturnType<typeof ac
   if (voice === undefined) return {};
   if (!voiceNotesEnabled || input.expectedPairId !== room.pid) throw new Error('Ses kaydı geçersiz.');
   if (voice === null) return { voice_bytes: deleteField(), voice_seconds: deleteField() };
-  if (!validVoiceRecording(voice.bytes, voice.seconds)) throw new Error('Ses kaydı geçersiz.');
+  if (!validOutgoingVoiceRecording(voice.bytes, voice.seconds)) throw new Error('Ses kaydı geçersiz.');
   return { voice_bytes: Bytes.fromUint8Array(voice.bytes), voice_seconds: voice.seconds };
 }
 export const addDailyMemory = (input: DailyMemoryInput) => sparkWrite(async () => {
