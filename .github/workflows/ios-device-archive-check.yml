@@ -42,6 +42,10 @@ jobs:
           test -z "${EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS:-}"
           test -z "${BIZBIZE_PUSH_PREVIEW_ROLLOUT_ACKNOWLEDGED:-}"
       - run: npm ci --no-audit
+      - name: Check view-once client and chat mutations
+        run: |
+          npm run typecheck
+          node --import tsx --test tests/chat-message-mutation.test.ts tests/view-once-presentation.test.ts tests/view-once-server.test.ts
       - name: Build unsigned archive for ARM64 devices without any credentials
         run: |
           set -euo pipefail
