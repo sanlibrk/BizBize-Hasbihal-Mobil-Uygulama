@@ -1,3 +1,4 @@
+import { viewOnceIngress } from '../view-once/worker-ingress.mjs';
 import { DurableObject } from 'cloudflare:workers';
 import { createPilotAlarm } from './cloudflare-alarm.mjs';
 import { makePilotFirebaseIdToken } from './cloudflare-firebase-auth.mjs';
@@ -33,6 +34,7 @@ export class ChatPushRelease extends DurableObject {
 }
 
 export default {
+  fetch: viewOnceIngress,
   async scheduled(_timer, env) {
     if (!enabled(env)) return;
     const binding = env.CHAT_PUSH_RELEASE;
