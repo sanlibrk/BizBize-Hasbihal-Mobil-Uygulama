@@ -10,12 +10,12 @@ import { useStarredChat } from '../components/useStarredChat';
 import { finderEligible } from '../lib/chatFinder';
 import { ViewOncePhotoRow } from '../components/ViewOncePhotoRow';
 import type { ViewOnceSeconds } from '../lib/viewOncePresentation';
-import { oncePhotoAvailable, sendOncePhoto } from '../lib/viewOncePhoto';
+import { oncePhotoAvailable, oncePhotoRetractionAvailable, retractOncePhoto, sendOncePhoto } from '../lib/viewOncePhoto';
 import { setStringAsync } from 'expo-clipboard';
 import { ChatMessageActions } from '../components/ChatMessageActions';
 import { useLocallyHiddenMessages } from '../components/useLocallyHiddenMessages';
 import { ChatMessageEditor } from '../components/ChatMessageEditor';
-import { canDeleteOwnChatMessageForEveryone, canEditOwnChatMessage, chatMutationDeadline, chatMessageDeleted, chatMessageMutationsEnabled, copyableChatText, MESSAGE_COPY_ACTION, MESSAGE_EDIT_ACTION, MESSAGE_DELETE_ACTION, MESSAGE_HIDE_ACTION } from '../lib/chatMessageMutation';
+import { canDeleteOwnChatMessageForEveryone, canRetractOwnOncePhoto, canEditOwnChatMessage, chatMutationDeadline, chatMessageDeleted, chatMessageMutationsEnabled, copyableChatText, MESSAGE_COPY_ACTION, MESSAGE_EDIT_ACTION, MESSAGE_DELETE_ACTION, MESSAGE_HIDE_ACTION } from '../lib/chatMessageMutation';
 import { ChatWallpaper } from '../components/ChatWallpaper';
 import { useChatWallpaper } from '../components/useChatWallpaper';
 import { wallpaperScope } from '../lib/chatWallpaper';
@@ -424,11 +424,19 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
     ]);
   },[canHideMessageLocally,conversation,hideLocal,setError,t]);
   const requestDeleteMessage = useCallback((item:Message) => {
-    if (!canMutateMessage || !conversation || item.couple_id !== conversation || !canDeleteOwnChatMessageForEveryone(item,viewerId)) return;
+    if (!canMutateMessage || !conversation || item.couple_id !== conversation) return;
+    const once = item.view_once === true;
+    const permitted = () => once
+      ? oncePhotoRetractionAvailable() && canRetractOwnOncePhoto(item,viewerId)
+      : canDeleteOwnChatMessageForEveryone(item,viewerId);
+    if (!permitted()) return;
     Alert.alert(t("Mesajı herkes için sil?"), undefined, [
       { text:t("Vazgeç"), style:'cancel' },
       { text:t("Herkesten sil"), style:'destructive', onPress:()=> {
-        void call('deleteChatMessage',{id:item.id,expectedPairId:conversation}).catch(error=>{
+        if (!permitted()) return;
+        const operation=once ? retractOncePhoto(viewerId,conversation,item.id)
+          : call('deleteChatMessage',{id:item.id,expectedPairId:conversation});
+        void operation.catch(error=>{
           if (mounted.current) setError(errorSource(error,'Mesaj silinemedi.'));
         });
       }},
@@ -741,7 +749,9 @@ const ChatRow = memo(function ChatRow({
   const [messageMenu,setMessageMenu] = useState(false);
   const [mutationWindowElapsed,setMutationWindowElapsed] = useState(false);
   const deadline = chatMutationDeadline(message);
-  const deletable = !mutationWindowElapsed && canMutate && canDeleteOwnChatMessageForEveryone(message,viewer);
+  const deletable = !mutationWindowElapsed && canMutate && (message.view_once === true
+    ? oncePhotoRetractionAvailable() && canRetractOwnOncePhoto(message,viewer)
+    : canDeleteOwnChatMessageForEveryone(message,viewer));
   const editable = deletable && canEditOwnChatMessage(message,viewer);
   useEffect(() => {
     if (!messageMenu || !deletable) return;

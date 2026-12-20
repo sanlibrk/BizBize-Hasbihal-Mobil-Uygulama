@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { Bytes, Timestamp, collection, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { canEditOwnChatMessage, canDeleteOwnChatMessageForEveryone, copyableChatText, decodeLocallyHiddenMessages, CHAT_DELETED_BODY, CHAT_EDIT_WINDOW_MS } from '../src/lib/chatMessageMutation';
+import { canEditOwnChatMessage, canDeleteOwnChatMessageForEveryone, canRetractOwnOncePhoto, copyableChatText, decodeLocallyHiddenMessages, CHAT_DELETED_BODY, CHAT_EDIT_WINDOW_MS } from '../src/lib/chatMessageMutation';
 
 test('Edit affordance rejects untrusted timestamps, non-text, deletion, another author and one millisecond past window',()=>{
   const now=1800000000000, base={kind:'text',author_id:'a',body:'hello'};
@@ -20,6 +20,17 @@ test('Edit affordance rejects untrusted timestamps, non-text, deletion, another 
   assert.equal(canEditOwnChatMessage({...at(0),sticker_id:'rex-laugh'},'a',now),false);
   assert.equal(canEditOwnChatMessage({...at(0),view_once:true},'a',now),false);
   assert.equal(canEditOwnChatMessage({...at(0),deleted_at:Timestamp.fromMillis(now)},'a',now),false);
+});
+
+test('Only the author can retract a current view-once photo via the dedicated path',()=>{
+  const now=1800000000000;
+  const photo={kind:'text',author_id:'a',view_once:true,server_created_at:Timestamp.fromMillis(now-20)};
+  assert.equal(canRetractOwnOncePhoto(photo,'a',now),true);
+  assert.equal(canRetractOwnOncePhoto(photo,'b',now),false);
+  assert.equal(canRetractOwnOncePhoto({...photo,view_once:false},'a',now),false);
+  assert.equal(canRetractOwnOncePhoto({...photo,deleted_at:Timestamp.now()},'a',now),false);
+  assert.equal(canRetractOwnOncePhoto(photo,'a',now+CHAT_EDIT_WINDOW_MS),false);
+  assert.equal(canDeleteOwnChatMessageForEveryone(photo,'a',now),false);
 });
 
 test('Spark enforces server-time edits, same-owner safe tombstones and retained quote compatibility',{skip:!process.env.FIRESTORE_EMULATOR_HOST,timeout:45000},async()=>{

@@ -9,6 +9,7 @@ type OnceNative={
   supportsOncePhoto(origin:string):boolean;
   sendTimedOncePhoto(origin:string,token:string,pairId:string,messageId:string,jpeg:string,seconds:ViewOnceSeconds):Promise<void>;
   openOncePhoto(origin:string,token:string,pairId:string,messageId:string,attempt:string):Promise<void>;
+  retractOncePhoto(origin:string,token:string,pairId:string,messageId:string):Promise<void>;
   cancelOncePhoto(attempt:string):void;
 };
 const native=requireOptionalNativeModule<OnceNative>('BizPhotoEditor');
@@ -34,5 +35,13 @@ export async function openOncePhoto(viewer:string,pairId:string,messageId:string
   const token=await access(viewer,pairId,messageId);
   if(!stillOpen())throw Error('Unavailable');
   await native!.openOncePhoto(origin,token,pairId,messageId,attempt);
+}
+export function oncePhotoRetractionAvailable(){
+  return oncePhotoAvailable() && typeof native?.retractOncePhoto === 'function';
+}
+export async function retractOncePhoto(viewer:string,pairId:string,messageId:string){
+  if(!oncePhotoRetractionAvailable())throw Error('Unavailable');
+  const token=await access(viewer,pairId,messageId);
+  await native!.retractOncePhoto(origin,token,pairId,messageId);
 }
 export function cancelOncePhoto(attempt:string) { native?.cancelOncePhoto?.(attempt); }

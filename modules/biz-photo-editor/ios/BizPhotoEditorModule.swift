@@ -11,7 +11,12 @@ public final class BizPhotoEditorModule: Module {
     Function("supportsOncePhoto") { (origin: String) in OncePhotoTransport.available(origin) }
     AsyncFunction("sendTimedOncePhoto") { (origin: String, token: String, pair: String, id: String, encoded: String, seconds: Int) in
       guard encoded.utf8.count <= 160_000 else { throw OncePhotoTransport.Failure.unavailable }
-      _ = try await OncePhotoTransport.request(origin, token: token, pair: pair, id: id, encoded: encoded, seconds: seconds)
+      _ = try await OncePhotoTransport.request(origin, operation: .send, token: token, pair: pair, id: id, encoded: encoded, seconds: seconds)
+    }
+    AsyncFunction("retractOncePhoto") { (origin: String, token: String, pair: String, id: String) in
+      let data = try await OncePhotoTransport.request(origin, operation: .retract, token: token, pair: pair, id: id)
+      guard let response = try JSONSerialization.jsonObject(with: data) as? [String:Any], response["id"] as? String == id
+      else { throw OncePhotoTransport.Failure.unavailable }
     }
     AsyncFunction("openOncePhoto") { (origin: String, token: String, pair: String, id: String, attempt: String) in
       try await MainActor.run {
@@ -19,7 +24,7 @@ public final class BizPhotoEditorModule: Module {
         else { throw OncePhotoTransport.Failure.unavailable }
         self.onceAttempt = attempt
       }
-      let bytes = try await OncePhotoTransport.request(origin, token: token, pair: pair, id: id, encoded: nil)
+      let bytes = try await OncePhotoTransport.request(origin, operation: .open, token: token, pair: pair, id: id)
       try await MainActor.run {
         guard self.onceAttempt == attempt, UIApplication.shared.applicationState == .active,
               let presenter = self.appContext?.utilities?.currentViewController(),

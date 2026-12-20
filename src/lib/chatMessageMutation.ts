@@ -25,10 +25,15 @@ export function canDeleteOwnChatMessage(message:Candidate, viewer:string):boolea
 export function chatMutationDeadline(message: Candidate): number {
   return ms(message.server_created_at ?? message.push_queued_at) + CHAT_EDIT_WINDOW_MS;
 }
-export function canDeleteOwnChatMessageForEveryone(message:Candidate,viewer:string,now=Date.now()):boolean {
-  if (!canDeleteOwnChatMessage(message,viewer) || message.view_once===true) return false;
+function withinMutationWindow(message: Candidate, now: number): boolean {
   const deadline = chatMutationDeadline(message);
   return Number.isFinite(deadline) && deadline - CHAT_EDIT_WINDOW_MS <= now && now <= deadline;
+}
+export function canDeleteOwnChatMessageForEveryone(message:Candidate,viewer:string,now=Date.now()):boolean {
+  return canDeleteOwnChatMessage(message,viewer) && message.view_once!==true && withinMutationWindow(message,now);
+}
+export function canRetractOwnOncePhoto(message:Candidate,viewer:string,now=Date.now()):boolean {
+  return canDeleteOwnChatMessage(message,viewer) && message.view_once===true && withinMutationWindow(message,now);
 }
 export function copyableChatText(message:Candidate):string|undefined {
   return message.kind==='text' && !chatMessageDeleted(message) && typeof message.body==='string' && message.body.trim()

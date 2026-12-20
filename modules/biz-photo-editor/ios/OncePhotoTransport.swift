@@ -8,21 +8,22 @@ enum OncePhotoTransport {
   static let approvedOrigins: Set<String> = []
   static func available(_ origin: String) -> Bool { approvedOrigins.contains(origin) }
   enum Failure: Error { case unavailable }
+  enum Operation: String { case send, open, retract }
   private final class NoRedirect: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
       completionHandler(nil)
     }
   }
-  static func request(_ origin: String, token: String, pair: String, id: String, encoded: String?, seconds: Int? = nil) async throws -> Data {
-    guard available(origin), let url = URL(string: origin + "/v1/view-once/" + (encoded == nil ? "open" : "send")),
+  static func request(_ origin: String, operation: Operation, token: String, pair: String, id: String, encoded: String? = nil, seconds: Int? = nil) async throws -> Data {
+    guard available(origin), let url = URL(string: origin + "/v1/view-once/" + operation.rawValue),
           url.scheme == "https", !token.isEmpty, token.utf8.count <= 8192 else { throw Failure.unavailable }
     var fields: [String: Any] = ["pairId": pair, "messageId": id]
-    if let encoded {
-      guard let seconds, [15, 30, 60, 90, 120].contains(seconds) else { throw Failure.unavailable }
+    if operation == .send {
+      guard let encoded, let seconds, [15, 30, 60, 90, 120].contains(seconds) else { throw Failure.unavailable }
       fields["jpeg"] = encoded
       fields["seconds"] = seconds
-    }
+    } else if encoded != nil || seconds != nil { throw Failure.unavailable }
     var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
     request.httpMethod = "POST"
     request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -39,9 +40,9 @@ enum OncePhotoTransport {
     guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
           http.url == url, http.value(forHTTPHeaderField: "Cache-Control")?.lowercased().contains("no-store") == true
       else { throw Failure.unavailable }
-    let maximum = encoded == nil ? 120_000 : 1_024
+    let maximum = operation == .open ? 120_000 : 1_024
     if response.expectedContentLength > Int64(maximum) { throw Failure.unavailable }
-    if encoded == nil && response.mimeType != "image/jpeg" { throw Failure.unavailable }
+    if response.mimeType != (operation == .open ? "image/jpeg" : "application/json") { throw Failure.unavailable }
     var result = Data()
     for try await byte in bytes {
       guard result.count < maximum else { throw Failure.unavailable }
