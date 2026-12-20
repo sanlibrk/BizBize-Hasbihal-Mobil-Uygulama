@@ -56,7 +56,7 @@ export function makeViewOnce({repository, validatePhoto, now=Date.now}) {
       checkScope(scope);
       return repository.write(async tx=>{
         await partner(tx,scope);
-        const message=await tx.message(scope.pairId,scope.messageId);
+        const [message]=await Promise.all([tx.message(scope.pairId,scope.messageId),tx.payload(scope.pairId,scope.messageId)]);
         if(message?.author_id!==scope.uid||message.view_once!==true) refuse('unavailable');
         // The view-once marker and created_at are written only by the trusted sender.
         const created=Date.parse(message.created_at), current=now();

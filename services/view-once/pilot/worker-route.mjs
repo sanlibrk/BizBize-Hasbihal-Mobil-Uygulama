@@ -44,6 +44,9 @@ export function makeViewOnceWorkerRoute({enabled=false,pairId,verifyIdentity,ser
       const bytes=await service.open(scope);
       return new Response(bytes,{headers:{...jsonHeaders,'content-type':'image/jpeg','content-disposition':'inline'}});
     } catch(e) {
+      // Rules may reject the second concurrent consume after the first commit.
+      // Do not disclose whether a denied resource exists or return stale bytes.
+      if(e?.status===403&&e?.code==='PERMISSION_DENIED')return json({error:'unavailable'},404);
       if(e instanceof OnceError)return json({error:e.code},['invalid-photo','invalid-duration'].includes(e.code)?400:404);
       if(e instanceof SyntaxError||e instanceof TypeError)return json({error:'invalid'},400);
       return json({error:'unavailable'},503);

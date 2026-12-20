@@ -33,10 +33,12 @@ function safe(...parts) {
 class RequestError extends Error {
   constructor(status, code) { super('Firestore request failed'); this.status=status; this.code=code; }
 }
-export function makeViewOnceRestRepository({projectId,getAccessToken,fetcher=fetch}) {
+export function makeViewOnceRestRepository({projectId,apiKey,getAccessToken,fetcher=fetch}) {
   if (!projectPattern.test(projectId??'') || typeof getAccessToken!=='function')
     throw new TypeError('Dedicated Firestore project identity required');
-  const resource='projects/'+projectId+'/databases/(default)/documents';
+  const database='projects/'+projectId+'/databases/(default)';
+  const resource=database+'/documents';
+  const clientKey=apiKey ? '?key='+encodeURIComponent(apiKey) : '';
   const endpoint='https://firestore.googleapis.com/v1/'+resource;
   const path=(...parts)=>resource+'/'+safe(...parts);
   const pair=p=>path('sparkPairs',p);
@@ -47,9 +49,10 @@ export function makeViewOnceRestRepository({projectId,getAccessToken,fetcher=fet
       const token=await getAccessToken();
       if(typeof token!=='string'||!(/^[A-Za-z0-9._~+\/-]{12,8192}$/).test(token)) throw new Error('Service credential not available');
       async function call(method,data) {
-        const res=await fetcher(endpoint+':'+method,{
+        const res=await fetcher(endpoint+':'+method+clientKey,{
           method:'POST',redirect:'error',signal:AbortSignal.timeout(7000),
-          headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(data),
+          headers:{authorization:'Bearer '+token,'content-type':'text/plain',
+            'google-cloud-resource-prefix':database,'x-goog-request-params':'project_id='+projectId},body:JSON.stringify(data),
         });
         if (!res.ok) {
           const body=await res.json().catch(()=>null);
@@ -57,23 +60,42 @@ export function makeViewOnceRestRepository({projectId,getAccessToken,fetcher=fet
         }
         return res.status===204?null:res.json();
       }
-      let retryTransaction;
+      // Firebase client transactions are optimistic: pin each document read to its
+      // version in an atomic Commit, including absent documents (e.g. no block).
+      // Do not send image bytes if the commit outcome is unknown.
       for(let attempt=0;attempt<3;attempt++) {
-        const start=await call('beginTransaction',{options:{readWrite:retryTransaction?{retryTransaction}:{}}});
-        const transaction=start?.transaction;
-        if(typeof transaction!=='string'||!(/^[A-Za-z0-9_+/=-]{1,1024}$/).test(transaction)) throw new Error('Missing Firestore transaction');
-        let committing=false,finished=false;
-        const writes=[];
+        const reads=new Map();
+        const writes=new Map();
+        function remember(name, precondition) {
+          const old=reads.get(name);
+          if(old && JSON.stringify(old)!==JSON.stringify(precondition))
+            throw new RequestError(409,'ABORTED');
+          reads.set(name,precondition);
+        }
         async function get(name,fieldPaths) {
-          const rows=await call('batchGet',{documents:[name],transaction,mask:{fieldPaths}});
+          const rows=await call('batchGet',{documents:[name],mask:{fieldPaths}});
           if(!Array.isArray(rows)||rows.length!==1) throw new Error('Unexpected Firestore read response');
           const row=rows[0];
-          if(row?.missing===name) return undefined;
-          if(row?.found?.name!==name) throw new Error('Unexpected Firestore document');
+          if(row?.missing===name) {
+            remember(name,{exists:false});
+            return undefined;
+          }
+          if(row?.found?.name!==name||typeof row.found.updateTime!=='string')
+            throw new Error('Unexpected Firestore document/version');
+          remember(name,{updateTime:row.found.updateTime});
           return Object.fromEntries(Object.entries(row.found.fields??{}).map(([k,v])=>[k,decode(v)]));
         }
-        function put(name,data,extra={}) {
-          writes.push({update:{name,fields:fields(data)},...extra});
+        function queue(name,change,expected) {
+          if(writes.has(name)) throw new Error('Duplicate Firestore mutation');
+          const version=reads.get(name);
+          if(expected===true && !version?.updateTime)
+            throw new Error('Cannot update an unread or missing document');
+          if(expected===false && version?.updateTime)
+            throw new RequestError(409,'ABORTED');
+          writes.set(name,{...change,currentDocument:version??{exists:false}});
+        }
+        function put(name,data,expected,extra={}) {
+          queue(name,{update:{name,fields:fields(data)},...extra},expected);
         }
         try {
           const value=await work({
@@ -85,26 +107,30 @@ export function makeViewOnceRestRepository({projectId,getAccessToken,fetcher=fet
               const d=await get(payload(p,m),['author','recipient','bytes','expiresAt']);
               return d?.bytes instanceof Uint8Array && d.bytes.length ? d : undefined;
             },
-            createPayload:(p,m,d)=>put(payload(p,m),d,{currentDocument:{exists:false}}),
-            createMessage:(p,m,d)=>put(message(p,m),d,{currentDocument:{exists:false},
+            createPayload:(p,m,d)=>put(payload(p,m),d,false),
+            createMessage:(p,m,d)=>put(message(p,m),d,false,{
               updateTransforms:[{fieldPath:'server_created_at',...stamp}]}),
-            patchMessage:(p,m,d)=>put(message(p,m),d,{currentDocument:{exists:true},updateMask:{fieldPaths:Object.keys(d)}}),
-            replaceWithTombstone:(p,m,d)=>put(message(p,m),d,{currentDocument:{exists:true},updateTransforms:[{fieldPath:'deleted_at',...stamp}]}),
-            deletePayload:(p,m)=>writes.push({delete:payload(p,m)}),
+            patchMessage:(p,m,d)=>put(message(p,m),d,true,{updateMask:{fieldPaths:Object.keys(d)}}),
+            replaceWithTombstone:(p,m,d)=>put(message(p,m),d,true,{updateTransforms:[{fieldPath:'deleted_at',...stamp}]}),
+            deletePayload:(p,m)=>{
+              const name=payload(p,m);
+              if(!reads.has(name)) throw new Error('Cannot delete an unread payload');
+              if(reads.get(name)?.updateTime) queue(name,{delete:name},true);
+            },
           });
-          // Verify the commit acknowledgment before returning any image bytes.
-          committing=true;
-          const ack=await call('commit',{transaction,writes});
-          if (typeof ack?.commitTime!=='string'||(ack.writeResults??[]).length!==writes.length)
+          const operations=[...writes.values()];
+          for(const [name,version] of reads)
+            if(!writes.has(name)) operations.push({verify:name,currentDocument:version});
+          const ack=await call('commit',{writes:operations});
+          if (typeof ack?.commitTime!=='string'||(ack.writeResults??[]).length!==operations.length)
             throw new Error('Missing Firestore commit acknowledgment');
-          finished=true;
           return value;
         } catch(e) {
-          // A lost or malformed commit response is NOT retried; the image may already be consumed.
-          if (!(e instanceof RequestError && e.status===409 && e.code==='ABORTED' && attempt<2)) throw e;
-          retryTransaction=transaction;
-        } finally {
-          if(!finished&&!committing) await call('rollback',{transaction}).catch(()=>{});
+          // Only an explicit contention/precondition rejection may be retried.
+          const conflict = e instanceof RequestError && (
+            (e.status===409 && (e.code==='ABORTED'||e.code==='ALREADY_EXISTS')) ||
+            (e.status===400 && e.code==='FAILED_PRECONDITION'));
+          if(!conflict||attempt===2) throw e;
         }
       }
       throw new Error('Transaction retries exhausted');

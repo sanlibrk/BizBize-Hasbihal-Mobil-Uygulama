@@ -49,7 +49,7 @@ function handler(env:Config) {
     if(!installed||previousEnv!==env) {
       const verify=makeFirebaseRestIdentity({projectId,apiKey:env.VIEW_ONCE_API_KEY});
       installed=makeViewOnceRestHandler({
-        projectId,pairId,enabled:true,getAccessToken:getPhotoActorToken(env),
+        projectId,apiKey:env.VIEW_ONCE_API_KEY,pairId,enabled:true,getAccessToken:getPhotoActorToken(env),
         verifyIdentity:async token=>{
           const identity=await verify(token);
           return identity?.emailVerified === true && identity.uid !== actor ? {uid: identity.uid, emailVerified: true} : null;

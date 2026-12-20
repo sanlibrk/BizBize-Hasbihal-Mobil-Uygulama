@@ -1,11 +1,13 @@
-export function makeViewOnceRestExpiry({projectId,pairId,getAccessToken,service,now=Date.now,fetcher=fetch}) {
+export function makeViewOnceRestExpiry({projectId,apiKey,pairId,getAccessToken,service,now=Date.now,fetcher=fetch}) {
   if(!/^[a-z][a-z0-9-]{4,29}$/.test(projectId)||!/^[A-F0-9]{12}$/.test(pairId)) throw new TypeError('Invalid cleanup scope');
-  const parent='projects/'+projectId+'/databases/(default)/documents/sparkPairs/'+pairId;
+  const database='projects/'+projectId+'/databases/(default)';
+  const parent=database+'/documents/sparkPairs/'+pairId;
+  const query=apiKey ? '?key='+encodeURIComponent(apiKey) : '';
   const prefix=parent+'/viewOncePayloads/';
   return async () => {
-    const response=await fetcher('https://firestore.googleapis.com/v1/'+parent+':runQuery',{
+    const response=await fetcher('https://firestore.googleapis.com/v1/'+parent+':runQuery'+query,{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(7000),
-      headers:{authorization:'Bearer '+await getAccessToken(),'content-type':'application/json'},
+      headers:{authorization:'Bearer '+await getAccessToken(),'content-type':'text/plain','google-cloud-resource-prefix':database,'x-goog-request-params':'project_id='+projectId},
       body:JSON.stringify({structuredQuery:{
         select:{fields:[{fieldPath:'__name__'}]},
         from:[{collectionId:'viewOncePayloads',allDescendants:false}],
