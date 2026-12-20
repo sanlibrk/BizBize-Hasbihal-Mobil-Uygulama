@@ -27,7 +27,7 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit
       - run: npx tsc --noEmit
-      - name: Capture source provenance and settled keyboard geometry
+      - name: Capture source provenance and native search regression
         run: |
           git rev-parse HEAD | tee "$RUNNER_TEMP/capture-commit.txt"
           release=8345bf5a1f0b4a31ea72dbf694d7dd9bcb1c6486

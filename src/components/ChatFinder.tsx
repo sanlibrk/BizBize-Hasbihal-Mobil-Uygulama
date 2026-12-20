@@ -1,6 +1,6 @@
 import { formKeyboardScroll, FormKeyboardFrame } from './FormKeyboard';
 import { useDeferredValue,useMemo,useState } from 'react';
-import { FlatList, Keyboard, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { FlatList, Keyboard, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { CalendarDays, Search, Star, X } from 'lucide-react-native';
 import { availableChatDays, finderFilters, findChatMessages, type FinderFilter } from '../lib/chatFinder';
 import { messageSticker, stickerLabel } from '../lib/chatStickers';
@@ -23,6 +23,8 @@ export function ChatFinder({messages,pair,starred,onJump,onClose}:{
   const selectedDate=days.find(([key])=>key===day)?.[1];
   const lang=language==='de'?2:language==='en'?1:0;
   const search=['Sohbette ara','Search chat','Chat durchsuchen'][lang];
+  // Use the same native UITextView input path as the other iOS editors.
+  const nativeEditor = Platform.OS === 'ios';
   // Keep UIKit's text buffer authoritative while the result list refreshes.
   const deferredQuery=useDeferredValue(query);
   const results=useMemo(()=>findChatMessages(messages,pair,starred,filter,deferredQuery,day),[messages,pair,starred,filter,deferredQuery,day]);
@@ -38,8 +40,12 @@ export function ChatFinder({messages,pair,starred,onJump,onClose}:{
           <Pressable testID="chat-finder-close" accessibilityRole="button" accessibilityLabel={['Kapat','Close','Schließen'][lang]}
             onPress={onClose} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><X size={20} color={C.ink}/></Pressable>
         </View>
-        <TextInput testID="chat-finder-query" defaultValue="" onChangeText={setQuery} placeholder={search} accessibilityLabel={search}
-          placeholderTextColor={C.muted} returnKeyType="search" autoCapitalize="none" autoCorrect={false} maxLength={100} style={{color:C.ink,backgroundColor:C.cream,borderRadius:9,minHeight:44,paddingHorizontal:10}}/>
+        <TextInput testID="chat-finder-query" defaultValue="" onChangeText={text=>setQuery(text.replace(/\r?\n/g,' '))}
+          placeholder={search} accessibilityLabel={search} placeholderTextColor={C.muted}
+          multiline={nativeEditor} numberOfLines={nativeEditor?1:undefined} scrollEnabled={nativeEditor?false:undefined}
+          submitBehavior="blurAndSubmit" returnKeyType="search" autoCapitalize="none" autoCorrect={false} maxLength={100}
+          style={{color:C.ink,backgroundColor:C.cream,borderRadius:9,minHeight:44,paddingHorizontal:10,
+            ...(nativeEditor?{height:44,paddingTop:11,paddingBottom:9}:{})}}/>
         <ScrollView horizontal keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:5}}>
           {finderFilters.map((key,index)=><Pressable key={key} testID={'chat-finder-'+key} onPress={()=>setFilter(key)}
             accessibilityRole="tab" accessibilityState={{selected:filter===key}}

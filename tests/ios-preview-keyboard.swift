@@ -209,7 +209,15 @@ final class PreviewKeyboardTests: XCTestCase {
         }
 
         item("chat-finder-open").tap()
-        assertVisibleDraft(app.textFields["chat-finder-query"].firstMatch, sample: "test", stage: "Search")
+        let search = app.textViews["chat-finder-query"].firstMatch
+        assertVisibleDraft(search, sample: "test", stage: "Search")
+        XCTAssertEqual(search.value as? String, "test", "Rapid search input must not duplicate or discard letters.")
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4))
+        search.typeText("birlikte")
+        let result = app.buttons.matching(identifier: "chat-finder-result")
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", "birlikte")).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 7), "Matching chat history must follow the current query.")
+        XCTAssertEqual(search.value as? String, "birlikte")
         item("chat-finder-close").tap()
 
         item("chat-task-board-open").tap()
