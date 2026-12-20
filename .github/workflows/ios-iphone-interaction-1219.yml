@@ -32,7 +32,7 @@ jobs:
           git rev-parse HEAD | tee "$RUNNER_TEMP/capture-commit.txt"
           release=8345bf5a1f0b4a31ea72dbf694d7dd9bcb1c6486
           git merge-base --is-ancestor "$release" HEAD
-          git diff --quiet "$release" HEAD -- . ':!.github/workflows/ios-store-screenshots.yml' ':!scripts/prepare-ios-store-capture.py' ':!scripts/prepare-ios-keyboard-probe.py' ':!tests/ios-store-screenshots.swift' ':!.github/workflows/ios-iphone-interaction-1219.yml' ':!tests/ios-preview-keyboard.swift' ':!src/screens/Home.tsx' ':!src/components/ChatKeyboardFrame.tsx' ':!src/components/ChatKeyboardFrame.ios.tsx' ':!package.json' ':!package-lock.json' ':!src/components/FormKeyboard.ios.tsx' ':!src/components/FormKeyboard.tsx' ':!src/app/password.tsx' ':!src/app/report.tsx' ':!src/components/ChatFinder.tsx' ':!src/components/ChatMessageEditor.tsx' ':!src/components/ChatPhotoEditor.tsx' ':!src/components/ChatSticker.tsx' ':!src/components/ChatTaskBoard.tsx' ':!src/components/PersonalStickers.tsx' ':!src/features/daily-memories/DailyMemories.tsx' ':!src/screens/Auth.tsx' ':!src/screens/MemoryEditor.tsx' ':!src/screens/Pairing.tsx' ':!src/screens/Settings.tsx'
+          git diff --quiet "$release" HEAD -- . ':!.github/workflows/ios-store-screenshots.yml' ':!scripts/prepare-ios-store-capture.py' ':!scripts/prepare-ios-keyboard-probe.py' ':!tests/ios-store-screenshots.swift' ':!.github/workflows/ios-iphone-interaction-1219.yml' ':!.github/workflows/ios-device-archive-check.yml' ':!tests/ios-preview-keyboard.swift' ':!src/screens/Home.tsx' ':!src/components/ChatKeyboardFrame.tsx' ':!src/components/ChatKeyboardFrame.ios.tsx' ':!package.json' ':!package-lock.json' ':!src/components/FormKeyboard.ios.tsx' ':!src/components/FormKeyboard.tsx' ':!src/app/password.tsx' ':!src/app/report.tsx' ':!src/components/ChatFinder.tsx' ':!src/components/ChatMessageEditor.tsx' ':!src/components/ChatPhotoEditor.tsx' ':!src/components/ChatSticker.tsx' ':!src/components/ChatTaskBoard.tsx' ':!src/components/PersonalStickers.tsx' ':!src/features/daily-memories/DailyMemories.tsx' ':!src/screens/Auth.tsx' ':!src/screens/MemoryEditor.tsx' ':!src/screens/Pairing.tsx' ':!src/screens/Settings.tsx'
           printf '%s\n' "$release" | tee "$RUNNER_TEMP/release-source-parent.txt"
       - name: Make unsigned simulator build only
         run: |
@@ -46,6 +46,15 @@ jobs:
           s, n = re.subn(r'        let preview = .*?        chat\.tap\(\)\n', '        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "home-tab-chat").firstMatch.waitForExistence(timeout: 45))\n', s, flags=re.S)
           assert n == 2, n
           p.write_text(s.replace('["-AppleLanguages"', '["-BizKeyboardProbe", "-AppleLanguages"'))
+          # Expose the actual reaction controls only in the disposable demo.
+          # The original callback still refuses to store fixture reactions.
+          home = Path('src/screens/Home.tsx')
+          code = home.read_text()
+          gate = 'canReact={canReact && canReactToChat(message)}'
+          bubble = '<Pressable style={s.bubbleText} onLongPress={openMessageMenu}'
+          assert code.count(gate) == code.count(bubble) == 1
+          home.write_text(code.replace(gate, 'canReact={(app.preview || canReact) && canReactToChat(message)}')
+              .replace(bubble, '<Pressable testID={"qa-reaction-"+messageId} style={s.bubbleText} onLongPress={openMessageMenu}'))
           PY
           npx expo prebuild --platform ios --no-install
           python3 scripts/prepare-ios-keyboard-probe.py
@@ -147,7 +156,7 @@ jobs:
               result="$RUNNER_TEMP/$device-interaction.xcresult"
               xcrun xcresulttool get test-results summary --path "$result" || true
               xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/$device-proof" || true
-              for test in testOtherEditorsKeepTheFocusedTextAboveTheKeyboard $(if [ "$device" = iphone ]; then echo testSwipeDownDismissesAndReopensWithoutLosingDraft testCameraCloseStaysOutsideSystemStatusAreaAndReturnsToChat testFullscreenPhotoSupportsPinchAndManualGallerySave; fi); do
+              for test in testOtherEditorsKeepTheFocusedTextAboveTheKeyboard $(if [ "$device" = iphone ]; then echo testSwipeDownDismissesAndReopensWithoutLosingDraft testCameraCloseStaysOutsideSystemStatusAreaAndReturnsToChat testFullscreenPhotoSupportsPinchAndManualGallerySave testLongPressShowsQuickAndExpandedChatReactions; fi); do
                 xcrun xcresulttool get test-results test-details --path "$result" --test-id "PreviewKeyboardTests/$test()" || true
               done
             fi

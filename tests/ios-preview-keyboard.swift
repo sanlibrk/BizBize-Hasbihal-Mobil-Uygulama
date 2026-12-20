@@ -357,4 +357,31 @@ final class PreviewKeyboardTests: XCTestCase {
         XCTAssertFalse(zoom.exists)
     }
 
+    func testLongPressShowsQuickAndExpandedChatReactions() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launch()
+        XCTAssertTrue(app.textViews["chat-compose-input"].firstMatch.waitForExistence(timeout: 45))
+        let bubble = app.descendants(matching: .any).matching(identifier: "qa-reaction-demo-msg-2").firstMatch
+        for _ in 0..<4 where !bubble.isHittable { app.swipeDown() }
+        XCTAssertTrue(bubble.isHittable, "The synthetic conversation bubble must be visible")
+        bubble.press(forDuration: 0.7)
+        let quick = app.buttons["chat-reaction-emoji-1"].firstMatch
+        let more = app.buttons["chat-reaction-more"].firstMatch
+        XCTAssertTrue(quick.waitForExistence(timeout: 10))
+        XCTAssertTrue(quick.isHittable, "Heart needs to be immediately accessible")
+        XCTAssertTrue(more.isHittable)
+        attachSnapshot("reaction-quick-visible")
+        more.tap()
+        let expanded = app.buttons["chat-reaction-emoji-7"].firstMatch
+        XCTAssertTrue(expanded.waitForExistence(timeout: 7))
+        XCTAssertTrue(expanded.isHittable)
+        attachSnapshot("reaction-expanded-visible")
+        expanded.tap()
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: quick)
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 8), .completed)
+        XCTAssertTrue(app.textViews["chat-compose-input"].firstMatch.isHittable)
+    }
+
 }
