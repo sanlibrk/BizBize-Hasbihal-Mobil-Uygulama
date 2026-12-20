@@ -20,20 +20,23 @@ delegate.write_text("import UIKit\n" + source.replace(needle, needle + '''
     guard ProcessInfo.processInfo.arguments.contains("-BizKeyboardProbe"),
           let window,
           window.viewWithTag(723861) == nil else { return }
-    let probe = UIView()
+    // A fixed visible accessibility element reports the OS's completed
+    // keyboard transition instead of relying on AX's keyboard-key bounds.
+    let probe = UILabel(frame: CGRect(x: 1, y: 80, width: 4, height: 4))
     probe.tag = 723861
-    probe.translatesAutoresizingMaskIntoConstraints = false
     probe.isAccessibilityElement = true
     probe.accessibilityIdentifier = "qa-system-keyboard-edge"
     probe.accessibilityLabel = "Simulator keyboard surface reference"
-    probe.backgroundColor = .clear
+    probe.accessibilityValue = "pending"
+    probe.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.8)
+    probe.isUserInteractionEnabled = false
     window.addSubview(probe)
-    NSLayoutConstraint.activate([
-      probe.leadingAnchor.constraint(equalTo: window.leadingAnchor, constant: 2),
-      probe.topAnchor.constraint(equalTo: window.keyboardLayoutGuide.topAnchor),
-      probe.widthAnchor.constraint(equalToConstant: 2),
-      probe.heightAnchor.constraint(equalToConstant: 2),
-    ])
+    NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidChangeFrameNotification,
+                                           object: nil, queue: .main) { [weak probe] note in
+      guard let rect = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
+        else { return }
+      probe?.accessibilityValue = String(Double(rect.minY))
+    }
 #endif
   }
 '''))

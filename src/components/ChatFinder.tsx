@@ -1,5 +1,5 @@
 import { formKeyboardScroll, FormKeyboardFrame } from './FormKeyboard';
-import { useMemo,useState } from 'react';
+import { useDeferredValue,useMemo,useState } from 'react';
 import { FlatList, Keyboard, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { CalendarDays, Search, Star, X } from 'lucide-react-native';
 import { availableChatDays, finderFilters, findChatMessages, type FinderFilter } from '../lib/chatFinder';
@@ -23,7 +23,9 @@ export function ChatFinder({messages,pair,starred,onJump,onClose}:{
   const selectedDate=days.find(([key])=>key===day)?.[1];
   const lang=language==='de'?2:language==='en'?1:0;
   const search=['Sohbette ara','Search chat','Chat durchsuchen'][lang];
-  const results=useMemo(()=>findChatMessages(messages,pair,starred,filter,query,day),[messages,pair,starred,filter,query,day]);
+  // Keep UIKit's text buffer authoritative while the result list refreshes.
+  const deferredQuery=useDeferredValue(query);
+  const results=useMemo(()=>findChatMessages(messages,pair,starred,filter,deferredQuery,day),[messages,pair,starred,filter,deferredQuery,day]);
   const explained=['Bu ekrana yüklenmiş mesajlarda arar. Yıldızlar sadece bu cihazda görünür.',
     'Searches messages loaded here. Stars are visible only on this device.',
     'Durchsucht geladene Nachrichten. Markierungen sind nur auf diesem Gerät sichtbar.'][lang];
@@ -36,7 +38,7 @@ export function ChatFinder({messages,pair,starred,onJump,onClose}:{
           <Pressable testID="chat-finder-close" accessibilityRole="button" accessibilityLabel={['Kapat','Close','Schließen'][lang]}
             onPress={onClose} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><X size={20} color={C.ink}/></Pressable>
         </View>
-        <TextInput testID="chat-finder-query" value={query} onChangeText={setQuery} placeholder={search} accessibilityLabel={search}
+        <TextInput testID="chat-finder-query" defaultValue="" onChangeText={setQuery} placeholder={search} accessibilityLabel={search}
           placeholderTextColor={C.muted} returnKeyType="search" autoCapitalize="none" autoCorrect={false} maxLength={100} style={{color:C.ink,backgroundColor:C.cream,borderRadius:9,minHeight:44,paddingHorizontal:10}}/>
         <ScrollView horizontal keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:5}}>
           {finderFilters.map((key,index)=><Pressable key={key} testID={'chat-finder-'+key} onPress={()=>setFilter(key)}

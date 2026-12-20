@@ -2,15 +2,22 @@ import XCTest
 
 final class PreviewKeyboardTests: XCTestCase {
     // UIKit's accessory/predictive area is not always included in
-    // XCUIElementTypeKeyboard. The simulator fixture exposes a non-layout-
-    // affecting pin at UIKeyboardLayoutGuide.topAnchor for an independent edge.
+    // XCUIElementTypeKeyboard. A simulator-only UIKit observer publishes the
+    // last completed OS keyboard frame independently of application layout.
     private func keyboardSurfaceTop(_ app: XCUIApplication, _ keyboard: XCUIElement) -> CGFloat {
         guard app.launchArguments.contains("-BizKeyboardProbe") else { return keyboard.frame.minY }
         let probe = app.descendants(matching: .any).matching(identifier: "qa-system-keyboard-edge").firstMatch
         XCTAssertTrue(probe.waitForExistence(timeout: 4), "UIKit keyboard surface reference missing")
-        guard probe.exists else { return keyboard.frame.minY }
-        XCTAssertLessThanOrEqual(probe.frame.minY, keyboard.frame.minY + 2, "UIKit edge must not be below the keys")
-        return probe.frame.minY
+        let current = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let value = probe.value as? String, let top = Double(value) else { return false }
+            return top > 0 && top <= Double(keyboard.frame.minY + 2)
+        }, object: nil)
+        guard XCTWaiter.wait(for: [current], timeout: 6) == .completed,
+              let value = probe.value as? String, let top = Double(value) else {
+            XCTFail("No valid completed UIKit keyboard frame: \(probe.value ?? "") keys=\(keyboard.frame)")
+            return 0
+        }
+        return CGFloat(top)
     }
 
     private func attachSnapshot(_ name: String) {
@@ -165,8 +172,13 @@ final class PreviewKeyboardTests: XCTestCase {
         stickers.tap()
         assertKeyboardDoesNotBounce()
         XCTAssertFalse(panel.exists)
+        let saved = field.value as? String
+        XCTAssertEqual(saved, draftBeforePick, "Sticker search must not change the saved draft.")
         field.typeText(" geri")
-        XCTAssertTrue((field.value as? String)?.contains("Ikinci satir geri") == true, "Sticker search back to composer: actual draft \(field.value ?? "")")
+        let resumed = field.value as? String
+        XCTAssertTrue(resumed?.contains(" geri") == true, "Composer must accept typing after sticker search.")
+        XCTAssertEqual(resumed?.replacingOccurrences(of: " geri", with: ""), saved,
+                       "Resuming typing must preserve the full previously composed draft.")
     }
     func testOtherEditorsKeepTheFocusedTextAboveTheKeyboard() {
         let app = XCUIApplication()
@@ -183,10 +195,16 @@ final class PreviewKeyboardTests: XCTestCase {
             XCTAssertTrue(field.isHittable, "\(stage): field not hittable")
             field.tap()
             XCTAssertTrue(keyboard.waitForExistence(timeout: 6))
+            let top = keyboardSurfaceTop(app, keyboard)
             field.typeText(sample)
-            XCTAssertTrue((field.value as? String)?.contains(sample) == true, "\(stage): draft text did not remain (actual: \(field.value ?? ""))")
-            XCTAssertLessThanOrEqual(field.frame.maxY, keyboardSurfaceTop(app, keyboard) + 2,
-                                     "The editing field must stay visible above the native keyboard (\(stage)).")
+            let textReady = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                (field.value as? String)?.contains(sample) == true
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [textReady], timeout: 3), .completed,
+                           "\(stage): draft text did not remain (actual: \(field.value ?? ""))")
+            XCTAssertLessThanOrEqual(field.frame.maxY, top + 2,
+                                     "The editing field must stay visible above the native keyboard (\(stage)), field=\(field.frame), system=\(top), keys=\(keyboard.frame).")
+            attachSnapshot("form-\(stage.lowercased())-keyboard-open")
             XCTAssertTrue(field.isHittable, "\(stage): field not hittable")
         }
 
