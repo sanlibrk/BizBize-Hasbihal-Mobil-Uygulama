@@ -51,7 +51,7 @@ final class PreviewKeyboardTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(tab.frame.height, 44)
             XCTAssertLessThanOrEqual(Double(tab.frame.maxY), edges[1] + 1)
         }
-        let top = app.buttons["Görevler"].firstMatch
+        let top = find("chat-task-board-open")
         XCTAssertTrue(top.isHittable)
         XCTAssertGreaterThanOrEqual(Double(top.frame.minY), edges[0] - 1)
     }
