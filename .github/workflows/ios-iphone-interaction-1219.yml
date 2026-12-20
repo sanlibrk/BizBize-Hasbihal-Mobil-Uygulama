@@ -127,7 +127,7 @@ jobs:
           echo 'Installing the BizBize simulator app and granting add-only Photos access'
           xcrun simctl install "$BIZ_IPHONE" "$built_app"
           xcrun simctl privacy "$BIZ_IPHONE" grant photos-add com.sanlibrk.bizbize
-          echo 'Starting iPhone interaction suite'
+          echo 'Starting iPhone interaction suite (camera open, close and reopen included)'
           xcodebuild -quiet test-without-building -xctestrun "$BIZ_XCTESTRUN" -destination "id=$BIZ_IPHONE" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/iphone-interaction.xcresult" CODE_SIGNING_ALLOWED=NO
       - name: Exercise the same forms on iPad
         if: success() || failure()

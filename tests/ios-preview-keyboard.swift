@@ -41,18 +41,52 @@ final class PreviewKeyboardTests: XCTestCase {
         chat.tap()
 
         let camera = app.buttons["private-photo-pick"].firstMatch
-        XCTAssertTrue(camera.waitForExistence(timeout: 10))
-        camera.tap()
+        let composer = app.textViews["chat-compose-input"].firstMatch
         let close = app.buttons["chat-camera-close"].firstMatch
-        XCTAssertTrue(close.waitForExistence(timeout: 8))
-        let statusBar = app.statusBars.firstMatch
-        if statusBar.exists && !statusBar.frame.isEmpty {
-            XCTAssertGreaterThanOrEqual(close.frame.minY, statusBar.frame.maxY)
+        let cameraSurface = app.descendants(matching: .any).matching(identifier: "chat-camera").firstMatch
+        func openAndClose(_ phase: String) {
+            // The tab can exist before the initial screen/map exit transition
+            // and keyboard dock layout have settled. Existence alone is not a
+            // reliable readiness signal for a touch at the bottom of the app.
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                camera.exists && camera.isHittable && camera.isEnabled
+                    && composer.exists && composer.isHittable
+                    && !app.keyboards.firstMatch.exists
+                    && abs(camera.frame.midY - composer.frame.midY) < 3
+            }, object: nil)
+            guard XCTWaiter.wait(for: [ready], timeout: 15) == .completed else {
+                attachSnapshot("camera-trigger-not-ready-\(phase)")
+                XCTFail("Camera trigger and composer never became interactive: \(phase)")
+                return
+            }
+            // Retain the actual user tap and require a single tap to present.
+            attachSnapshot("camera-before-open-\(phase)")
+            camera.tap()
+            guard close.waitForExistence(timeout: 10) else {
+                attachSnapshot("camera-open-missing-\(phase)")
+                XCTFail("One tap did not present a usable camera: \(phase), root present=\(cameraSurface.exists)")
+                return
+            }
+            let statusBar = app.statusBars.firstMatch
+            if statusBar.exists && !statusBar.frame.isEmpty {
+                XCTAssertGreaterThanOrEqual(close.frame.minY, statusBar.frame.maxY)
+            }
+            guard close.isHittable && close.isEnabled else {
+                attachSnapshot("camera-close-not-interactive-\(phase)")
+                XCTFail("Camera close button is not interactive: \(phase)")
+                return
+            }
+            attachSnapshot("camera-close-in-safe-area-\(phase)")
+            close.tap()
+            let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                !close.exists && composer.exists && composer.isHittable
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 8), .completed,
+                           "Camera did not dismiss back to the composer: \(phase)")
         }
-        XCTAssertTrue(close.isHittable)
-        close.tap()
-        XCTAssertTrue(app.textViews["chat-compose-input"].firstMatch.waitForExistence(timeout: 8))
-        XCTAssertFalse(close.exists)
+        continueAfterFailure = false
+        openAndClose("first")
+        openAndClose("reopen")
     }
 
     func testSwipeDownDismissesAndReopensWithoutLosingDraft() {
