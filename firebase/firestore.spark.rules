@@ -162,8 +162,8 @@ service cloud.firestore {
         function validNoteVoice(d) {
           return !d.keys().hasAny(['voice_bytes','voice_seconds'])
             || (d.keys().hasAll(['voice_bytes','voice_seconds'])
-              && d.voice_bytes is bytes && d.voice_bytes.size() > 16 && d.voice_bytes.size() <= 80000
-              && d.voice_seconds is int && d.voice_seconds >= 1 && d.voice_seconds <= 15
+              && d.voice_bytes is bytes && d.voice_bytes.size() > 16 && d.voice_bytes.size() <= 820000
+              && d.voice_seconds is int && d.voice_seconds >= 1 && d.voice_seconds <= 300
               && get(userPath(me())).data.pair_id == pid && get(pairPath(pid)).data.members.size() == 2);
         }
         function noteFromTask(n) {
@@ -197,8 +197,8 @@ service cloud.firestore {
           return !d.keys().hasAny(['voice_bytes','voice_seconds'])
             || (d.keys().hasAll(['voice_bytes','voice_seconds'])
               && d.kind == 'text' && d.body == 'Sesli mesaj'
-              && d.voice_bytes is bytes && d.voice_bytes.size() > 16 && d.voice_bytes.size() <= 80000
-              && d.voice_seconds is int && d.voice_seconds >= 1 && d.voice_seconds <= 15
+              && d.voice_bytes is bytes && d.voice_bytes.size() > 16 && d.voice_bytes.size() <= 820000
+              && d.voice_seconds is int && d.voice_seconds >= 1 && d.voice_seconds <= 300
               && get(userPath(me())).data.pair_id == pid
               && get(pairPath(pid)).data.members.size() == 2);
         }

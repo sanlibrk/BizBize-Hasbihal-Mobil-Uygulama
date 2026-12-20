@@ -9,11 +9,11 @@ import { Check, Mic, Pause, Play, Send, Square, Trash2 } from 'lucide-react-nati
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from '../i18n/provider';
 import { errorSource } from '../i18n/translate';
-import { MAX_VOICE_SECONDS, validVoiceRecording, voiceAudioMode, voiceTimeLabel, voiceProgress } from '../lib/voiceNote';
+import { RECORD_VOICE_SECONDS, RECORD_VOICE_BIT_RATE, validOutgoingVoiceRecording, validVoiceRecording, voiceAudioMode, voiceTimeLabel, voiceProgress } from '../lib/voiceNote';
 
 type PlayableVoice = { id: string; voice_bytes?: import('firebase/firestore').Bytes; voice_seconds?: number };
 
-const preset = { ...RecordingPresets.HIGH_QUALITY, sampleRate: 22050, bitRate: 32000, numberOfChannels: 1,
+const preset = { ...RecordingPresets.HIGH_QUALITY, sampleRate: 22050, bitRate: RECORD_VOICE_BIT_RATE, numberOfChannels: 1,
   ios: { ...RecordingPresets.HIGH_QUALITY.ios, audioQuality: AudioQuality.MEDIUM } };
 const clean = (file?: File) => { try { if (file?.exists) file.delete(); } catch { /* cache is OS-managed */ } };
 const removeUri = (uri: string | null) => { if (uri?.startsWith('file://')) clean(new File(uri)); };
@@ -54,12 +54,12 @@ export function VoiceComposer({ send, stopPlayback, recordingChanged, attach = f
     state('working');
     clearTimeout(timer.current);
     try {
-      const seconds = Math.min(MAX_VOICE_SECONDS, Math.ceil((recorder.getStatus().durationMillis || (Date.now() - started.current)) / 1000));
+      const seconds = Math.min(RECORD_VOICE_SECONDS, Math.ceil((recorder.getStatus().durationMillis || (Date.now() - started.current)) / 1000));
       // Finalize paused/interrupted clips too; native stop is a no-op after automatic finish.
       await recorder.stop();
       if (keep && active.current && recorder.uri) {
         const bytes = await new File(recorder.uri).bytes();
-        if (!validVoiceRecording(bytes, seconds)) throw new Error('voice format');
+        if (!validOutgoingVoiceRecording(bytes, seconds)) throw new Error('voice format');
         if (active.current) setDraft({ bytes, seconds });
       }
     } catch { if (keep && active.current) Alert.alert(t('Ses kaydı alınamadı.')); }
@@ -85,7 +85,7 @@ export function VoiceComposer({ send, stopPlayback, recordingChanged, attach = f
   }, [recorder]);
   useEffect(() => {
     if (phase !== 'recording') return;
-    const tick=() => setElapsed(Math.min(MAX_VOICE_SECONDS, Math.floor((Date.now()-started.current)/1000)));
+    const tick=() => setElapsed(Math.min(RECORD_VOICE_SECONDS, Math.floor((Date.now()-started.current)/1000)));
     tick();
     const interval=setInterval(tick, 250);
     return () => clearInterval(interval);
@@ -112,7 +112,7 @@ export function VoiceComposer({ send, stopPlayback, recordingChanged, attach = f
         removeUri(recorder.uri);
         return;
       }
-      recorder.record({ forDuration: MAX_VOICE_SECONDS });
+      recorder.record({ forDuration: RECORD_VOICE_SECONDS });
       // Native status can report the requested state even when the microphone did not start.
       if (!recorder.isRecording) {
         await recorder.stop().catch(() => {});
@@ -121,7 +121,7 @@ export function VoiceComposer({ send, stopPlayback, recordingChanged, attach = f
       started.current = Date.now();
       setDraft(undefined);
       state('recording');
-      timer.current = setTimeout(() => void finish(true), MAX_VOICE_SECONDS * 1000);
+      timer.current = setTimeout(() => void finish(true), RECORD_VOICE_SECONDS * 1000);
     } catch {
       removeUri(recorder.uri);
       if (active.current) Alert.alert(t('Ses kaydı alınamadı.'));
@@ -173,7 +173,7 @@ export function VoiceComposer({ send, stopPlayback, recordingChanged, attach = f
               : <View accessibilityLabel={t(phase==='working'?'Kaydı durdur':'Ses kaydet')}
                 style={{flexDirection:'row',alignItems:'center',gap:10,minHeight:44}}>
                 <Mic size={20} color={C.pink}/>
-                <VoiceTrack ratio={voiceProgress(elapsed,MAX_VOICE_SECONDS)} />
+                <VoiceTrack ratio={voiceProgress(elapsed,RECORD_VOICE_SECONDS)} />
                 <Text style={{color:C.ink,fontVariant:['tabular-nums']}}>{voiceTimeLabel(elapsed)}</Text>
               </View>}
             <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
