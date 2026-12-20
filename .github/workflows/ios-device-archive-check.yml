@@ -19,6 +19,7 @@ jobs:
       EXPO_PUBLIC_BIZBIZE_PHOTO_CAPTION: '1'
       EXPO_PUBLIC_BIZBIZE_DELIVERY_RECEIPTS: '1'
       EXPO_PUBLIC_FIREBASE_CHAT_REACTIONS: '1'
+      EXPO_PUBLIC_FIREBASE_CHAT_MUTATIONS: '1'
       EXPO_PUBLIC_BIZBIZE_SPARK_PRESENCE: '1'
       BIZBIZE_IOS_CHAT_PUSH: 'true'
       BIZBIZE_APNS_ENV: production
@@ -68,4 +69,17 @@ jobs:
           test "$(xcrun lipo -archs "$appdir/$executable")" = arm64
           test ! -e "$appdir/embedded.mobileprovision"
           node scripts/check-archived-notification-tones.mjs "$appdir"
-          printf 'Unsigned ARM64 archive check passed for %s. No app exported, signed, uploaded, or submitted.\n' "$QA_TESTED_SHA"
+          printf 'Unsigned ARM64 archive check passed for %s. No app signed or submitted. The archive is disconnected QA input, not an installable or release candidate.\n' "$QA_TESTED_SHA"
+      - name: Export unsigned disconnected archive for QA inspection
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/BizBize.xcarchive"
+          test -d "$archive/Products/Applications"
+          test -z "$(find "$archive" \( -iname '*mobileprovision' -o -iname '*.p12' -o -iname '*.p8' -o -iname '*.key' -o -iname 'GoogleService-Info.plist' \) -print -quit)"
+          ditto -c -k --sequesterRsrc --keepParent "$archive" "$RUNNER_TEMP/BizBize-unsigned-disconnected-QA.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bizbize-unsigned-disconnected-qa-not-installable
+          path: ${{ runner.temp }}/BizBize-unsigned-disconnected-QA.zip
+          if-no-files-found: error
+          retention-days: 1
