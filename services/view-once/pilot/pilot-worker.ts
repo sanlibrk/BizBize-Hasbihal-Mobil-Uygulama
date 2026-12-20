@@ -1,5 +1,6 @@
 // Dedicated Cloudflare worker. This does not modify the notification worker.
 // The only privileged identity is a Firebase Auth account scoped by Firestore rules to a synthetic pair.
+import { ORIGIN, parsePilotConfig } from './deploy-config.mjs';
 import { makeFirebaseRestIdentity } from './firebase-identity.mjs';
 import { makeViewOnceRestHandler } from './worker-service';
 type Config = {
@@ -42,6 +43,12 @@ function getPhotoActorToken(env:Config) {
 }
 let installed: ReturnType<typeof makeViewOnceRestHandler> | undefined;
 let previousEnv: Config | undefined;
+let openedConfig: ReturnType<typeof parsePilotConfig> = null;
+let previousSecret: string | undefined;
+function configFor(raw?: string) {
+  if (raw !== previousSecret) { openedConfig=parsePilotConfig(raw); previousSecret=raw; }
+  return openedConfig && Date.now()<openedConfig.expiresAt ? openedConfig : null;
+}
 function handler(env:Config) {
     const actor=env.VIEW_ONCE_ACTOR_UID, projectId=env.VIEW_ONCE_PROJECT, pairId=env.VIEW_ONCE_PAIR;
     if(env.VIEW_ONCE_ENABLED!=='true'||!projectId||!pairId||!/^[A-F0-9]{12}$/.test(pairId)||
@@ -60,13 +67,15 @@ function handler(env:Config) {
     return installed;
 }
 export default {
-  async fetch(req:Request,env:Config) {
+  async fetch(req:Request, env:{VIEW_ONCE_PILOT_CONFIG?:string}) {
     const u=new URL(req.url);
-    if (u.origin!==env.VIEW_ONCE_ORIGIN||u.protocol!=='https:'||u.search||u.hash) return reply(404,'not-found');
-    const current=handler(env);
+    if (u.origin!==ORIGIN||u.search||u.hash) return reply(404,'not-found');
+    const cfg=configFor(env.VIEW_ONCE_PILOT_CONFIG);
+    const current=cfg && handler(cfg);
     return current ? current.fetch(req) : reply(404,'not-found');
   },
-  async scheduled(_event:unknown,env:Config) {
-    await handler(env)?.runExpiry();
+  async scheduled(_event:unknown,env:{VIEW_ONCE_PILOT_CONFIG?:string}) {
+    const cfg=configFor(env.VIEW_ONCE_PILOT_CONFIG);
+    if(cfg) await handler(cfg)?.runExpiry();
   },
 };
