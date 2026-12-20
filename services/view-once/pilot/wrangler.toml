@@ -1,0 +1,14 @@
+name = "bizbize-view-once-restricted-pilot"
+main = "pilot-worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[vars]
+VIEW_ONCE_ENABLED = "false"
+VIEW_ONCE_ORIGIN = "https://view-once.internal"
+VIEW_ONCE_PROJECT = "biz-bize-65c02"
+
+[triggers]
+crons = ["*/2 * * * *"]
