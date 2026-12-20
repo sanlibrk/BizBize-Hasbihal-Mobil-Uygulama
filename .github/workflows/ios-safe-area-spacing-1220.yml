@@ -1,0 +1,173 @@
+name: BizBize iOS safe area regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [qa/ios-safe-area-spacing-1220]
+    paths: ['.github/workflows/ios-safe-area-spacing-1220.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/qa/ios-safe-area-spacing-1220'
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_FIREBASE_PRODUCT: spark-notes
+      EXPO_PUBLIC_FIREBASE_PRIVATE_PHOTOS: '1'
+      BIZBIZE_IOS_CHAT_PUSH: 'false'
+      BIZBIZE_STORE_CAPTURE_FIXTURE: ci-simulator-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit
+      - run: npx tsc --noEmit
+      - name: Capture source provenance and native search regression
+        run: |
+          git rev-parse HEAD | tee "$RUNNER_TEMP/capture-commit.txt"
+          release=8345bf5a1f0b4a31ea72dbf694d7dd9bcb1c6486
+          git merge-base --is-ancestor "$release" HEAD
+          git diff --quiet "$release" HEAD -- . ':!.github/workflows/ios-store-screenshots.yml' ':!scripts/prepare-ios-store-capture.py' ':!scripts/prepare-ios-keyboard-probe.py' ':!tests/ios-store-screenshots.swift' ':!.github/workflows/ios-safe-area-spacing-1220.yml' ':!.github/workflows/ios-device-archive-check.yml' ':!tests/ios-preview-keyboard.swift' ':!src/screens/Home.tsx' ':!src/components/ChatKeyboardFrame.tsx' ':!src/components/ChatKeyboardFrame.ios.tsx' ':!package.json' ':!package-lock.json' ':!src/components/FormKeyboard.ios.tsx' ':!src/components/FormKeyboard.tsx' ':!src/app/password.tsx' ':!src/app/report.tsx' ':!src/components/ChatFinder.tsx' ':!src/components/ChatMessageEditor.tsx' ':!src/components/ChatPhotoEditor.tsx' ':!src/components/ChatSticker.tsx' ':!src/components/ChatTaskBoard.tsx' ':!src/components/PersonalStickers.tsx' ':!src/features/daily-memories/DailyMemories.tsx' ':!src/screens/Auth.tsx' ':!src/screens/MemoryEditor.tsx' ':!src/screens/Pairing.tsx' ':!src/screens/Settings.tsx'
+          git diff --quiet c108445549eed403ad5d841a79e05fb324941874 HEAD -- . ':!.github/workflows/ios-safe-area-spacing-1220.yml' ':!tests/ios-preview-keyboard.swift' ':!scripts/prepare-ios-keyboard-probe.py'
+          printf '%s\n' "$release" | tee "$RUNNER_TEMP/release-source-parent.txt"
+      - name: Make unsigned simulator build only
+        run: |
+          set -eo pipefail
+          python3 scripts/prepare-ios-store-capture.py
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path('tests/ios-preview-keyboard.swift')
+          s = p.read_text()
+          s, n = re.subn(r'        let preview = .*?        chat\.tap\(\)\n', '        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "home-tab-chat").firstMatch.waitForExistence(timeout: 45))\n', s, flags=re.S)
+          assert n == 2, n
+          p.write_text(s.replace('["-AppleLanguages"', '["-BizKeyboardProbe", "-AppleLanguages"'))
+          # Expose the actual reaction controls only in the disposable demo.
+          # The original callback still refuses to store fixture reactions.
+          home = Path('src/screens/Home.tsx')
+          code = home.read_text()
+          gate = 'canReact={canReact && canReactToChat(message)}'
+          bubble = '<Pressable style={s.bubbleText} onLongPress={openMessageMenu}'
+          assert code.count(gate) == code.count(bubble) == 1
+          home.write_text(code.replace(gate, 'canReact={(app.preview || canReact) && canReactToChat(message)}')
+              .replace(bubble, '<Pressable testID={"qa-reaction-"+messageId} style={s.bubbleText} onLongPress={openMessageMenu}'))
+          PY
+          npx expo prebuild --platform ios --no-install
+          python3 scripts/prepare-ios-keyboard-probe.py
+          pod install --project-directory=ios
+          ruby -r xcodeproj <<'RUBY'
+          path = Dir['ios/*.xcodeproj'].first or abort 'No generated Xcode project'
+          project = Xcodeproj::Project.open(path)
+          app = project.targets.find { |t| t.product_type == 'com.apple.product-type.application' }
+          abort 'No app target' unless app
+          ui = project.new_target(:ui_test_bundle, 'BizBizeStoreCapture', :ios, nil)
+          ui.add_dependency(app)
+          ui.build_configurations.each do |config|
+            config.build_settings.merge!({
+              'PRODUCT_NAME' => 'BizBizeStoreCapture',
+              'PRODUCT_BUNDLE_IDENTIFIER' => 'com.sanlibrk.bizbize.storecapture',
+              'GENERATE_INFOPLIST_FILE' => 'YES', 'TARGETED_DEVICE_FAMILY' => '1,2',
+              'SWIFT_VERSION' => '5.0', 'TEST_TARGET_NAME' => app.name
+            })
+          end
+          ui.source_build_phase.add_file_reference(project.main_group.new_file('../tests/ios-preview-keyboard.swift'))
+          project.save
+          scheme = Xcodeproj::XCScheme.new
+          scheme.configure_with_targets(app, ui)
+          scheme.test_action.build_configuration = 'Release'
+          scheme.save_as(path, 'BizBizeStoreCapture', true)
+          RUBY
+      - name: Choose iPhone and iPad simulators
+        run: |
+          set -eo pipefail
+          workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          test -n "$workspace"
+          xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d=json.load(sys.stdin)["devices"]
+          for runtime, devices in sorted(d.items(), reverse=True):
+              phones=("iPhone 18 Pro","iPhone 17 Pro","iPhone 17","iPhone 16 Pro","iPhone 16","iPhone 15")
+              large=("iPhone 18 Pro Max","iPhone 17 Pro Max","iPhone 16 Pro Max","iPhone 15 Pro Max")
+              p=next((x for name in phones for x in devices if x["isAvailable"] and x["name"] == name), None)
+              lp=next((x for name in large for x in devices if x["isAvailable"] and x["name"] == name), None)
+              pads=sorted((x for x in devices if x["isAvailable"] and x["name"].startswith(("iPad Pro 13-inch","iPad Air 13-inch"))), key=lambda x: (0 if x["name"].startswith("iPad Pro") else 1, x["name"]))
+              if p and lp and pads:
+                  print("BIZ_IPHONE=" + p["udid"])
+                  print("BIZ_IPHONE_LARGE=" + lp["udid"])
+                  print("BIZ_IPAD=" + pads[0]["udid"])
+                  break
+          else:
+              raise SystemExit("Compatible medium and large iPhone and iPad simulator models not found on a common runtime")
+          ' >> "$GITHUB_ENV"
+          printf 'BIZ_CAPTURE_WORKSPACE=%s\n' "$workspace" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
+      - name: Build native app and capture tests once
+        timeout-minutes: 65
+        run: |
+          set -eo pipefail
+          xcodebuild -quiet build-for-testing -workspace "$BIZ_CAPTURE_WORKSPACE" -scheme BizBizeStoreCapture -destination "id=$BIZ_IPHONE" -derivedDataPath "$RUNNER_TEMP/biz-derived" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+          test_run="$(find "$RUNNER_TEMP/biz-derived/Build/Products" -maxdepth 1 -name '*.xctestrun' -print -quit)"
+          test -n "$test_run"
+          printf 'BIZ_XCTESTRUN=%s\n' "$test_run" >> "$GITHUB_ENV"
+      - name: Exercise keyboard, stickers, camera and photo gestures on iPhone
+        run: |
+          set -eo pipefail
+          xcrun simctl boot "$BIZ_IPHONE" || true
+          xcrun simctl bootstatus "$BIZ_IPHONE" -b
+          xcrun simctl addmedia "$BIZ_IPHONE" "$RUNNER_TEMP/bizbize-sim-photo.jpg"
+          built_app=
+          count=0
+          while IFS= read -r -d '' candidate; do
+            candidate_bundle="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$candidate/Info.plist")"
+            printf 'Built app: %s (%s)\n' "${candidate##*/}" "$candidate_bundle"
+            if [[ "$candidate_bundle" == com.sanlibrk.bizbize ]]; then
+              built_app="$candidate"
+              count=$((count + 1))
+            fi
+          done < <(find "$RUNNER_TEMP/biz-derived/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' -print0)
+          if [[ "$count" != 1 ]]; then
+            echo 'Expected exactly one built BizBize simulator app' >&2
+            exit 1
+          fi
+          echo 'Installing the BizBize simulator app and granting add-only Photos access'
+          xcrun simctl install "$BIZ_IPHONE" "$built_app"
+          xcrun simctl privacy "$BIZ_IPHONE" grant photos-add com.sanlibrk.bizbize
+          echo 'Starting iPhone interaction suite (camera open, close and reopen included)'
+          xcodebuild -quiet test-without-building -xctestrun "$BIZ_XCTESTRUN" -destination "id=$BIZ_IPHONE" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/iphone-interaction.xcresult" CODE_SIGNING_ALLOWED=NO
+      - name: Exercise the same forms on iPad
+        if: success() || failure()
+        run: |
+          set -eo pipefail
+          test -n "${BIZ_XCTESTRUN:-}" || exit 0
+          xcrun simctl shutdown "$BIZ_IPHONE" || true
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO
+          xcrun simctl boot "$BIZ_IPAD" || true
+          xcrun simctl bootstatus "$BIZ_IPAD" -b
+          xcodebuild -quiet test-without-building -xctestrun "$BIZ_XCTESTRUN" -destination "id=$BIZ_IPAD" -parallel-testing-enabled NO -only-testing:BizBizeStoreCapture/PreviewKeyboardTests/testOtherEditorsKeepTheFocusedTextAboveTheKeyboard -resultBundlePath "$RUNNER_TEMP/ipad-interaction.xcresult" CODE_SIGNING_ALLOWED=NO
+      - name: Print native test results
+        if: always()
+        run: |
+          for device in iphone ipad; do
+            if test -d "$RUNNER_TEMP/$device-interaction.xcresult"; then
+              result="$RUNNER_TEMP/$device-interaction.xcresult"
+              xcrun xcresulttool get test-results summary --path "$result" || true
+              xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/$device-proof" || true
+              for test in testOtherEditorsKeepTheFocusedTextAboveTheKeyboard $(if [ "$device" = iphone ]; then echo testSwipeDownDismissesAndReopensWithoutLosingDraft testCameraCloseStaysOutsideSystemStatusAreaAndReturnsToChat testFullscreenPhotoSupportsPinchAndManualGallerySave testLongPressShowsQuickAndExpandedChatReactions; fi); do
+                xcrun xcresulttool get test-results test-details --path "$result" --test-id "PreviewKeyboardTests/$test()" || true
+              done
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bizbize-ios-safe-area-diagnostics
+          path: |
+            ${{ runner.temp }}/*-interaction.xcresult
+            ${{ runner.temp }}/*-proof
+          if-no-files-found: ignore
+          retention-days: 3
