@@ -10,8 +10,24 @@ test "$(uname -s)" = Darwin || { echo 'Native Xcode signing requires macOS.' >&2
 : "${BIZBIZE_EXPECTED_VERSION:?Expected version required}"
 : "${BIZBIZE_EXPECTED_BUILD:?Expected build required}"
 : "${BIZBIZE_APPLE_TEAM_ID:?Apple team required}"
-: "${BIZBIZE_TARGET_DEVICE_ID:?Registered device required}"
-: "${BIZBIZE_ADHOC_PROFILE:?Absolute path to existing ad hoc profile required}"
+: "${BIZBIZE_EXPORT_KIND:=registered-iphone}"
+export BIZBIZE_EXPORT_KIND
+case "$BIZBIZE_EXPORT_KIND" in
+  registered-iphone)
+    : "${BIZBIZE_TARGET_DEVICE_ID:?Registered device required}"
+    selected_profile="${BIZBIZE_ADHOC_PROFILE:?Existing ad hoc profile required}"
+    export_method=release-testing
+    output_suffix=iPhone
+    ;;
+  app-store-package)
+    : "${BIZBIZE_IPHONE_TEST_APPROVAL_SHA:?Explicit iPhone test approval for this exact commit required}"
+    test "$BIZBIZE_IPHONE_TEST_APPROVAL_SHA" = "$BIZBIZE_EXPECTED_SHA"
+    selected_profile="${BIZBIZE_APP_STORE_PROFILE:?Existing App Store profile required}"
+    export_method=app-store-connect
+    output_suffix=AppStore
+    ;;
+  *) echo 'Unknown export destination' >&2; exit 1 ;;
+esac
 : "${BIZBIZE_IOS_OUTPUT:?Absolute private output directory required}"
 test "$(git rev-parse HEAD)" = "$BIZBIZE_EXPECTED_SHA"
 test -z "$(git status --porcelain --untracked-files=no)"
@@ -44,10 +60,10 @@ m=re.search(r'static let approvedOrigins: Set<String> = \[([^\]]*)\]',swift)
 if not m or ('"' + origin + '"') not in m.group(1):
     raise SystemExit('Photo service is not in the native build allowlist')
 PY_GATE
-[[ "${BIZBIZE_ADHOC_PROFILE}" = /* && "${BIZBIZE_IOS_OUTPUT}" = /* ]]
+[[ "$selected_profile" = /* && "${BIZBIZE_IOS_OUTPUT}" = /* ]]
 temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
-security cms -D -i "$BIZBIZE_ADHOC_PROFILE" >"$temp/profile.plist"
+security cms -D -i "$selected_profile" >"$temp/profile.plist"
 name="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$temp/profile.plist")"
 [[ "$name" =~ ^[A-Fa-f0-9-]{36}$ ]]
 find_app() { find "$1" -maxdepth 1 -type d -name '*.app' -print -quit; }
@@ -55,9 +71,9 @@ mkdir -p "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
 for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do
   if [[ ! -f "$dir/$name.mobileprovision" ]]; then
-    install -m 600 "$BIZBIZE_ADHOC_PROFILE" "$dir/$name.mobileprovision"
+    install -m 600 "$selected_profile" "$dir/$name.mobileprovision"
   else
-    cmp -s "$BIZBIZE_ADHOC_PROFILE" "$dir/$name.mobileprovision"
+    cmp -s "$selected_profile" "$dir/$name.mobileprovision"
   fi
 done
 npm ci --no-audit
@@ -86,11 +102,11 @@ RUBY
 xcodebuild -quiet archive -workspace "$workspace" -scheme "$scheme" -destination 'generic/platform=iOS' \
   -configuration Release -archivePath "$temp/BizBize.xcarchive"
 export_profile="$temp/export.plist"
-/usr/bin/python3 - "$export_profile" "$bundle" "$name" "$BIZBIZE_APPLE_TEAM_ID" <<'PY'
+/usr/bin/python3 - "$export_profile" "$bundle" "$name" "$BIZBIZE_APPLE_TEAM_ID" "$export_method" <<'PY'
 import plistlib,sys
-p,b,u,t=sys.argv[1:]
+p,b,u,t,method=sys.argv[1:]
 with open(p,'wb') as out:
-    plistlib.dump({'method':'release-testing','destination':'export','teamID':t,
+    plistlib.dump({'method':method,'destination':'export','teamID':t,
                    'signingStyle':'manual','signingCertificate':'Apple Distribution',
                    'provisioningProfiles':{b:u},'manageAppVersionAndBuildNumber':False},out)
 PY
@@ -101,6 +117,6 @@ test -n "$ipa"
 ditto -x -k "$ipa" "$temp/unzipped"
 app="$(find_app "$temp/unzipped/Payload")"
 test -n "$app"
-python3 "${BASH_SOURCE[0]%/*}/verify-ad-hoc.py" "$app" "$BIZBIZE_ADHOC_PROFILE"
+python3 "${BASH_SOURCE[0]%/*}/verify-ad-hoc.py" "$app" "$selected_profile"
 install -d -m 700 "$BIZBIZE_IOS_OUTPUT"
-install -m 600 "$ipa" "$BIZBIZE_IOS_OUTPUT/BizBize-${BIZBIZE_EXPECTED_VERSION}-${BIZBIZE_EXPECTED_BUILD}-iPhone.ipa"
+install -m 600 "$ipa" "$BIZBIZE_IOS_OUTPUT/BizBize-${BIZBIZE_EXPECTED_VERSION}-${BIZBIZE_EXPECTED_BUILD}-${output_suffix}.ipa"
