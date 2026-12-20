@@ -417,7 +417,7 @@ service cloud.firestore {
         && d.sender != d.recipient && d.sender in p.members && d.recipient in p.members
         && get(userPath(d.sender)).data.pair_id == d.pair_id
         && get(userPath(d.recipient)).data.pair_id == d.pair_id
-        && m.author_id == d.sender && m.kind == 'text' && m.push_queued_at == d.queued_at && validPushMediaLabel(d, m)
+        && m.author_id == d.sender && m.kind == 'text' && m.push_queued_at == d.queued_at
         && !exists(blockPath(d.sender, d.recipient)) && !exists(blockPath(d.recipient, d.sender));
     }
 
@@ -437,8 +437,14 @@ service cloud.firestore {
     }
     function validPushMediaLabel(event, msg) {
       let kind = event.get('media_kind', '');
+      let gate = get(/databases/$(database)/documents/pushReleaseControl/relay).data;
       return !('media_kind' in event) || (
-        !msg.keys().hasAny(['view_once','view_once_expires_at','view_once_photo','photo_view_once','view_once_state','deleted_at'])
+        gate.get('mediaLabelsEnabled', false) == true
+        && (gate.get('mediaLabelsPilotPair', '') == event.pair_id
+          || (gate.get('mediaLabelsAllPairs', false) == true
+            && gate.get('mediaLabelsStartAt', null) is timestamp
+            && gate.mediaLabelsStartAt <= request.time))
+        && !msg.keys().hasAny(['view_once','view_once_expires_at','view_once_photo','photo_view_once','view_once_state','deleted_at'])
         && ((kind == 'sticker' && ('sticker_id' in msg || msg.get('photo_sticker', false) == true))
           || (kind == 'voice' && 'voice_bytes' in msg)
           || (kind == 'photo' && 'photo_bytes' in msg && msg.get('photo_sticker', false) != true)));
