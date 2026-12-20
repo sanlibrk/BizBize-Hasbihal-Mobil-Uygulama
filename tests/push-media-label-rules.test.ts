@@ -14,7 +14,7 @@ test('queue author may declare only the actual media type; relay sees metadata, 
     const pair='ABCDEF012345', sender='fixtureAlice', recipient='fixtureBob', relay='fixtureRelay';
     await env.withSecurityRulesDisabled(async c=>{
       const db=c.firestore();
-      await setDoc(doc(db,'pushReleaseControl','relay'),{uid:relay,enabled:true,pilotPair:pair});
+      await setDoc(doc(db,'pushReleaseControl','relay'),{uid:relay,enabled:true,pilotPair:pair, mediaLabelsEnabled: true, mediaLabelsPilotPair: pair});
       await setDoc(doc(db,'sparkPairs',pair),{members:[sender,recipient],status:'active'});
       for(const uid of [sender,recipient])await setDoc(doc(db,'sparkUsers',uid),{pair_id:pair});
     });
@@ -46,5 +46,16 @@ test('queue author may declare only the actual media type; relay sees metadata, 
     await submit({...photo,photo_sticker:true},'photo',false);
     await submit({...photo,view_once:true},'photo',false);
     await submit({body:'Synthetic text'},'photo',false);
+    for (const config of [
+      {mediaLabelsEnabled:false,mediaLabelsPilotPair:pair},
+      {mediaLabelsEnabled:true,mediaLabelsPilotPair:'AABBCCDDEEFF'},
+      {mediaLabelsEnabled:true,mediaLabelsAllPairs:true,mediaLabelsStartAt:new Date(Date.now()+60000)},
+    ]) {
+      await env.withSecurityRulesDisabled(async c=>{
+        await setDoc(doc(c.firestore(),'pushReleaseControl','relay'),{uid:relay, enabled:true, pilotPair:pair,...config});
+      });
+      await submit(photo,'photo',false);
+      await submit(photo);
+    }
   } finally { await env.cleanup(); }
 });
