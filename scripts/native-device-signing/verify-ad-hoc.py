@@ -10,10 +10,12 @@ def run(*args):
     return subprocess.run(args, check=True, capture_output=True).stdout
 
 app, signed_profile = Path(sys.argv[1]), Path(sys.argv[2])
+kind = os.environ.get('BIZBIZE_EXPORT_KIND','registered-iphone')
 target = os.environ.get('BIZBIZE_TARGET_DEVICE_ID')
 expected_build = os.environ.get('BIZBIZE_EXPECTED_BUILD')
 team = os.environ.get('BIZBIZE_APPLE_TEAM_ID')
-if not all((target, expected_build, team)):
+if (kind not in {'registered-iphone','app-store-package'} or not all((expected_build, team))
+    or (kind == 'registered-iphone' and not target)):
     fail('Expected signing parameters missing')
 if not app.is_dir() or not signed_profile.is_file():
     fail('Missing application or designated profile')
@@ -25,8 +27,14 @@ import datetime
 expiration = embedded.get('ExpirationDate')
 if expiration is None or expiration.replace(tzinfo=datetime.timezone.utc) <= datetime.datetime.now(datetime.timezone.utc):
     fail('Provisioning profile expired')
-if target.upper() not in {d.upper() for d in embedded.get('ProvisionedDevices', [])}:
-    fail('iPhone not registered in Xcode export profile')
+devices = embedded.get('ProvisionedDevices', [])
+if embedded.get('ProvisionsAllDevices', False):
+    fail('An enterprise profile is not permitted')
+if kind == 'registered-iphone':
+    if target.upper() not in {d.upper() for d in devices}:
+        fail('iPhone not registered in Xcode export profile')
+elif devices:
+    fail('An App Store profile must not contain device registrations')
 ent = plistlib.loads(run('codesign', '-d', '--entitlements', ':-', str(app)))
 expected = {'application-identifier': f'{team}.{EXPECTED_BUNDLE}', 'com.apple.developer.team-identifier': team, 'aps-environment': 'production', 'get-task-allow': False}
 for k,v in expected.items():
