@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { Bytes, collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
-import { MAX_VOICE_BYTES, MAX_VOICE_SECONDS, validVoiceRecording, voiceAudioMode, voiceTimeLabel, voiceProgress, VOICE_PLACEHOLDER } from '../src/lib/voiceNote';
+import { MAX_VOICE_BYTES, MAX_VOICE_SECONDS, validVoiceRecording, voiceAudioMode, voiceTimeLabel, voiceProgress, voiceRecordLimits, VOICE_PLACEHOLDER } from '../src/lib/voiceNote';
 
 const clip = (size = 30) => {
   const bytes = new Uint8Array(size);
@@ -61,6 +61,12 @@ test('Voice messages: private, bounded, legacy-compatible, and deleted with the 
     const audio = (id: string, voice_bytes: unknown = Bytes.fromUint8Array(clip()), voice_seconds: unknown = 2) =>
       ({ ...text(id), body:VOICE_PLACEHOLDER, voice_bytes, voice_seconds });
     await assertSucceeds(setDoc(ref(a,'legacy'),text('legacy')));
+    assert.equal(MAX_VOICE_SECONDS,300);
+    await assertSucceeds(setDoc(ref(a,'five-min'),audio('five-min',Bytes.fromUint8Array(clip(MAX_VOICE_BYTES)),MAX_VOICE_SECONDS)));
+    const full = (await assertSucceeds(getDoc(ref(b,'five-min')))).data()!;
+    assert.equal(full.voice_seconds,300);
+    assert.equal(full.voice_bytes.toUint8Array().length,MAX_VOICE_BYTES);
+    await assertSucceeds(deleteDoc(ref(a,'five-min')));
     await assertSucceeds(setDoc(ref(a,'clip'),{...audio('clip'),reply_to:'legacy',server_created_at:serverTimestamp()}));
     const partner = (await assertSucceeds(getDoc(ref(b,'clip')))).data()!;
     assert.equal(partner.kind, 'text');
@@ -71,7 +77,7 @@ test('Voice messages: private, bounded, legacy-compatible, and deleted with the 
     await assertFails(setDoc(ref(c,'out'),{ ...audio('out'), author_id:'charlie' }));
     await assertFails(setDoc(ref(b,'spoof'),audio('spoof')));
     await assertFails(setDoc(ref(a,'oversize'),audio('oversize',Bytes.fromUint8Array(clip(MAX_VOICE_BYTES+1)))));
-    await assertFails(setDoc(ref(a,'bad-duration'),audio('bad-duration',undefined,123)));
+    await assertFails(setDoc(ref(a,'bad-duration'),audio('bad-duration',undefined,MAX_VOICE_SECONDS+1)));
     await assertFails(setDoc(ref(a,'bad-type'),audio('bad-type','base64')));
     await assertFails(setDoc(ref(a,'bad-task'),{ ...audio('bad-task'),kind:'task' }));
     await assertFails(setDoc(ref(a,'missing'),{ ...text('missing'),voice_seconds:2 }));
@@ -106,6 +112,14 @@ test('Memory voice: author-only mutation, peer playback, legacy text preservatio
     });
     const legacy = (id: string) => ({id,author_id:'alice',body:'Sesli anı',day:'2026-12-16',
       created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
+    const fullNote = { ...legacy('five-min'), voice_seconds:MAX_VOICE_SECONDS,
+      voice_bytes:Bytes.fromUint8Array(clip(MAX_VOICE_BYTES)), photo_bytes:Bytes.fromUint8Array(new Uint8Array(120_000)),
+      photo_width:1024, photo_height:768 };
+    await assertSucceeds(setDoc(note(a,'five-min'), fullNote));
+    const fullReceived=(await assertSucceeds(getDoc(note(b,'five-min')))).data()!;
+    assert.equal(fullReceived.voice_seconds,300);
+    assert.equal(fullReceived.photo_bytes.toUint8Array().length,120_000);
+    await assertSucceeds(deleteDoc(note(a,'five-min')));
     const payload = { voice_bytes:Bytes.fromUint8Array(clip()), voice_seconds:2 };
     await assertSucceeds(setDoc(note(a),{...legacy('clip'),...payload}));
     const received = (await assertSucceeds(getDoc(note(b)))).data()!;
@@ -115,7 +129,7 @@ test('Memory voice: author-only mutation, peer playback, legacy text preservatio
     await assertFails(deleteDoc(note(b)));
     await assertFails(setDoc(note(a,'oversize'),{...legacy('oversize'),...payload,voice_bytes:Bytes.fromUint8Array(clip(MAX_VOICE_BYTES+1))}));
     await assertFails(setDoc(note(a,'missing'),{...legacy('missing'),voice_seconds:1}));
-    await assertFails(setDoc(note(a,'duration'),{...legacy('duration'),...payload,voice_seconds:16}));
+    await assertFails(setDoc(note(a,'duration'),{...legacy('duration'),...payload,voice_seconds:MAX_VOICE_SECONDS+1}));
     await assertFails(setDoc(note(a,'badbytes'),{...legacy('badbytes'),...payload,voice_bytes:'base64'}));
     await assertFails(setDoc(note(a,'task-spoof'),{...legacy('task-spoof'),...payload,source_task_id:'spoof'}));
     await assertSucceeds(updateDoc(note(a),{body:'Legacy app edited only the text',updated_at:new Date().toISOString()}));
@@ -131,4 +145,11 @@ test('Memory voice: author-only mutation, peer playback, legacy text preservatio
     await assertSucceeds(deleteDoc(note(a)));
     assert.equal((await assertSucceeds(getDocs(query(collection(pair(a),'notes'),where('author_id','==','alice'))))).size,0);
   } finally { await env.cleanup(); }
+});
+
+
+test('Extended recording is bounded and the legacy sending budget stays compatible', () => {
+  assert.deepEqual(voiceRecordLimits(false), { seconds:15, bytes:80000, bitRate:32000 });
+  assert.deepEqual(voiceRecordLimits(true), { seconds:300, bytes:820000, bitRate:20000 });
+  assert.equal(voiceTimeLabel(300), '5:00');
 });
