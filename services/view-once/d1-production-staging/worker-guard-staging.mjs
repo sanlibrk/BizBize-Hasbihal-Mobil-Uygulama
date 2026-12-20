@@ -1,5 +1,6 @@
 // Staging only: original pilot route remains time- and pair-limited.
 import { runMaintenance } from './maintenance.mjs';
+import { makeClosedPairCheck, makeRevocationIngress } from './revocation-ingress.mjs';
 // bizbize-d1-pilot-candidate/contract.mjs
 var VIEW_ONCE_SECONDS = Object.freeze([15, 30, 60, 90, 120]);
 var RETRACT_MS = 15 * 60 * 1e3;
@@ -98,7 +99,7 @@ function makeFirebaseRestIdentity({ projectId, apiKey, fetcher = fetch, now = Da
       const claims = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(decoded));
       const seconds = Math.floor(now() / 1e3);
       if (claims.aud !== projectId || claims.iss !== "https://securetoken.google.com/" + projectId || claims.sub !== user.localId || claims.email_verified !== true || claims.firebase?.tenant || !Number.isSafeInteger(claims.auth_time) || claims.auth_time < Number(user.validSince) || !Number.isSafeInteger(claims.iat) || claims.iat < claims.auth_time || claims.iat > seconds || !Number.isSafeInteger(claims.exp) || claims.exp <= seconds) return null;
-      return { uid: user.localId, emailVerified: true };
+      return { uid: user.localId, emailVerified: true, authTimeMs: claims.auth_time * 1000 };
     } catch {
       return null;
     }
@@ -376,6 +377,50 @@ function setup(env) {
     verifyIdentity: makeFirebaseRestIdentity({ projectId: PROJECT2, apiKey: env.FIREBASE_CLIENT_API_KEY }),
     service: chat
   }) };
+}
+// Explicit opt-in and dedicated database binding; not called by the pilot deployment.
+export function makeStagingRevocationRoute({ origin, pairId, accounts, until,
+    stagingDb, verify, checkClosedPair, now = Date.now }) {
+  const allowed = new Set(Array.isArray(accounts) ? accounts : []);
+  let validOrigin = false;
+  try { validOrigin = new URL(origin).origin === origin && new URL(origin).protocol === 'https:'; } catch {}
+  if (!validOrigin || origin === ORIGIN || !PAIR.test(pairId ?? '') ||
+      allowed.size !== 2 || [...allowed].some(uid => typeof uid !== 'string' || !UID.test(uid)) ||
+      !Number.isSafeInteger(until) || !stagingDb || !verify || !checkClosedPair) return closed;
+  const endpoint = makeRevocationIngress({
+    db: stagingDb,
+    verify: async token => {
+      const identity = await verify(token);
+      return allowed.has(identity?.uid) ? identity : null;
+    },
+    closedPair: scope => scope.pairId === pairId && checkClosedPair(scope),
+    now
+  });
+  return async request => {
+    const time = now();
+    if (until <= time || until > time + 2 * 60 * 60 * 1000) return closed();
+    const u = new URL(request.url);
+    const scope = /^\/v1\/view-once\/revocation\/(account|pair)$/.exec(u.pathname)?.[1];
+    if (u.origin !== origin || u.search || u.hash || !scope) return closed();
+    return endpoint(request, scope);
+  };
+}
+export function stagingRevocationFromEnv(env, { fetcher = fetch, now = Date.now } = {}) {
+  if (env.STAGING_REVOCATION_ENABLED !== '1' || !env.STAGING_REVOCATION_D1) return closed;
+  const projectId = env.STAGING_FIREBASE_PROJECT;
+  if (typeof projectId !== 'string' || projectId === PROJECT2) return closed;
+  try {
+    return makeStagingRevocationRoute({
+      origin: env.STAGING_REVOCATION_ORIGIN,
+      pairId: env.STAGING_REVOCATION_PAIR,
+      accounts: [env.STAGING_REVOCATION_USER_A, env.STAGING_REVOCATION_USER_B],
+      until: Number(env.STAGING_REVOCATION_UNTIL),
+      stagingDb: env.STAGING_REVOCATION_D1,
+      verify: makeFirebaseRestIdentity({ projectId, apiKey: env.STAGING_FIREBASE_KEY, fetcher, now }),
+      checkClosedPair: makeClosedPairCheck(projectId, fetcher),
+      now
+    });
+  } catch { return closed; }
 }
 var candidate_default = {
   async fetch(req, env) {
