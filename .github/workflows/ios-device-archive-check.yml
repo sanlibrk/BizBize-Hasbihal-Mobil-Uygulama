@@ -1,17 +1,17 @@
-name: BizBize unsigned ARM64 device archive check
+name: BizBize integrated iPhone archive check
 on:
   push:
-    branches: [qa/iphone-interaction-1219]
+    branches: [qa/iphone-release-archive-1220]
     paths: ['.github/workflows/ios-device-archive-check.yml']
 permissions:
   contents: read
 jobs:
   archive-check:
-    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/qa/iphone-interaction-1219'
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/qa/iphone-release-archive-1220'
     runs-on: macos-26
     timeout-minutes: 70
     env:
-      QA_TESTED_SHA: 'eebfd649cb82b7f5a9f4abd0a8331e0d0046c046'
+      QA_TESTED_SHA: 'fe9a1b99ba18ee42ae95ccebde9b8a67a99e36ba'
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_FIREBASE_PRODUCT: spark-notes
       EXPO_PUBLIC_FIREBASE_VOICE_NOTES: '1'
@@ -38,6 +38,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$QA_TESTED_SHA"
           test -z "${EXPO_PUBLIC_FIREBASE_PROJECT_ID:-}"
+          test -z "${EXPO_PUBLIC_BIZBIZE_VIEW_ONCE_ORIGIN:-}"
+          test -z "${EXPO_PUBLIC_BIZBIZE_VIEW_ONCE:-}"
           test -z "${EXPO_PUBLIC_FIREBASE_RELEASE_PUSH_QUEUE:-}"
           test -z "${EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS:-}"
           test -z "${BIZBIZE_PUSH_PREVIEW_ROLLOUT_ACKNOWLEDGED:-}"
@@ -79,7 +81,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$archive" "$RUNNER_TEMP/BizBize-unsigned-disconnected-QA.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: bizbize-unsigned-disconnected-qa-not-installable
+          name: bizbize-integrated-unsigned-qa-not-installable
           path: ${{ runner.temp }}/BizBize-unsigned-disconnected-QA.zip
           if-no-files-found: error
           retention-days: 1
