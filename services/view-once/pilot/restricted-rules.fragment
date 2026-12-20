@@ -1,0 +1,67 @@
+// Add inside match /databases/{database}/documents only after exact-live diff.
+// Deliberately disabled until a dedicated identity and a synthetic pair are provisioned.
+function onlyViewOnceActor() {
+  return request.auth != null
+    && request.auth.uid == '__VIEW_ONCE_UID_UNSET__'
+    && request.auth.token.firebase.sign_in_provider == 'password';
+}
+function isViewOncePilot(pid) {
+  return onlyViewOnceActor() && pid == '__VIEW_ONCE_PAIR_UNSET__';
+}
+function isViewOncePilotMember(uid) {
+  return uid in ['__VIEW_ONCE_SENDER_UNSET__','__VIEW_ONCE_RECIPIENT_UNSET__'];
+}
+function isViewOnceNewPhoto(p,d) {
+  return d.keys().hasOnly(['author','recipient','bytes','expiresAt'])
+    && d.keys().hasAll(['author','recipient','bytes','expiresAt'])
+    && isViewOncePilotMember(d.author) && isViewOncePilotMember(d.recipient)
+    && d.author != d.recipient && d.bytes is bytes
+    && d.bytes.size() >= 24 && d.bytes.size() <= 120000
+    && d.expiresAt is int && d.expiresAt > request.time.toMillis()
+    && d.expiresAt <= request.time.toMillis() + 120000;
+}
+function viewOncePayloadPath(pid,id) {
+  return /databases/$(database)/documents/sparkPairs/$(pid)/viewOncePayloads/$(id);
+}
+function viewOnceMessagePath(pid,id) {
+  return /databases/$(database)/documents/sparkPairs/$(pid)/messages/$(id);
+}
+match /sparkUsers/{uid} {
+  allow get: if onlyViewOnceActor() && isViewOncePilotMember(uid);
+}
+match /sparkBlocks/{uid}/accounts/{other} {
+  allow get: if onlyViewOnceActor() && isViewOncePilotMember(uid) && isViewOncePilotMember(other) && uid != other;
+}
+match /sparkPairs/{pid} {
+  allow get: if isViewOncePilot(pid);
+  match /viewOncePayloads/{id} {
+    allow get, list: if isViewOncePilot(pid);
+    allow create: if isViewOncePilot(pid) && isViewOnceNewPhoto(pid,request.resource.data)
+      && getAfter(viewOnceMessagePath(pid,id)).data.view_once == true
+      && getAfter(viewOnceMessagePath(pid,id)).data.author_id == request.resource.data.author;
+    allow delete: if isViewOncePilot(pid);
+  }
+  match /messages/{id} {
+    allow get: if isViewOncePilot(pid)
+      && (!exists(viewOnceMessagePath(pid,id)) || resource.data.get('view_once',false) == true);
+    allow create: if isViewOncePilot(pid)
+      && request.resource.data.keys().hasOnly(['id','couple_id','author_id','kind','body','view_once','view_once_expires_at','completed_at','memory_id','created_at','server_created_at'])
+      && request.resource.data.id == id && request.resource.data.couple_id == pid
+      && request.resource.data.kind == 'text' && request.resource.data.body == 'Tek seferlik fotoğraf'
+      && request.resource.data.completed_at == null && request.resource.data.memory_id == null
+      && request.resource.data.view_once == true && request.resource.data.server_created_at == request.time
+      && getAfter(viewOncePayloadPath(pid,id)).data.author == request.resource.data.author_id;
+    allow update: if isViewOncePilot(pid) && resource.data.get('view_once',false) == true
+      && !existsAfter(viewOncePayloadPath(pid,id))
+      && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['view_once_opened_at','view_once_expired'])
+        && !('view_once_opened_at' in resource.data)
+        && (request.resource.data.get('view_once_expired',false) == true || request.resource.data.view_once_opened_at is string))
+      || (request.resource.data.keys().hasOnly(['id','couple_id','author_id','kind','body','completed_at','memory_id','created_at','server_created_at','deleted_at'])
+        && request.resource.data.author_id == resource.data.author_id && request.resource.data.id == id
+        && request.resource.data.couple_id == pid && request.resource.data.created_at == resource.data.created_at
+        && request.resource.data.kind == 'text' && request.resource.data.body == 'Bu mesaj silindi'
+        && request.resource.data.completed_at == null && request.resource.data.memory_id == null
+        && request.resource.data.server_created_at == resource.data.server_created_at
+        && request.resource.data.deleted_at == request.time));
+  }
+}
