@@ -146,7 +146,7 @@ jobs:
               result="$RUNNER_TEMP/$device-interaction.xcresult"
               xcrun xcresulttool get test-results summary --path "$result" || true
               xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/$device-proof" || true
-              for test in testSwipeDownDismissesAndReopensWithoutLosingDraft testOtherEditorsKeepTheFocusedTextAboveTheKeyboard; do
+              for test in testOtherEditorsKeepTheFocusedTextAboveTheKeyboard $(if [ "$device" = iphone ]; then echo testSwipeDownDismissesAndReopensWithoutLosingDraft testCameraCloseStaysOutsideSystemStatusAreaAndReturnsToChat testFullscreenPhotoSupportsPinchAndManualGallerySave; fi); do
                 xcrun xcresulttool get test-results test-details --path "$result" --test-id "PreviewKeyboardTests/$test()" || true
               done
             fi

@@ -175,7 +175,17 @@ final class PreviewKeyboardTests: XCTestCase {
         XCTAssertFalse(panel.exists)
         let saved = field.value as? String
         XCTAssertEqual(saved, draftBeforePick, "Sticker search must not change the saved draft.")
+        let composeFocused = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [composeFocused], timeout: 5), .completed,
+                       "Keyboard focus must transfer to the composer, not just remain visible.")
         field.typeText(" geri")
+        let typed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (field.value as? String)?.replacingOccurrences(of: " geri", with: "") == saved &&
+                (field.value as? String)?.contains(" geri") == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [typed], timeout: 5), .completed,
+                       "The exact resumed text must settle without interleaving or loss.")
         let resumed = field.value as? String
         XCTAssertTrue(resumed?.contains(" geri") == true, "Composer must accept typing after sticker search.")
         XCTAssertEqual(resumed?.replacingOccurrences(of: " geri", with: ""), saved,

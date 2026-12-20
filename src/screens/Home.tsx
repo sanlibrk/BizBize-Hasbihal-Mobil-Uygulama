@@ -220,6 +220,17 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const [stickerOpen, setStickerOpen] = useState(false);
   const focusAfterStickers = useRef(false);
+  const composerSelection = useRef<{start:number;end:number} | undefined>(undefined);
+  const selectionBeforeStickers = useRef<{start:number;end:number} | undefined>(undefined);
+  const restoreComposerSelection = () => {
+    const selection = selectionBeforeStickers.current;
+    if (!selection) return;
+    selectionBeforeStickers.current = undefined;
+    const input = composerInput.current;
+    const start = Math.min(selection.start, body.length);
+    const end = Math.min(selection.end, body.length);
+    input?.setSelection(start, end);
+  };
   useEffect(() => {
     if (stickerOpen || !focusAfterStickers.current) return;
     // If sticker search owned the keyboard, detach it before transferring focus.
@@ -231,6 +242,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   }, [stickerOpen]);
   const dismissStickers = () => {
     if (!composerInput.current?.isFocused()) Keyboard.dismiss();
+    selectionBeforeStickers.current = undefined;
     setStickerOpen(false);
   };
   const [taskSnapshot, setTaskSnapshot] = useState<Message[]>();
@@ -519,7 +531,13 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   };
   const toggleStickers = () => {
     if (stickerOpen) { focusAfterStickers.current = true; setStickerOpen(false); }
-    else { focusAfterStickers.current = false; typing.stop(); Keyboard.dismiss(); setStickerOpen(true); }
+    else {
+      focusAfterStickers.current = false;
+      selectionBeforeStickers.current = composerInput.current?.isFocused() ? composerSelection.current : undefined;
+      typing.stop();
+      Keyboard.dismiss();
+      setStickerOpen(true);
+    }
   };
   const send = async () => {
     if (pending.current || !body.trim()) return;
@@ -636,7 +654,8 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
         <View style={s.messageField}>
           <TextInput ref={composerInput} nativeID={CHAT_COMPOSER_NATIVE_ID} testID="chat-compose-input" accessibilityLabel={t("Mesaj")}
             style={s.messageInput} placeholder={t("İçinden geçen bir şey…")} placeholderTextColor={C.muted}
-            value={body} onFocus={() => setStickerOpen(false)} maxLength={2000} onBlur={typing.stop} onChangeText={value => { draftVersion.current++; setBody(value); typing.note(Boolean(value.trim())); }} multiline />
+            value={body} onFocus={() => { restoreComposerSelection(); setStickerOpen(false); }}
+            onSelectionChange={event => { composerSelection.current = event.nativeEvent.selection; }} maxLength={2000} onBlur={typing.stop} onChangeText={value => { draftVersion.current++; setBody(value); typing.note(Boolean(value.trim())); }} multiline />
           {canSticker && <Pressable testID="chat-sticker-toggle" accessibilityRole="button"
             accessibilityLabel={t(stickerOpen ? "Klavyeyi aç" : "Sticker’ları aç")} accessibilityState={{ expanded: stickerOpen }}
             onPress={toggleStickers} style={s.taskToggle}>
