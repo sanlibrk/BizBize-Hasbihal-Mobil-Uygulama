@@ -3,7 +3,7 @@ from subprocess import CompletedProcess, CalledProcessError
 from unittest.mock import patch
 check = pathlib.Path(__file__).with_name('verify-ad-hoc.py')
 class NativeSigningGateTests(unittest.TestCase):
- def evaluate(self, *, embedded_changes=None, info_changes=None, entitlement_changes=None, arch=b'arm64', signature_bad=False):
+ def evaluate(self, *, embedded_changes=None, info_changes=None, entitlement_changes=None, arch=b'arm64', signature_bad=False, kind='registered-iphone'):
   with tempfile.TemporaryDirectory() as tmp:
    d=pathlib.Path(tmp); app=d/'BizBize.app'; app.mkdir(); profile=d/'expected.mobileprovision'; profile.touch()
    info={'CFBundleIdentifier':'com.sanlibrk.bizbize','CFBundleVersion':'14','CFBundleShortVersionString':'0.1.3','UIDeviceFamily':[1,2],'CFBundleExecutable':'BizBize'}
@@ -20,7 +20,7 @@ class NativeSigningGateTests(unittest.TestCase):
      result=b''
     else: self.fail('unexpected native call')
     return CompletedProcess(args,0,stdout=result)
-   mock_env={'BIZBIZE_TARGET_DEVICE_ID':'FIXTURE-DEVICE-ID','BIZBIZE_EXPECTED_BUILD':'14','BIZBIZE_EXPECTED_VERSION':'0.1.3','BIZBIZE_APPLE_TEAM_ID':'TESTTEAM01'}
+   mock_env={'BIZBIZE_EXPORT_KIND':kind,'BIZBIZE_TARGET_DEVICE_ID':'FIXTURE-DEVICE-ID','BIZBIZE_EXPECTED_BUILD':'14','BIZBIZE_EXPECTED_VERSION':'0.1.3','BIZBIZE_APPLE_TEAM_ID':'TESTTEAM01'}
    with patch.dict(os.environ,mock_env,clear=True),patch('sys.argv',[str(check),str(app),str(profile)]),patch('subprocess.run',side_effect=tools),contextlib.redirect_stdout(io.StringIO()) as out:
     runpy.run_path(str(check),run_name='__main__')
     self.assertNotIn(mock_env['BIZBIZE_TARGET_DEVICE_ID'],out.getvalue())
@@ -42,4 +42,10 @@ class NativeSigningGateTests(unittest.TestCase):
   with self.assertRaisesRegex(SystemExit,'arm64'): self.evaluate(arch=b'x86_64')
  def test_broken_signature(self):
   with self.assertRaises(CalledProcessError): self.evaluate(signature_bad=True)
+ def test_store_profile_only(self):
+  self.evaluate(kind='app-store-package',embedded_changes={'ProvisionedDevices':[]})
+ def test_adhoc_profile_rejected_for_store(self):
+  with self.assertRaisesRegex(SystemExit,'must not contain device registrations'): self.evaluate(kind='app-store-package')
+ def test_enterprise_profile_rejected(self):
+  with self.assertRaisesRegex(SystemExit,'enterprise profile'): self.evaluate(embedded_changes={'ProvisionsAllDevices':True})
 if __name__=='__main__': unittest.main(verbosity=2)
