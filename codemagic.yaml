@@ -1,0 +1,55 @@
+workflows:
+  bizbize-two-iphone-ad-hoc:
+    name: BizBize Spark two-iPhone Ad Hoc
+    instance_type: mac_mini_m2
+    max_build_duration: 35
+    environment:
+      xcode: latest
+      node: 22
+      groups:
+        - bizbize_adhoc_release_verified
+      certificates:
+        - bizbize_ios_distribution_20261221
+      provisioning_profiles:
+        - profile: bizbize_adhoc_two_iphones_20261221
+          environment_variable: BIZBIZE_ADHOC_PROFILE
+      vars:
+        BIZBIZE_EXPECTED_VERSION: "0.1.3"
+        BIZBIZE_EXPECTED_BUILD: "12"
+        BIZBIZE_EXPORT_KIND: registered-iphone
+        BIZBIZE_IOS_BUNDLE_IDENTIFIER: com.sanlibrk.bizbize
+        EXPO_NO_TELEMETRY: "1"
+        EXPO_PUBLIC_FIREBASE_PROJECT_ID: biz-bize-65c02
+        EXPO_PUBLIC_FIREBASE_USE_EMULATORS: "0"
+        EXPO_PUBLIC_FIREBASE_PRODUCT: spark-notes
+        BIZBIZE_IOS_CHAT_PUSH: "true"
+        BIZBIZE_CHAT_PUSH_TONES: "true"
+        BIZBIZE_PUSH_CONTENT_PREVIEW: "true"
+        BIZBIZE_APNS_ENV: production
+        EXPO_PUBLIC_BIZBIZE_VIEW_ONCE: "0"
+        EXPO_PUBLIC_FIREBASE_PUSH_MEDIA_LABELS: "1"
+        EXPO_PUBLIC_FIREBASE_RELEASE_PUSH_QUEUE: "1"
+        EXPO_PUBLIC_BIZBIZE_DELIVERY_RECEIPTS: "1"
+        EXPO_PUBLIC_BIZBIZE_PAIR_PROFILE: "1"
+        EXPO_PUBLIC_BIZBIZE_PHOTO_CAPTION: "1"
+        EXPO_PUBLIC_BIZBIZE_SPARK_PRESENCE: "1"
+        EXPO_PUBLIC_FIREBASE_CHAT_MUTATIONS: "1"
+        EXPO_PUBLIC_FIREBASE_CHAT_REACTIONS: "1"
+        EXPO_PUBLIC_FIREBASE_PRIVATE_PHOTOS: "1"
+        EXPO_PUBLIC_FIREBASE_VOICE_NOTES: "1"
+        EXPO_PUBLIC_FIREBASE_EXTENDED_VOICE_NOTES: "1"
+    scripts:
+      - name: Confirm exact candidate and release gates
+        script: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${BIZBIZE_EXPECTED_SHA:?Pin the approved candidate SHA}"
+          : "${EXPO_PUBLIC_FIREBASE_API_KEY:?Firebase client configuration missing}"
+          : "${EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN:?Firebase client configuration missing}"
+          : "${EXPO_PUBLIC_FIREBASE_APP_ID:?Firebase client configuration missing}"
+      - name: Export and verify the two-device IPA
+        script: |
+          set -euo pipefail
+          export BIZBIZE_IOS_OUTPUT="$CM_BUILD_DIR/build/bizbize-ad-hoc"
+          bash scripts/ios-release/package-registered-iphone.sh
+    artifacts:
+      - build/bizbize-ad-hoc/BizBize-0.1.3-12-iPhone.ipa

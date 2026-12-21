@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import { encode } from 'base64-arraybuffer';
 import { services } from './firebase';
@@ -13,10 +12,10 @@ type OnceNative={
   cancelOncePhoto(attempt:string):void;
 };
 const native=requireOptionalNativeModule<OnceNative>('BizPhotoEditor');
-const origin=process.env.EXPO_PUBLIC_BIZBIZE_VIEW_ONCE_ORIGIN??'';
-export function oncePhotoAvailable(){
-  return Platform.OS==='ios' && process.env.EXPO_PUBLIC_BIZBIZE_VIEW_ONCE==='1' &&
-    /^https:\/\/[a-z0-9.-]+$/.test(origin) && typeof native?.sendTimedOncePhoto==='function' && native?.supportsOncePhoto?.(origin)===true;
+const origin = '';
+// Spark release: do not offer or connect view-once through an environment override.
+export function oncePhotoAvailable(): boolean {
+  return false;
 }
 async function access(viewer:string,pairId:string,messageId:string){
   if(!oncePhotoAvailable()||!/^[A-F0-9]{12}$/.test(pairId)||!/^[-_a-zA-Z0-9]{1,100}$/.test(messageId))throw Error('Unavailable');

@@ -9,8 +9,7 @@ import { ChatFinder } from '../components/ChatFinder';
 import { useStarredChat } from '../components/useStarredChat';
 import { finderEligible } from '../lib/chatFinder';
 import { ViewOncePhotoRow } from '../components/ViewOncePhotoRow';
-import type { ViewOnceSeconds } from '../lib/viewOncePresentation';
-import { oncePhotoAvailable, oncePhotoRetractionAvailable, retractOncePhoto, sendOncePhoto } from '../lib/viewOncePhoto';
+import { oncePhotoRetractionAvailable, retractOncePhoto } from '../lib/viewOncePhoto';
 import { setStringAsync } from 'expo-clipboard';
 import { ChatMessageActions } from '../components/ChatMessageActions';
 import { useLocallyHiddenMessages } from '../components/useLocallyHiddenMessages';
@@ -295,10 +294,6 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
       expectedPairId:conversation, ...(photoSticker ? {photo_sticker:true} : {}), ...(replyId ? { reply_to:replyId } : {}) });
     if (mounted.current && replyId) setReply(previous => previous?.pairId === conversation
       && previous.messageId === replyId ? undefined : previous);
-  };
-  const sendOnce = async (photo: PrivatePhoto, seconds: ViewOnceSeconds) => {
-    if (!canPhoto || !conversation || !app.userId || voiceRecording.current || replySource || !oncePhotoAvailable()) throw Error('Unavailable');
-    await sendOncePhoto(app.userId, conversation, randomUUID(), photo, seconds);
   };
   const sendVoice = async (bytes: Uint8Array, duration: number) => {
     if (!canVoice || !conversation) throw new Error('Pair unavailable');
@@ -658,7 +653,7 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
       </View>}
       <View style={s.composerRow}>
         {canPhoto && <PrivatePhotoPicker camera key={`photo:${app.userId}:${conversation}`} disabled={busy}
-          showViewOnce={!replySource} onSelect={(p,description)=>sendPhoto(p,false,description)} onSelectOnce={!replySource && oncePhotoAvailable() ? sendOnce : undefined} />}
+          onSelect={(p,description)=>sendPhoto(p,false,description)} />}
         <View style={s.messageField}>
           <TextInput ref={composerInput} nativeID={CHAT_COMPOSER_NATIVE_ID} testID="chat-compose-input" accessibilityLabel={t("Mesaj")}
             style={s.messageInput} placeholder={t("İçinden geçen bir şey…")} placeholderTextColor={C.muted}
