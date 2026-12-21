@@ -18,4 +18,27 @@ jobs:
         with:
           node-version: '22'
       - name: Verify the unsigned ARM64 Catalyst archive
-        run: bash tools/macos/archive-catalyst-preview.sh
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/bizbize-catalyst.log"
+          if bash tools/macos/archive-catalyst-preview.sh 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          # Emit only fixed labels, not log excerpts or runner paths.
+          while IFS='|' read -r label pattern; do
+            if grep -Eiq "$pattern" "$log"; then
+              printf '::notice title=Mac Catalyst diagnostic::%s\n' "$label"
+            fi
+          done <<'PATTERNS'
+          Destination resolution|unable to find a destination
+          Signing settings|requires a provisioning profile|requires a development team|no signing certificate
+          Missing module or header|no such module|module .* not found|fatal error: .* file not found
+          Unsupported target or API|not available.*Mac Catalyst|unavailable.*Mac Catalyst|does not support Mac Catalyst
+          Catalyst framework architecture|building for Mac Catalyst, but linking|incompatible architecture
+          Linker symbols|undefined symbols|linker command failed
+          Build script|Command PhaseScriptExecution failed
+          Swift compilation|SwiftCompile.*normal|Command SwiftCompile failed
+          Native compilation|CompileC.*normal|Command CompileC failed
+          Resource collision|multiple commands produce|duplicate output file
+          PATTERNS
+          exit 1
