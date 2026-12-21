@@ -28,6 +28,20 @@ export BIZBIZE_IOS_BUNDLE_IDENTIFIER=com.sanlibrk.bizbize.mac.preview
 output="$(mktemp -d "${TMPDIR:-/tmp}/bizbize-mac-preview.XXXXXXXX")"
 printf 'Mac QA output: %s\n' "$output"
 npm ci --no-audit --no-fund
+# Catalyst exposes UIKit and AppKit. Reduced motion already uses UIKit there.
+# Do not import QuickDraw through AppKit when UIKit provides the feature.
+node --input-type=module <<'JS'
+import { readFileSync, writeFileSync } from 'node:fs';
+const root = 'node_modules/react-native-reanimated';
+const version = JSON.parse(readFileSync(root + '/package.json', 'utf8')).version;
+if (version !== '4.7.1') throw new Error('Recheck the Catalyst patch for this Reanimated version');
+const header = root + '/apple/reanimated/apple/REAReducedMotion.h';
+const source = readFileSync(header, 'utf8');
+const before = '#endif\n\n#if __has_include(<AppKit/AppKit.h>)';
+if (!source.includes('#import <UIKit/UIAccessibility.h>\n' + before) ||
+    source.split(before).length !== 2) throw new Error('Unexpected Reanimated accessibility imports');
+writeFileSync(header, source.replace(before, '#elif __has_include(<AppKit/AppKit.h>)'));
+JS
 npm run typecheck
 npm run lint
 node --test tools/macos/check-podfile.test.mjs
