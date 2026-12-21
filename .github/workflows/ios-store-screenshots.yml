@@ -1,20 +1,28 @@
-name: BizBize iPhone & iPad storefront screenshots
+name: Build 12 iPhone & iPad storefront screenshots
 on:
   workflow_dispatch:
   push:
-    branches: [qa/storefront-mobile-capture]
+    branches: [qa/storefront-b12-mobile]
     paths: ['.github/workflows/ios-store-screenshots.yml']
 permissions:
   contents: read
 jobs:
   capture:
-    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/qa/storefront-mobile-capture'
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/qa/storefront-b12-mobile'
     runs-on: macos-26
     timeout-minutes: 115
     env:
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_FIREBASE_PRODUCT: spark-notes
       EXPO_PUBLIC_FIREBASE_PRIVATE_PHOTOS: '1'
+      EXPO_PUBLIC_FIREBASE_VOICE_NOTES: '1'
+      EXPO_PUBLIC_FIREBASE_EXTENDED_VOICE_NOTES: '1'
+      EXPO_PUBLIC_BIZBIZE_DELIVERY_RECEIPTS: '1'
+      EXPO_PUBLIC_BIZBIZE_PAIR_PROFILE: '1'
+      EXPO_PUBLIC_BIZBIZE_PHOTO_CAPTION: '1'
+      EXPO_PUBLIC_BIZBIZE_SPARK_PRESENCE: '1'
+      EXPO_PUBLIC_FIREBASE_CHAT_MUTATIONS: '1'
+      EXPO_PUBLIC_FIREBASE_CHAT_REACTIONS: '1'
       BIZBIZE_IOS_CHAT_PUSH: 'false'
       BIZBIZE_STORE_CAPTURE_FIXTURE: ci-simulator-only
     steps:
@@ -30,7 +38,7 @@ jobs:
       - name: Capture source provenance
         run: |
           git rev-parse HEAD | tee "$RUNNER_TEMP/capture-commit.txt"
-          release=8345bf5a1f0b4a31ea72dbf694d7dd9bcb1c6486
+          release=c1555729d67f2c82b35deb6876ac4ba17f8f355f
           git merge-base --is-ancestor "$release" HEAD
           git diff --quiet "$release" HEAD -- . ':!.github/workflows/ios-store-screenshots.yml' ':!scripts/prepare-ios-store-capture.py' ':!tests/ios-store-screenshots.swift'
           printf '%s\n' "$release" | tee "$RUNNER_TEMP/release-source-parent.txt"
@@ -154,15 +162,7 @@ jobs:
           cp "$RUNNER_TEMP/capture-commit.txt" "$RUNNER_TEMP/release-source-parent.txt" storefront/
       - uses: actions/upload-artifact@v4
         with:
-          name: bizbize-store-tr-iphone-ipad
+          name: bizbize-b12-store-tr-iphone-ipad
           path: storefront/
           if-no-files-found: error
           retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: bizbize-store-diagnostics-iphone-ipad
-          path: ${{ runner.temp }}/*.xcresult
-          if-no-files-found: ignore
-          retention-days: 3
-
