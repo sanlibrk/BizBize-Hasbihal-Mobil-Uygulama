@@ -42,3 +42,31 @@ jobs:
           Resource collision|multiple commands produce|duplicate output file
           PATTERNS
           exit 1
+      - name: Smoke-test Mac app startup without production data
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=("${TMPDIR:-/tmp}"/bizbize-mac-preview.*/BizBize-Mac-Preview.xcarchive)
+          [[ ${#archives[@]} -eq 1 ]]
+          apps=("${archives[0]}"/Products/Applications/*.app)
+          [[ ${#apps[@]} -eq 1 ]]
+          app="${apps[0]}"
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
+          [[ "$executable" != */* && -n "$executable" ]]
+          binary="$(cd "$app/Contents/MacOS" && pwd -P)/$executable"
+          cleanup() {
+            if [[ -n "${pid:-}" ]]; then kill "$pid" 2>/dev/null || true; fi
+          }
+          trap cleanup EXIT
+          open -n "$app"
+          pid=""
+          for i in {1..20}; do
+            pid="$(ps -axww -o pid=,command= | awk -v app="$binary" '{ pid=$1; sub(/^[[:space:]]*[0-9]+[[:space:]]+/, ""); if ($0 == app || index($0, app " ") == 1) { print pid; exit } }')"
+            [[ -n "$pid" ]] && break
+            sleep 1
+          done
+          [[ -n "$pid" ]] || { echo 'Catalyst app process was not observed after launch'; exit 1; }
+          sleep 12
+          ps -ww -p "$pid" -o command= | awk -v app="$binary" '$0 == app || index($0, app " ") == 1 {found=1} END {exit !found}'
+          echo 'Catalyst app process launched and remained alive for 12 seconds.'
