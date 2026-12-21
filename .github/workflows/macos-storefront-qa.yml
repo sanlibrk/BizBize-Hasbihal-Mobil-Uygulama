@@ -84,6 +84,28 @@ jobs:
           binary="$(cd "$app/Contents/MacOS" && pwd -P)/$exe"
           [[ -f "$binary" && -x "$binary" ]]
           test "$(xcrun lipo -archs "$binary")" = arm64
+          # The vendor framework's copy may retain a stale seal on a Catalyst build.
+          # Narrowly repair this one disposable QA bundle, then enforce strict verification.
+          if ! codesign --verify --deep --strict "$app" >"$RUNNER_TEMP/mac-signature-check.log" 2>&1; then
+            cat "$RUNNER_TEMP/mac-signature-check.log"
+            hermes="$app/Contents/Frameworks/hermesvm.framework"
+            grep -Fxq "In subcomponent: $hermes" "$RUNNER_TEMP/mac-signature-check.log"
+            [[ -d "$hermes" && ! -L "$hermes" ]]
+            if [[ -d "$hermes/Versions" ]]; then
+              versions=()
+              for candidate in "$hermes/Versions/"*; do
+                [[ -d "$candidate" && ! -L "$candidate" ]] && versions+=("$candidate")
+              done
+              [[ ${#versions[@]} -eq 1 ]]
+              codesign --force --sign - --timestamp=none "${versions[0]}"
+            else
+              codesign --force --sign - --timestamp=none "$hermes"
+            fi
+            codesign --verify --strict "$hermes"
+            codesign --force --sign - --timestamp=none \
+              --preserve-metadata=identifier,entitlements,flags,runtime "$app"
+            echo 'Re-signed embedded Hermes and sealed the disposable fixture app'
+          fi
           codesign --verify --deep --strict "$app"
           # Store concrete Catalyst app and test-root paths. Never synthesize or skip a required test.
           python3 - "${runs[0]}" "$app" <<'TESTCONFIG'
