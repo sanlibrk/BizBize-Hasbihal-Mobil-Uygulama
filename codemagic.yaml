@@ -53,3 +53,16 @@ workflows:
           bash scripts/ios-release/package-registered-iphone.sh
     artifacts:
       - build/bizbize-ad-hoc/BizBize-0.1.3-12-iPhone.ipa
+
+  bizbize-mac-storefront-qa:
+    name: BizBize ARM64 Mac storefront QA (synthetic only)
+    instance_type: mac_mini_m2
+    max_build_duration: 65
+    environment:
+      xcode: '26.2'
+      node: 22
+    scripts:
+      - name: Run native Mac QA without signing assets or production config
+        script: bash tools/macos/codemagic-storefront-qa.sh
+    artifacts:
+      - mac-synthetic-artifacts/*.png
