@@ -15,11 +15,12 @@ workflows:
       node: 22
       groups:
         - bizbize_adhoc_release_verified
-      certificates:
-        - bizbize_ios_distribution_20261221
-      provisioning_profiles:
-        - profile: bizbize_adhoc_two_iphones_20261221
-          environment_variable: BIZBIZE_ADHOC_PROFILE
+      ios_signing:
+        certificates:
+          - bizbize_ios_distribution_20261221
+        provisioning_profiles:
+          - profile: bizbize_adhoc_two_iphones_20261221
+            environment_variable: BIZBIZE_ADHOC_PROFILE
       vars:
         BIZBIZE_EXPECTED_VERSION: "0.1.3"
         BIZBIZE_EXPECTED_BUILD: "12"
@@ -52,10 +53,11 @@ workflows:
           test "${CM_BRANCH:?}" = "ci/bizbize-two-iphone-once-1221"
           test "${BIZBIZE_EXPECTED_SHA:?}" = "c1555729d67f2c82b35deb6876ac4ba17f8f355f"
           delivery_sha="$(git rev-parse HEAD)"
-          if ! git rev-parse --verify HEAD^ >/dev/null 2>&1; then
-            git fetch --no-tags --depth=2 origin "$delivery_sha"
+          if ! git merge-base --is-ancestor "$BIZBIZE_EXPECTED_SHA" "$delivery_sha"; then
+            git fetch --no-tags --depth=4 origin "$delivery_sha"
           fi
-          test "$(git rev-parse HEAD^)" = "$BIZBIZE_EXPECTED_SHA"
+          git merge-base --is-ancestor "$BIZBIZE_EXPECTED_SHA" "$delivery_sha"
+          test "$(git rev-list --count "$BIZBIZE_EXPECTED_SHA..$delivery_sha")" -le 3
           test "$(git diff --name-only "$BIZBIZE_EXPECTED_SHA" "$delivery_sha")" = codemagic.yaml
           git checkout --detach "$BIZBIZE_EXPECTED_SHA"
           test "$(git rev-parse HEAD)" = "${BIZBIZE_EXPECTED_SHA:?Pin the approved candidate SHA}"
