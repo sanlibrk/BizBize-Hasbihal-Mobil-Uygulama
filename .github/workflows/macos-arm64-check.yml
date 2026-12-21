@@ -1,0 +1,21 @@
+name: BizBize Apple Silicon Mac build check
+on:
+  push:
+    branches: [qa/bizbize-macos-arm64-1221]
+    paths: ['tools/macos/**', '.github/workflows/macos-arm64-check.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/qa/bizbize-macos-arm64-1221'
+    runs-on: macos-26
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build an unsigned Catalyst preview without production secrets
+        run: bash tools/macos/archive-catalyst-preview.sh

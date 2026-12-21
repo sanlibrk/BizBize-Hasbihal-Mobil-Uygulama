@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
+  printf 'This check requires an Apple Silicon Mac with native Xcode.\n' >&2
+  exit 2
+fi
+cd "$(dirname "$0")/../.."
+for tool in xcodebuild xcrun xcode-select node npm pod ruby; do
+  command -v "$tool" >/dev/null || { printf 'Missing: %s\n' "$tool" >&2; exit 2; }
+done
+# Refuse to touch native output in an existing mobile checkout.
+[[ ! -e ios && ! -L ios ]] || { printf 'Use a fresh, isolated checkout without generated ios/.\n' >&2; exit 2; }
+# The preview never imports production config, signs with a real identity, or sends data.
+while IFS= read -r name; do
+  case "$name" in
+    EXPO_PUBLIC_*|BIZBIZE_*|EAS_PROJECT_ID|RCT_*|HERMES_*|REACT_NATIVE_OVERRIDE_HERMES_DIR|USE_HERMES) unset "$name" ;;
+  esac
+done < <(compgen -e)
+export EXPO_NO_DOTENV=1 EXPO_NO_TELEMETRY=1 CI=1
+# iOS-only prebuilt Expo and RN libraries cannot substitute for Catalyst slices.
+export EXPO_USE_PRECOMPILED_MODULES=0 RCT_USE_PREBUILT_RNCORE=0 RCT_USE_RN_DEP=0
+export EXPO_PUBLIC_FIREBASE_PRODUCT=spark-notes
+export EXPO_PUBLIC_FIREBASE_VOICE_NOTES=1 EXPO_PUBLIC_FIREBASE_PRIVATE_PHOTOS=1
+export EXPO_PUBLIC_BIZBIZE_PHOTO_CAPTION=1 EXPO_PUBLIC_BIZBIZE_DELIVERY_RECEIPTS=1
+export EXPO_PUBLIC_FIREBASE_CHAT_REACTIONS=1 EXPO_PUBLIC_FIREBASE_CHAT_MUTATIONS=1
+export EXPO_PUBLIC_BIZBIZE_SPARK_PRESENCE=1 EXPO_PUBLIC_BIZBIZE_PAIR_PROFILE=1
+export BIZBIZE_IOS_BUNDLE_IDENTIFIER=com.sanlibrk.bizbize.mac.preview
+output="$(mktemp -d "${TMPDIR:-/tmp}/bizbize-mac-preview.XXXXXXXX")"
+printf 'Mac QA output: %s\n' "$output"
+npm ci --no-audit --no-fund
+npm run typecheck
+npm run lint
+node --test tools/macos/check-podfile.test.mjs
+npx --no-install expo prebuild --platform ios --no-install
+node tools/macos/prepare-podfile.mjs ios/Podfile
+pod install --project-directory=ios
+workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+[[ -n "$workspace" ]]
+scheme="$(xcodebuild -list -json -workspace "$workspace" | ruby -rjson -e 'puts JSON.parse(STDIN.read).fetch("workspace").fetch("schemes").find { |s| s.gsub(/[^a-z]/i, "").casecmp?("BizBize") }')"
+[[ -n "$scheme" ]]
+archive="$output/BizBize-Mac-Preview.xcarchive"
+xcodebuild archive -workspace "$workspace" -scheme "$scheme" \
+  -destination 'generic/platform=macOS,variant=Mac Catalyst' \
+  -configuration Release -archivePath "$archive" \
+  SUPPORTS_MACCATALYST=YES DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER=NO \
+  ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+app="$(find "$archive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)"
+[[ -n "$app" ]]
+plist="$app/Contents/Info.plist"
+identifier="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")"
+[[ "$identifier" == "$BIZBIZE_IOS_BUNDLE_IDENTIFIER" ]]
+binary="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
+[[ "$(xcrun lipo -archs "$binary")" == 'arm64' ]]
+xcrun vtool -show-build "$binary" | grep -E '^[[:space:]]*platform[[:space:]]+MACCATALYST$'
+test -z "$(find "$app" \( -name '*.provisionprofile' -o -name '*.mobileprovision' -o -name '*.p12' -o -name '*.p8' -o -name '*.key' -o -name 'GoogleService-Info.plist' \) -print -quit)"
+printf 'Verified ARM64 Mac Catalyst binary: %s\nNot signed, launched, submitted, or released.\n' "$app"
