@@ -42,6 +42,48 @@ if (!source.includes('#import <UIKit/UIAccessibility.h>\n' + before) ||
     source.split(before).length !== 2) throw new Error('Unexpected Reanimated accessibility imports');
 writeFileSync(header, source.replace(before, '#elif __has_include(<AppKit/AppKit.h>)'));
 JS
+
+# VisionKit's modern barcode controller and deferred photo delivery are absent
+# on Catalyst. Leave the ordinary camera, legacy barcode and document paths intact.
+node --input-type=module <<'JS'
+import { readFileSync, writeFileSync } from 'node:fs';
+const root = 'node_modules/expo-camera';
+const read = (path) => readFileSync(root + '/' + path, 'utf8');
+const write = (path, body) => writeFileSync(root + '/' + path, body);
+if (JSON.parse(read('package.json')).version !== '58.0.15') {
+  throw new Error('Recheck the Catalyst patch for this Expo Camera version');
+}
+function replaceOnce(body, before, after) {
+  if (body.split(before).length !== 2) throw new Error('Unexpected Expo Camera source: ' + before);
+  return body.replace(before, () => after);
+}
+function wrap(body, first, next, opening = '#if !targetEnvironment(macCatalyst)') {
+  const start = body.indexOf(first);
+  const end = body.indexOf(next, start + first.length);
+  if (start < 0 || end < 0 || body.lastIndexOf(first) !== start) {
+    throw new Error('Unexpected Expo Camera source: ' + first);
+  }
+  return body.slice(0, start) + opening + '\n' + body.slice(start, end) + '#endif\n\n' + body.slice(end);
+}
+let file = 'ios/CameraViewModule.swift';
+let source = read(file);
+const capability = '      if #available(iOS 16.0, *) { true } else { false }';
+source = replaceOnce(source, capability, '      #if targetEnvironment(macCatalyst)\n      false\n      #else\n' + capability + '\n      #endif');
+source = wrap(source,
+  '    AsyncFunction("launchScanner") { (options: VisionScannerOptions?) in',
+  '    AsyncFunction("scanDocumentAsync")',
+  '#if targetEnvironment(macCatalyst)\n    AsyncFunction("launchScanner") { (_: VisionScannerOptions?) in\n      throw CameraScannerUnavailableException()\n    }\n    AsyncFunction("dismissScanner") { () -> Void in }\n#else');
+source = wrap(source, '  @available(iOS 16.0, *)\n  @MainActor\n  private func launchScanner', '  @available(iOS 13.0, *)\n  @MainActor\n  private func scanDocument');
+source = replaceOnce(source, '    if #available(iOS 16.0, *) {\n      if let controller = scannerContext?.controller as? DataScannerViewController {\n        controller.stopScanning()\n      }\n    }\n    scannerContext = nil', '    #if !targetEnvironment(macCatalyst)\n    if #available(iOS 16.0, *) {\n      if let controller = scannerContext?.controller as? DataScannerViewController {\n        controller.stopScanning()\n      }\n    }\n    #endif\n    scannerContext = nil');
+write(file, source);
+file = 'ios/Current/BarcodeScannerUtils.swift';
+write(file, wrap(read(file), '  @available(iOS 16.0, *)\n  static func visionDataScannerObjectToDictionary', '  // iOS reports upc_a'));
+file = 'ios/Current/VisionScannerDelegate.swift';
+write(file, '#if !targetEnvironment(macCatalyst)\n' + read(file).trimEnd() + '\n#endif\n');
+file = 'ios/Current/CameraSessionManager.swift';
+const deferred = '    photoOutput.isAutoDeferredPhotoDeliveryEnabled = false';
+write(file, replaceOnce(read(file), deferred, '    #if !targetEnvironment(macCatalyst)\n' + deferred + '\n    #endif'));
+JS
 npm run typecheck
 npm run lint
 node --test tools/macos/check-podfile.test.mjs
