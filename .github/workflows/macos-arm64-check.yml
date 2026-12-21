@@ -17,5 +17,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build an unsigned Catalyst preview without production secrets
+      - name: Verify the unsigned ARM64 Catalyst archive
         run: bash tools/macos/archive-catalyst-preview.sh
