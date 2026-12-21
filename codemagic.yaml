@@ -3,6 +3,13 @@ workflows:
     name: BizBize Spark two-iPhone Ad Hoc
     instance_type: mac_mini_m2
     max_build_duration: 35
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'ci/bizbize-two-iphone-once-1221'
+          include: true
+          source: true
     environment:
       xcode: latest
       node: 22
@@ -42,6 +49,15 @@ workflows:
       - name: Confirm exact candidate and release gates
         script: |
           set -euo pipefail
+          test "${CM_BRANCH:?}" = "ci/bizbize-two-iphone-once-1221"
+          test "${BIZBIZE_EXPECTED_SHA:?}" = "c1555729d67f2c82b35deb6876ac4ba17f8f355f"
+          delivery_sha="$(git rev-parse HEAD)"
+          if ! git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            git fetch --no-tags --depth=2 origin "$delivery_sha"
+          fi
+          test "$(git rev-parse HEAD^)" = "$BIZBIZE_EXPECTED_SHA"
+          test "$(git diff --name-only "$BIZBIZE_EXPECTED_SHA" "$delivery_sha")" = codemagic.yaml
+          git checkout --detach "$BIZBIZE_EXPECTED_SHA"
           test "$(git rev-parse HEAD)" = "${BIZBIZE_EXPECTED_SHA:?Pin the approved candidate SHA}"
           : "${EXPO_PUBLIC_FIREBASE_API_KEY:?Firebase client configuration missing}"
           : "${EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN:?Firebase client configuration missing}"
