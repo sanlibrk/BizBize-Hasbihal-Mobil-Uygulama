@@ -32,6 +32,20 @@ npm run typecheck
 npm run lint
 node --test tools/macos/check-podfile.test.mjs
 npx --no-install expo prebuild --platform ios --no-install
+# Enable Catalyst on the generated app target before Xcode resolves destinations.
+ruby -rxcodeproj <<'RUBY'
+projects = Dir['ios/*.xcodeproj']
+abort 'Expected one generated Xcode project' unless projects.length == 1
+project = Xcodeproj::Project.open(projects.first)
+apps = project.native_targets.select { |target| target.product_type == 'com.apple.product-type.application' }
+abort 'Expected one generated application target' unless apps.length == 1
+apps.first.build_configurations.each do |config|
+  config.build_settings['SUPPORTS_MACCATALYST'] = 'YES'
+  config.build_settings['SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD'] = 'NO'
+  config.build_settings['DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER'] = 'NO'
+end
+project.save
+RUBY
 node tools/macos/prepare-podfile.mjs ios/Podfile
 pod install --project-directory=ios
 workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
