@@ -65,12 +65,66 @@ jobs:
           test_scheme.test_action.build_configuration = 'Release'
           test_scheme.save_as(path, 'BizBizeMacStoreQA', true)
           RUBY
-          xcodebuild -quiet test -workspace "$workspace" -scheme BizBizeMacStoreQA \
-            -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64' \
+          # Build once, then verify the actual launch target before XCTest.
+          derived="$RUNNER_TEMP/bizbize-mac-ui-derived"
+          destination='platform=macOS,variant=Mac Catalyst,arch=arm64'
+          xcodebuild -quiet build-for-testing -workspace "$workspace" -scheme BizBizeMacStoreQA \
+            -destination "$destination" -derivedDataPath "$derived" \
             -configuration Release -parallel-testing-enabled NO \
-            -resultBundlePath "$RUNNER_TEMP/BizBize-MacStoreQA.xcresult" \
             SUPPORTS_MACCATALYST=YES DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER=NO \
-            ARCHS=arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
+          products="$derived/Build/Products"
+          shopt -s nullglob
+          runs=("$products"/*.xctestrun)
+          apps=("$products"/Release-maccatalyst/BizBize.app)
+          [[ ${#runs[@]} -eq 1 && ${#apps[@]} -eq 1 && -d "${apps[0]}" ]]
+          app="${apps[0]}"
+          exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
+          [[ -n "$exe" && "$exe" != */* ]]
+          binary="$(cd "$app/Contents/MacOS" && pwd -P)/$exe"
+          [[ -f "$binary" && -x "$binary" ]]
+          test "$(xcrun lipo -archs "$binary")" = arm64
+          codesign --verify --deep --strict "$app"
+          # Store concrete Catalyst app and test-root paths. Never synthesize or skip a required test.
+          python3 - "${runs[0]}" "$app" <<'TESTCONFIG'
+          import pathlib, plistlib, sys
+          run, app = map(pathlib.Path, sys.argv[1:])
+          data = plistlib.loads(run.read_bytes())
+          configs = data.get('TestConfigurations')
+          targets = [t for c in configs for t in c['TestTargets']] if configs else list(data.values())
+          matches = [t for t in targets if isinstance(t, dict) and t.get('UITargetAppPath')]
+          if len(matches) != 1:
+              raise SystemExit('Expected one explicit Catalyst UI automation target')
+          target = matches[0]
+          if pathlib.Path(target['UITargetAppPath']).name != app.name:
+              raise SystemExit('Unexpected app referenced by Catalyst UI test')
+          target['UITargetAppPath'] = str(app.resolve(strict=True))
+          host = target.get('TestHostPath')
+          if not host or not pathlib.Path(host.replace('__TESTROOT__', str(run.parent))).exists():
+              raise SystemExit('Catalyst UI test runner bundle does not exist')
+          run.write_bytes(plistlib.dumps(data))
+          print('Verified separate Catalyst app and UI test runner paths')
+          TESTCONFIG
+          # Register the exact disposable bundle with Launch Services by opening it once,
+          # as in the passing Mac smoke workflow, then explicitly stop only that app.
+          open -n "$app"
+          pid=""
+          for i in {1..20}; do
+            pid="$(ps -axww -o pid=,command= | awk -v app="$binary" '{ pid=$1; sub(/^[[:space:]]*[0-9]+[[:space:]]+/, ""); if ($0 == app || index($0, app " ") == 1) { print pid; exit } }')"
+            [[ -n "$pid" ]] && break
+            sleep 1
+          done
+          [[ -n "$pid" ]] || { echo 'Catalyst fixture app did not launch independently'; exit 1; }
+          kill "$pid"
+          for i in {1..10}; do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$pid" 2>/dev/null; then echo 'Fixture app did not exit before XCTest'; exit 1; fi
+          echo 'Catalyst fixture app launched and exited before XCTest'
+          xcodebuild -quiet test-without-building -xctestrun "${runs[0]}" \
+            -destination "$destination" -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/BizBize-MacStoreQA.xcresult"
           """)
           PY
           bash tools/macos/archive-catalyst-preview.sh
