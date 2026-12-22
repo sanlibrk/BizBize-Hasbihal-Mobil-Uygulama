@@ -38,6 +38,35 @@ jobs:
           BIZBIZE_STORE_CAPTURE_FIXTURE=ci-simulator-only python3 "$RUNNER_TEMP/prepare-bizbize-fixture.py"
           mkdir -p tests
           git show "FETCH_HEAD:$suite" | sed -e '/XCUIDevice.shared.orientation/d' -e 's/XCUIScreen.main.screenshot()/app.windows.firstMatch.screenshot()/' > tests/mac-store-screenshots.swift
+          python3 - tests/mac-store-screenshots.swift <<'SWIFT_PATCH'
+          from pathlib import Path
+          import sys
+          suite = Path(sys.argv[1])
+          text = suite.read_text()
+          def replace_once(before, after):
+              global text
+              if text.count(before) != 1:
+                  raise SystemExit("Unexpected pinned Swift suite")
+              text = text.replace(before, after)
+          replace_once(
+              '        XCTAssertTrue(node("chat-sticker-search").exists)',
+              '''        visit("chat-sticker-search-toggle")
+                  XCTAssertTrue(node("chat-sticker-search").waitForExistence(timeout: 8))
+                  visit("chat-sticker-search-toggle")
+                  XCTAssertTrue(node("chat-sticker-search").waitForNonExistence(timeout: 8))''')
+          replace_once(
+              '        visit("private-photo-open", reveal: { self.app.swipeDown() })',
+              '''        let timeline = node("chat-timeline")
+                  XCTAssertTrue(timeline.waitForExistence(timeout: 8), "Chat timeline")
+                  visit("private-photo-open", reveal: { timeline.swipeDown(velocity: .slow) })''')
+          replace_once(
+              '        XCTAssertTrue(zoom.waitForExistence(timeout: 12))',
+              '        XCTAssertTrue(zoom.waitForExistence(timeout: 12), "Fullscreen photo canvas")')
+          replace_once(
+              '        XCTAssertTrue(node("photo-gallery-save").waitForExistence(timeout: 8))',
+              '        XCTAssertTrue(node("photo-gallery-save").waitForExistence(timeout: 8), "Gallery save control")')
+          suite.write_text(text)
+          SWIFT_PATCH
       - name: Build ARM64 Mac test host and drive seven native screens
         shell: bash
         run: |
@@ -199,12 +228,20 @@ jobs:
           done
           if kill -0 "$pid" 2>/dev/null; then echo 'Fixture app did not exit before XCTest'; exit 1; fi
           echo 'Catalyst fixture app launched and exited before XCTest'
-          xcodebuild -quiet test-without-building -xctestrun "${runs[0]}" \
+          xcodebuild test-without-building -xctestrun "${runs[0]}" \
             -destination "$destination" -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/BizBize-MacStoreQA.xcresult"
           """)
           PY
           bash tools/macos/archive-catalyst-preview.sh
+      - name: Report native XCTest failures from synthetic fixtures
+        if: failure()
+        shell: bash
+        run: |
+          result="$RUNNER_TEMP/BizBize-MacStoreQA.xcresult"
+          if [[ -d "$result" ]]; then
+            xcrun xcresulttool get test-results summary --path "$result"
+          fi
       - name: Verify seven distinct window images
         shell: bash
         run: |
