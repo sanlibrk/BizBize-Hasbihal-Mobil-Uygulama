@@ -58,7 +58,18 @@ jobs:
               '        visit("private-photo-open", reveal: { self.app.swipeDown() })',
               '''        let timeline = node("chat-timeline")
                   XCTAssertTrue(timeline.waitForExistence(timeout: 8), "Chat timeline")
-                  visit("private-photo-open", reveal: { timeline.swipeDown(velocity: .slow) })''')
+                  let window = app.windows.firstMatch
+                  XCTAssertTrue(window.waitForExistence(timeout: 8), "Catalyst window")
+                  visit("private-photo-open", reveal: {
+                      let visible = timeline.frame.intersection(window.frame)
+                      XCTAssertGreaterThan(visible.width, 120, "Visible conversation width")
+                      XCTAssertGreaterThan(visible.height, 180, "Visible conversation height")
+                      let origin = window.coordinate(withNormalizedOffset: .zero)
+                      let x = visible.midX - window.frame.minX
+                      let start = origin.withOffset(CGVector(dx: x, dy: visible.minY - window.frame.minY + 45))
+                      let end = origin.withOffset(CGVector(dx: x, dy: visible.maxY - window.frame.minY - 45))
+                      start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.0)
+                  })''')
           replace_once(
               '        XCTAssertTrue(zoom.waitForExistence(timeout: 12))',
               '        XCTAssertTrue(zoom.waitForExistence(timeout: 12), "Fullscreen photo canvas")')
