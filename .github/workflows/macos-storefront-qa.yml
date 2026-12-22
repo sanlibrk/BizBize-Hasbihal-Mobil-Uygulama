@@ -92,28 +92,43 @@ jobs:
           binary="$(cd "$app/Contents/MacOS" && pwd -P)/$exe"
           [[ -f "$binary" && -x "$binary" ]]
           test "$(xcrun lipo -archs "$binary")" = arm64
-          # The vendor framework's copy may retain a stale seal on a Catalyst build.
-          # Narrowly repair this one disposable QA bundle, then enforce strict verification.
-          if ! codesign --verify --deep --strict "$app" >"$RUNNER_TEMP/mac-signature-check.log" 2>&1; then
-            cat "$RUNNER_TEMP/mac-signature-check.log"
+          # The disposable QA bundle may retain an upstream framework's stale seal.
+          # Repair only the two observed vendor frameworks and only this exact error;
+          # every other error, a repeated failure, or failed final verification is fatal.
+          repaired_hermes=0
+          repaired_expo_jsi=0
+          verify_log="$RUNNER_TEMP/mac-signature-check.log"
+          while ! codesign --verify --deep --strict "$app" >"$verify_log" 2>&1; do
+            cat "$verify_log"
+            grep -Fq 'code has no resources but signature indicates they must be present' "$verify_log"
             hermes="$app/Contents/Frameworks/hermesvm.framework"
-            grep -Fxq "In subcomponent: $hermes" "$RUNNER_TEMP/mac-signature-check.log"
-            [[ -d "$hermes" && ! -L "$hermes" ]]
-            if [[ -d "$hermes/Versions" ]]; then
+            expo_jsi="$app/Contents/Frameworks/ExpoModulesJSI.framework"
+            if grep -Fxq "In subcomponent: $hermes" "$verify_log" && [[ "$repaired_hermes" -eq 0 ]]; then
+              framework="$hermes"
+              repaired_hermes=1
+            elif grep -Fxq "In subcomponent: $expo_jsi" "$verify_log" && [[ "$repaired_expo_jsi" -eq 0 ]]; then
+              framework="$expo_jsi"
+              repaired_expo_jsi=1
+            else
+              exit 1
+            fi
+            [[ -d "$framework" && ! -L "$framework" ]]
+            if [[ -d "$framework/Versions" ]]; then
+              [[ ! -L "$framework/Versions" ]]
               versions=()
-              for candidate in "$hermes/Versions/"*; do
+              for candidate in "$framework/Versions/"*; do
                 [[ -d "$candidate" && ! -L "$candidate" ]] && versions+=("$candidate")
               done
               [[ ${#versions[@]} -eq 1 ]]
               codesign --force --sign - --timestamp=none "${versions[0]}"
             else
-              codesign --force --sign - --timestamp=none "$hermes"
+              codesign --force --sign - --timestamp=none "$framework"
             fi
-            codesign --verify --strict "$hermes"
+            codesign --verify --strict "$framework"
             codesign --force --sign - --timestamp=none \
               --preserve-metadata=identifier,entitlements,flags,runtime "$app"
-            echo 'Re-signed embedded Hermes and sealed the disposable fixture app'
-          fi
+            printf 'Re-sealed %s and the disposable fixture app\n' "${framework##*/}"
+          done
           codesign --verify --deep --strict "$app"
           # Store concrete Catalyst app and test-root paths. Never synthesize or skip a required test.
           python3 - "${runs[0]}" "$app" <<'TESTCONFIG'
