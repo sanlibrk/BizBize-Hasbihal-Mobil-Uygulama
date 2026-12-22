@@ -53,6 +53,14 @@ jobs:
           path = Dir['ios/*.xcodeproj'].first or abort 'No generated Xcode project'
           project = Xcodeproj::Project.open(path)
           app = project.targets.find { |t| t.product_type == 'com.apple.product-type.application' } or abort 'No app target'
+          # The fixture uses local synthetic data, not Apple services. Do not attach
+          # production, profile-backed entitlements to this ad-hoc signed test app.
+          app.build_configurations.each do |config|
+            config.build_settings.merge!({
+              'CODE_SIGN_ENTITLEMENTS' => '',
+              'CODE_SIGN_INJECT_BASE_ENTITLEMENTS' => 'NO'
+            })
+          end
           ui = project.new_target(:ui_test_bundle, 'BizBizeMacStoreQA', :ios, nil)
           ui.add_dependency(app)
           ui.build_configurations.each do |config|
@@ -152,7 +160,31 @@ jobs:
           TESTCONFIG
           # Register the exact disposable bundle with Launch Services by opening it once,
           # as in the passing Mac smoke workflow, then explicitly stop only that app.
-          open -n "$app"
+          # Restricted capabilities are verified separately on the distribution
+          # candidate. Report fixture entitlement keys only, never values.
+          signature_entitlements="$RUNNER_TEMP/mac-fixture-entitlements.plist"
+          codesign -d --entitlements :- "$app" >"$signature_entitlements" 2>/dev/null
+          python3 - "$signature_entitlements" <<'ENTITLEMENTS'
+          import pathlib, plistlib, sys
+          blob = pathlib.Path(sys.argv[1]).read_bytes()
+          entitlements = plistlib.loads(blob) if blob.strip() else {}
+          assert isinstance(entitlements, dict)
+          print("Fixture entitlement names:", ", ".join(sorted(entitlements)) or "none")
+          restricted = {
+              "aps-environment", "com.apple.developer.aps-environment",
+              "keychain-access-groups", "application-identifier",
+              "com.apple.application-identifier", "com.apple.developer.team-identifier",
+              "com.apple.developer.associated-domains",
+              "com.apple.developer.icloud-container-identifiers",
+          }
+          unexpected = restricted.intersection(entitlements)
+          if unexpected:
+              raise SystemExit("Unexpected profile-backed fixture entitlement: " + ", ".join(sorted(unexpected)))
+          ENTITLEMENTS
+          if ! open -n "$app"; then
+            /usr/bin/log show --last 30s --style compact --predicate               '(process == "amfid" OR process == "launchd" OR process == "kernel" OR process == "runningboardd") AND (eventMessage CONTAINS[c] "BizBize.app" OR eventMessage CONTAINS[c] "com.sanlibrk.bizbize.mac.preview")'               | tail -n 35 || true
+            exit 1
+          fi
           pid=""
           for i in {1..20}; do
             pid="$(ps -axww -o pid=,command= | awk -v app="$binary" '{ pid=$1; sub(/^[[:space:]]*[0-9]+[[:space:]]+/, ""); if ($0 == app || index($0, app " ") == 1) { print pid; exit } }')"
