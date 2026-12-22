@@ -4,7 +4,7 @@ Bu dizin, aynı mobil ürünün Firebase ve kendi backend uygulamalarını karş
 
 ## Mobil Uygulama Geliştirme dersi
 
-**Yayın:** Son doğrulanan mağaza sürümü 0.1.2. iPhone test paketi 0.1.3 (12), [sürüm kapsamı ve kanıt tablosunda](releases/BIZBIZE_0_1_3_BUILD_12.md) ayrıntılı anlatılır.
+**Yayın:** iPhone ve iPad için [0.1.3 (12) Türkiye App Store’da yayında](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472). Apple Silicon Mac 0.1.3 (14) Apple incelemesinde; [Mac yayın dosyası](releases/BIZBIZE_0_1_3_MAC_BUILD_14.md). Tarihsel doğrulama ve sürüm kapsamı, [sürüm kapsamı ve kanıt tablosunda](releases/BIZBIZE_0_1_3_BUILD_12.md) ayrıntılı anlatılır.
 
 - [Akademik teknik rapor](academic/BIZBIZE_AKADEMIK_RAPOR.md) · [PDF](academic/BizBize_Akademik_Rapor.pdf) · [Word](academic/BizBize_Akademik_Rapor.docx)
 - [Güncel sınıf sunumu (30 slayt, PDF)](academic/BizBize_Sinif_Sunumu.pdf) · [Web sunumu](academic/BizBize_Sinif_Sunumu.html) · [Konuşma metni PDF](academic/BizBize_Konusma_Metni.pdf) · [Konuşmacı notları](academic/BIZBIZE_KONUSMACI_NOTLARI.md) · [Slayt metin kaynağı](academic/BIZBIZE_SUNUM_KAYNAGI.json)

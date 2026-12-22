@@ -1,5 +1,11 @@
 # BizBize Hasbihal · 0.1.3 (12) iOS sürüm dosyası
 
+**21 Aralık güncellemesi:** iPhone ve iPad için 0.1.3, [Türkiye App Store’da yayında](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472). Yayımlanan kaynak [`c155572`](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f); aşağıdaki `6f53045` önceki test adayıdır, mağazaya gönderilen kaynak değildir. Tek görünümlük fotoğraf bu mağaza sürümüne dahil değildir. Aşağıdaki tarihlenmiş kontrol sonuçları sonradan yayımlanan sürümün tüm cihaz ve hizmet kanıtları olarak okunmamalıdır.
+
+**21 Aralık yayın kapsamı:** İki iPhone’da kullanıcı kabulü; normal fotoğraf, çıkartma, ilk 15 dakikada düzenleme/herkesten silme ve 5 dakikaya kadar ses kaydı. Medya türü etiketlerinin canlı kuyruk doğrulaması ile gerçek cihaz teslimi ayrı değerlendirilir. [Mac 0.1.3 (14) ayrı inceleme kaydı](BIZBIZE_0_1_3_MAC_BUILD_14.md).
+
+## Tarihsel aday kesiti (19 Aralık 2026)
+
 **Kanıt kesiti: 19 Aralık 2026.** Bu belge üç farklı durumu ayırır: mağazada son doğrulanan sürüm, imzalı cihaz test paketi ve daha geniş QA kaynak dalı. Bir ekranda seçeneğin görünmesi, iki gerçek cihazda çalışması ve App Store’da yayımlanması farklı kanıtlardır.
 
 ## 1. Sürüm, kaynak ve dağıtım

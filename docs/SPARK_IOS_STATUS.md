@@ -1,4 +1,18 @@
-# Biz Bize · iPhone Firebase Spark yayın günlüğü
+# Biz Bize · Apple Firebase Spark yayın günlüğü
+
+## 22 Aralık 2026 · 0.1.3 (14) Apple Silicon Mac
+
+- **Apple:** Paket işleme başarıyla tamamlandı; 22 Aralık'ta App Review'a gönderildi (Waiting for Review). Onay sonrası otomatik yayın seçili; henüz Mac mağaza yayını doğrulanmadı.
+- **Native doğrulama:** [Mac Catalyst Apple Silicon arayüz koşusu](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50974300455) yedi sentetik ekran senaryosunda başarılı. Mac paketinde kategori, kurulum izinleri, imza ve sürüm doğrulaması yapıldı.
+- **Mağaza malzemeleri:** Yedi farklı Mac ekranı, sekiz mağaza dili. [Mac sürüm dosyası](releases/BIZBIZE_0_1_3_MAC_BUILD_14.md).
+- iPhone/iPad Build 12 değişmedi. Mac'te gerçek iki hesaplı cihaz kabulü iddia edilmez.
+
+## 21 Aralık 2026 · 0.1.3 (12) iPhone ve iPad
+
+- **Mağaza:** 0.1.3, [Türkiye App Store’da yayında](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472).
+- **Yayımlanan kaynak:** [`c155572`](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f). Aşağıdaki 19 Aralık aday kaydı tarihsel doğrulama olarak tutulur.
+- **Kapsam:** Ücretsiz Spark sürümü. Normal fotoğraflar, sesli notlar, çıkartmalar, Anılar ve konum paylaşımı ürün akışındadır; tek görünümlük fotoğraf bu sürümde yoktur.
+- İki iPhone’daki kullanıcı kabulü, iPad ve diğer cihaz ailelerinin tamamında fiziksel test yapıldığı anlamına gelmez.
 
 ## 19 Aralık 2026 · 0.1.3 (12) iPhone test paketi
 

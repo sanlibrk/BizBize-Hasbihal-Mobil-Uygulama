@@ -1,12 +1,12 @@
 # BizBize Hasbihal: Konuşma metni
 
-Burak Şanlı · 30 slayt · 19 Aralık 2026 durum kesiti. Build 12 cihaz test paketi; mağaza kaydı ve geliştirme adayları ayrı ele alınır.
+Burak Şanlı · 30 slayt · 22 Aralık 2026 durum kesiti. 0.1.3 (12) mobil mağaza, iPhone kabulü, Apple Silicon Mac ve geliştirme adayları ayrı ele alınır.
 
 [Sınıf sunumu (PDF)](BizBize_Sinif_Sunumu.pdf) · [Etkileşimli sunum (HTML)](BizBize_Sinif_Sunumu.html) · [Konuşma metni (PDF)](BizBize_Konusma_Metni.pdf) · [Teknik rapor](BizBize_Akademik_Rapor.pdf)
 
 ## Slayt 01. BizBize Hasbihal
 
-Bu sunum BizBize’nin kullanıcı akışını, yazılımı nasıl kurduğumuzu ve hangi sonuçları gerçekten doğruladığımızı anlatıyor. Ana örnek 0.1.3 Build 12, telefona kurulabilen ayrı bir test paketi. Mağazadaki 0.1.2 ile geliştirme dallarındaki çalışmaların aynı durum olmadığını başlangıçta ayıralım.
+Bu sunum BizBize’nin kullanıcı akışını, yazılımı nasıl kurduğumuzu ve hangi sonuçları gerçekten doğruladığımızı anlatıyor. Ana örnek iPhone ve iPad için yayımlanan 0.1.3 Build 12. Aynı ürün kaynağını iki iPhone’da denediğimiz paket, mağazadaki paketten farklı imzalandı. Mac sürümünü ve geliştirme dallarını ayrı değerlendiriyoruz.
 
 ## Slayt 02. Bir çift, tek özel alan
 
@@ -48,7 +48,7 @@ Sağa kaydırma ya da menüde Yanıtla ile başka bir mesaj iliştirilebilir. Al
 
 ## Slayt 10. Mesaj menüsü: yerel ve ortak işlem
 
-Bu tasarımın amacı yerel gizleme ile iki kişinin ortak kaydını değiştirmeyi açıkça ayırmak. 15 dakika sınırı aday kurallarda gönderim saati ve sunucu istek saatiyle değerlendirilir. Daha önce alınan ekran görüntüleri, kopyalar veya teslim edilmiş bildirimler geri alınmış sayılmaz. İmzalı Build 12, bu işlemleri etkinleştiren bayrak kapalıyken derlendi.
+Bu tasarımın amacı yerel gizleme ile iki kişinin ortak kaydını değiştirmeyi açıkça ayırmak. 15 dakika sınırı aday kurallarda gönderim saati ve sunucu istek saatiyle değerlendirilir. Daha önce alınan ekran görüntüleri, kopyalar veya teslim edilmiş bildirimler geri alınmış sayılmaz. Yayımlanan derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin; tek görünümlük fotoğraf ise kapalı.
 
 ## Slayt 11. Fotoğraf: seç, düzenle, gönder
 
@@ -98,7 +98,7 @@ Bir bildirim servisinin isteği kabul etmesi, kilit ekranında göründüğünü
 
 ## Slayt 22. 13 özgün ses ve medya türleri
 
-Ses tercihi bu kurulum içindir; seçimin mağazadaki her cihazda çaldığı sonucu çıkarılmaz. Medya için aday, içerik yerine yalnız türü gösteren sabit üç cümle kullanır. Bu etiketler yerel doğrulama gördü fakat canlı dağıtım değiller.
+Ses tercihi bu kurulum içindir; seçimin mağazadaki her cihazda çaldığı sonucu çıkarılmaz. Medya için aday, içerik yerine yalnız türü gösteren sabit üç cümle kullanır. Yerel doğrulama ile canlı bildirim teslimi aynı kanıt değildir.
 
 ## Slayt 23. Tek görünümlük fotoğraf henüz kapalı
 
@@ -112,17 +112,17 @@ Yerel testler üçüncü hesabın reddi veya uygulamanın veri sözleşmesi gibi
 
 Kabul testinin amacı bir özelliğin arayüzde görünmesi değil, iki tarafta doğru davranması. Cihaz, yapı ve test edilen özellik kaydedilir. Örneğin iPhone’da metin önizlemesi açık ve kapalı ayrı mesajla, Odak ve iOS önizleme ayarı dikkate alınarak sınanır.
 
-## Slayt 26. 0.1.2 mağaza, 0.1.3 cihaz testi
+## Slayt 26. 0.1.3 yayında: iPhone ve iPad
 
-Türkiye’deki mağaza kaydı, en yeni GitHub kodunun otomatik olarak indirildiği anlamına gelmez. Build 12 için macOS üzerinde üretilen arşiv ve sonra hazırlanmış imzalı cihaz paketi birbirinden ayrı. Bir uygulama cihazda açıldı diye Apple incelemesini geçmiş sayılmaz.
+Türkiye mağazasında iPhone ve iPad için 0.1.3 doğrulandı. İki iPhone’da denenen paketle mağaza sürümü aynı ürün kaynağından geliyor, ama dağıtım imzaları ayrı. Apple Silicon Mac Catalyst için yedi sentetik arayüz kontrolü geçti; 0.1.3 (14) Apple incelemesine gönderildi. Otomatik yayın seçili, henüz Mac mağazasında yayında değil.
 
 ## Slayt 27. İmzalı paket neyi içeriyor?
 
-Bu ayrım yayımlanacak özellik listesinin temelidir. Build 12’nin kaynak ortamında etkin görünen bir ayar canlı arka uçla zincirin tamamlandığı anlamına gelmez. Medya etiketleri daha sonraki yerel bir aday; bu IPA’ya veya App Store’a dahil diye anlatılmıyor.
+Bu ayrım yayımlanacak özellik listesinin temelidir. Derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin. Bir ayarın etkin olması, ilgili canlı akışın her cihazda doğrulandığı anlamına gelmez. Tek görünümlük fotoğraf mobil mağaza sürümünde yer almıyor. Bildirimlerde uygulama ayarı ve sistem tercihlerinin birlikte ne yaptığı ayrı test konusu.
 
 ## Slayt 28. Mağaza malzemeleri ve veri sınırı
 
-Önceki sunum ekranları yeni App Store görsel seti değildir. Ürün açıklaması özel iki kişilik uygulamayı tanımlar, doğrulanmamış özellikleri satış vaadi yapmaz. Destek, gizlilik ve inceleme notları uygulamayla aynı kapsamı ifade etmeli.
+Önceki sunum ekranları App Store görsel setiyle aynı değil. Mobil mağazada 21, Mac için 7 Türkçe örnek ekran doğrulandı; her iki platformun açıklamaları sekiz dilde. Ürün açıklaması özel iki kişilik uygulamayı tanımlar, doğrulanmamış özellikleri satış vaadi yapmaz. Destek, gizlilik ve inceleme notları uygulamayla aynı kapsamı ifade etmeli.
 
 ## Slayt 29. Ürünü özellik değil, davranış anlatır
 
@@ -134,4 +134,4 @@ Paylaşılan kaynaklar açık kod, sentetik ekran veya sürüm bağlantılarıd�
 
 ## Açık kanıt bağlantıları
 
-[Build 12 kaynak ağacı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/6f5304594be00c39feab3e60f02fd9b6af3d2b89) · [Native arşiv koşusu](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50465549352) · [Türkiye App Store kaydı](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472?l=tr) · [Akademik rapor](BizBize_Akademik_Rapor.pdf)
+[Yayımlanan Build 12 kaynak ağacı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [Önceki adayın arşiv koşusu](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50465549352) · [Türkiye App Store kaydı](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472?l=tr) · [Akademik rapor](BizBize_Akademik_Rapor.pdf)

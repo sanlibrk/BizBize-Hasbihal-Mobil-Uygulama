@@ -2,13 +2,13 @@
 
 **Mobil Uygulama Geliştirme · Akademik Proje Raporu**<br>
 **Hazırlayan:** Burak Şanlı<br>
-**Rapor kesiti:** 19 Aralık 2026<br>
-**İncelenen sürüm:** iOS 0.1.3, derleme 12; kayıtlı iPhone’lar için test paketi.<br>
-**Karşılaştırma:** Türkiye App Store’da son doğrulanan 0.1.2; ayrı geliştirme dalları ve tarihsel başvurular.
+**Rapor kesiti:** 22 Aralık 2026<br>
+**İncelenen sürüm:** iOS/iPadOS 0.1.3 (12) Türkiye mağaza kaydı; Apple Silicon macOS 0.1.3 (14) inceleme başvurusu.<br>
+**Karşılaştırma:** Önceki 0.1.2 yayını, ayrı Mac Catalyst doğrulaması ve geliştirme dalları.
 
 ## Öz
 
-BizBize Hasbihal, birbirini tanıyan iki kişinin davet koduyla kurduğu kapalı bir iletişim alanıdır. Sohbet merkezde, isteğe bağlı son konum ve tarihli Anılar yan sekmelerdedir. Çalışma üç soruyu ele alır: özel içerik doğru iki kişiye nasıl bağlanır, metinden görsel ve sese genişlerken ücretsiz Firebase Spark pilotunun sınırları nasıl korunur, kaynakta bulunan işlev ile cihaz ve mağaza kanıtı nasıl ayrılır? Expo, React Native, TypeScript ve Expo Router istemciyi; Firebase Auth ve Cloud Firestore ise iOS pilotunun kimlik, veri ve erişim katmanını oluşturur. Bildirim gönderiminde ayrı bir sınırlandırılmış relay Expo/APNs yolunu kullanır. Kaynak, kural emülatörü, native arşiv, imzalı telefon paketi, iki cihazlı kabul ve halka açık mağaza kanıtları birbirinin yerine kullanılmaz. Derleme 12 için native arşiv ve kayıtlı telefon test paketi elde edildi; bütün kullanıcı akışları ve kilit ekranı önizlemesi fiziksel cihazda uçtan uca doğrulanmış değildir. Bu derlemenin Apple’a gönderildiği veya mağazada yayımlandığı sonucuna varılmamıştır.
+BizBize Hasbihal, birbirini tanıyan iki kişinin davet koduyla kurduğu kapalı bir iletişim alanıdır. Sohbet merkezde, isteğe bağlı son konum ve tarihli Anılar yan sekmelerdedir. Çalışma üç soruyu ele alır: özel içerik doğru iki kişiye nasıl bağlanır, metinden görsel ve sese genişlerken ücretsiz Firebase Spark pilotunun sınırları nasıl korunur, kaynakta bulunan işlev ile cihaz ve mağaza kanıtı nasıl ayrılır? Expo, React Native, TypeScript ve Expo Router istemciyi; Firebase Auth ve Cloud Firestore ise iOS pilotunun kimlik, veri ve erişim katmanını oluşturur. Bildirim gönderiminde ayrı bir sınırlandırılmış relay Expo/APNs yolunu kullanır. Kaynak, kural emülatörü, native arşiv, imzalı telefon paketi, iki cihazlı kabul ve halka açık mağaza kanıtları birbirinin yerine kullanılmaz. Derleme 12 için telefon test paketi iki kayıtlı iPhone’da kullanıcı kabulü aldı. Aynı ürün kaynağı iPhone ve iPad için Türkiye App Store’da 0.1.3 olarak yayımlandı. Apple Silicon Mac Catalyst için yedi sentetik arayüz kontrolü geçti; imzalı 0.1.3 (14) Apple incelemesine gönderildi. Mac henüz mağazada yayımlanmadı. Bu sonuç tüm cihaz, izin ve arka plan senaryolarının doğrulandığı anlamına gelmez.
 
 **Anahtar kelimeler:** mobil uygulama, React Native, Expo, Firebase Spark, erişim denetimi, mahremiyet, App Store Connect.
 
@@ -16,8 +16,8 @@ BizBize Hasbihal, birbirini tanıyan iki kişinin davet koduyla kurduğu kapalı
 
 | Kesit | Kanıt | Ne anlamına gelmez? |
 |---|---|---|
-| Son doğrulanan mağaza sürümü | [Türkiye App Store, 0.1.2](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472?l=tr) | Derleme 12’deki bütün işlevlerin mağazada olduğu anlamına gelmez. |
-| İmzalı iPhone test paketi | 0.1.3 (12), [6f53045](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/commit/6f53045). [50465549352](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50465549352) native imzasız arşivi üretti; cihaz imzalama ve teslim ayrı işlemdi. | CI başarısı fiziksel iPhone/iPad kabulü, App Review veya mağaza yayını değildir. |
+| Son doğrulanan mobil mağaza sürümü | [Türkiye App Store, 0.1.3](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472?l=tr) | Bu kayıt Mac yayınının veya her QA işlevinin kanıtı değildir. |
+| İmzalı iPhone test paketi | 0.1.3 (12), [c155572](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f). Kayıtlı iki iPhone’da kullanıcı kabulü. | Test imzası mağaza imzası değildir; iPad ve Mac kapsamı ayrı kanıt ister. |
 | Geliştirme ve QA | [Sohbet işlemleri QA kaynağı d0cbce1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/commit/d0cbce1); süreli fotoğraf, mesaj düzenleme/silme ve başka kontrollü çalışmalar. | QA dalındaki kod, test paketine veya canlı hizmete kendiliğinden girmez. |
 | Alternatif mimariler | [Fastify/PostgreSQL](../BACKEND_EDITION.md), [önceki Firebase](../FIREBASE_EDITION.md) ve [ayrı Flutter istemcisi](../../android-flutter/README.md). | Bunlar mağazadaki iOS paketinin çalışma ortamı değildir. |
 
@@ -86,7 +86,7 @@ Metin kutusu boşken mikrofon, yazı varken Gönder denetimi kullanılır. Kayd�
 
 Tek tik gönderim kaydı, gri çift tik alıcı cihazdaki teslim, mavi çift tik izinli okuma anlamında tasarlanmıştır. İşaretin gösterilmesi mesaj tipine, eski istemci uyumuna ve alıcı davranışına bağlıdır; çevrimiçi olmak tek başına okumak değildir. “Yazıyor”, çevrimiçi ve son görülme de aynı şey değildir. İzin kapalıyken yayımlanmaması, bağlantı koparken yanlış süreklilik iddiası olmaması ve yeni/önceki mesajlar arasındaki fark iki cihazla kontrol edilir. Fiziksel kabul eksiksiz tamamlanmadığı için mağaza vaadi olarak sunulmaz.
 
-Yeni “Benden sil”, “Düzenle” ve “Herkesten sil” derleme 12’nin mağaza adayında gösterilmez. QA’da “Benden sil” yerel görünümü etkiler; ortak veriyi silmez. Gönderenin ilk 15 dakikada düzenleme veya herkesten silme hakkı istemci saatine değil yazma anı ve kayıtlı sunucu zamanına bağlanır. Herkesten silme, içerik yerine “Bu mesaj silindi” yer tutucusu bırakır. Önceden görülen, kopyalanan veya teslim edilmiş bildirimden okunan içerik geri alınamaz. Eski mesajlar uygun sunucu zamanı yoksa yeni işlem için varsayılan olarak elverişli sayılmaz.
+Yayımlanan derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin; tek görünümlük fotoğraf kapalıdır. “Benden sil” yerel görünümü etkiler; ortak veriyi silmez. Gönderenin ilk 15 dakikada düzenleme veya herkesten silme hakkı istemci saatine değil yazma anı ve kayıtlı sunucu zamanına bağlanır. Herkesten silme, içerik yerine “Bu mesaj silindi” yer tutucusu bırakır. Önceden görülen, kopyalanan veya teslim edilmiş bildirimden okunan içerik geri alınamaz. Eski mesajlar uygun sunucu zamanı yoksa yeni işlem için varsayılan olarak elverişli sayılmaz.
 
 ### 4.3. Medya, çıkartma, sesli mesaj ve Anılar
 
@@ -94,7 +94,7 @@ Sohbet, Anılar, Profil ve kişisel çıkartma oluşturma aynı fotoğraf seçme
 
 333 yerleşik Rex ve Teddy çizimi, karakter ve duygu raflarına ayrılır; arama ve son kullanılanlar tekrar bulmayı kolaylaştırır. Kişisel katalog, yerleşik kaynaklardan ayrıdır. Katalog düzeni ile sohbetten gönderme ayrı doğrulanır: eski Firestore kural kopyasında, yeni çıkartma alanlarının “izin yok” sonucu doğurduğu tekrarlandı; dar düzeltme yerel emülatörde denendi. Bu, güncel canlı kuralın veya iki gerçek cihazın davranışını tek başına kanıtlamaz. Hazır ve kişisel çıkartmayı her iki yönde açma ve eşleşme dışında okuyamama kabul senaryolarıdır.
 
-Ses kaydı, durdurma, süre gösterimi, ön dinleme, silme ve gönderme/kaydetme adımlarından oluşur. Sohbet mesajı ile Anı kartı aynı deneyim dilini paylaşır, ancak veri kaydı ve son eylem ayrıdır. İzin reddi, çok kısa/boş kayıt, bağlantı kaybı, arka plana geçme ve ikinci cihazda oynatma ayrı sınanmalıdır. Bir ses dosyasının üretilebilmesi, diğer cihazda oynatılabildiği anlamına gelmez.
+Ses kaydı, beş dakikaya kadar kayıt, durdurma, süre gösterimi, ön dinleme, silme ve gönderme/kaydetme adımlarından oluşur. Sohbet mesajı ile Anı kartı aynı deneyim dilini paylaşır, ancak veri kaydı ve son eylem ayrıdır. İzin reddi, çok kısa/boş kayıt, bağlantı kaybı, arka plana geçme ve ikinci cihazda oynatma ayrı sınanmalıdır. Bir ses dosyasının üretilebilmesi, diğer cihazda oynatılabildiği anlamına gelmez.
 
 Kayıt biçimi doğrulaması yalnız dosya uzantısına dayanmaz: boş, aşırı büyük veya desteklenmeyen yükün ilerlememesi gerekir. İstemci bir önizlemeyi yerelde gösterebilir ancak asıl içerik ancak paylaşım yazımı tamamlandıktan sonra ikinci hesapta görülür. Yazma reddi, ağ kesintisi veya kota hatasında gönderim işareti başarı varsaymamalıdır. Görsel çıktı kullanıldığı bağlamın sınırlamalarına uyar; profil resmi üretmek ile kişisel çıkartmayı başka sohbete açmak birbirinden farklı yetki kararlarıdır.
 
@@ -116,7 +116,7 @@ Uygulama arka plandayken teslim zinciri, cihaz kaydı, Firestore iş talebi, kı
 
 Metin önizlemesi varsayılan kapalıdır ve alıcı cihazında açık rıza gerektirir. Uygulama tercihi, alıcının canlı kayıt izni, relay kapsamı ve sistem “Önizlemeleri Göster” ayarı farklı katmanlardır. Önizleme açıldığında yalnız uygun kısa düz metin işlenir. Kuyruğa içerik kopyalanmaz; yetkili relay yalnız ilgili, izinli düz metni gönderim sırasında alır ve sınırlar. Fotoğraf, açıklama, ses, çıkartma, silinen veya tek görünümlük içerik varsayılan genel uyarı yolunda kalır. Kilit ekranında hangi içeriğin gösterileceğine iOS karar verir; uygulama, teslim edilmiş bildirimi geriye dönük çekemez.
 
-Önizleme yolunda, onayın olaydan önce verilmesi ile ayarın sonradan açılması eşdeğer değildir. Telefon değiştirme, yeniden oturum, engelleme, eşleşme iptali, izin geri alma ve geç kalan bildirim işi test edilmeden eski onayın yanlış cihaza taşınmadığı varsayılmaz. Bir sağlayıcının isteği kabul etmesi, cihazın bildirim gösterdiği veya iOS’un metni kilitli ekranda açtığı anlamına gelmez. Cihaz gözleminde bildirim ulaştı ve “Yeni mesajın var” mesajı göründü; uygulama önizleme anahtarı açıktı. Bu gözlem **temel push teslimi ile gerçek metin önizlemesini ayırır**. Pilot izni tek bir test çiftiyle sınırlandırılmıştı; canlı pilotta yeni düz metin önizlemesinin telefonda çalıştığı henüz doğrulanmadı. “Fotoğraf gönderdi”, “Sesli mesaj gönderdi” ve “Çıkartma gönderdi” etiketleri için medya baytı veya açıklama eklemeyen yerel aday ayrı denendi; canlı yayın ve fiziksel teslim yoktur. Bu aday derleme 12’de çalışıyormuş gibi gösterilmez.
+Önizleme yolunda, onayın olaydan önce verilmesi ile ayarın sonradan açılması eşdeğer değildir. Telefon değiştirme, yeniden oturum, engelleme, eşleşme iptali, izin geri alma ve geç kalan bildirim işi test edilmeden eski onayın yanlış cihaza taşınmadığı varsayılmaz. Bir sağlayıcının isteği kabul etmesi, cihazın bildirim gösterdiği veya iOS’un metni kilitli ekranda açtığı anlamına gelmez. Cihaz gözleminde bildirim ulaştı ve “Yeni mesajın var” mesajı göründü; uygulama önizleme anahtarı açıktı. Bu gözlem **temel push teslimi ile gerçek metin önizlemesini ayırır**. Pilot izni tek bir test çiftiyle sınırlandırılmıştı; canlı pilotta yeni düz metin önizlemesinin telefonda çalıştığı henüz doğrulanmadı. “Fotoğraf gönderdi”, “Sesli mesaj gönderdi” ve “Çıkartma gönderdi” etiketleri için medya baytı veya açıklama eklemeyen yerel aday ve canlı kuyruk doğrulandı; fiziksel teslim ayrı kanıttır. Bu paragraftaki tarihsel sonuç yeni mağaza sürümündeki canlı bildirimlerin kapsamını tek başına belirlemez.
 
 ### 4.6. Tek görünümlük fotoğraf: yayına dahil olmayan tasarım
 
@@ -153,11 +153,11 @@ Build 11’e ait kaynak ve işlem kaydı [sürüm notunda](../releases/BIZBIZE_0
 
 ### 7.3. 0.1.3 (12): Depo, arşiv ve imzalı telefon paketi
 
-Yeniden üretim için [6f53045](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/commit/6f53045) ile [CI arşiv koşusunu](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50465549352) birlikte okuyun. Test kapsamı, daha geniş sohbet işlemleri QA dalından ayrıldı; tek görünümlük medya ve yeni mesaj düzenleme/silme seçenekleri mağaza metnine girmez. IPA ayrı cihaz imzası gerektirir. Kayıtlı test cihazına teslim, halka açık mağaza dağıtımı değildir. Derleme 12 Apple’a gönderilmiş gibi etiketlenmez.
+Yayımlanan mobil derlemenin izlenebilir ürün kaynağı [c155572](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f). Bu kaynakla iki kayıtlı iPhone’da denenen cihaz paketi ve Apple’a sunulan dağıtım paketi farklı imzalı çıktılardır. Apple incelemesini takiben 0.1.3 iPhone ve iPad için Türkiye mağazasında doğrulandı. [6f53045](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/commit/6f53045) ve eski CI arşivi tarihsel adaydır; bu yayınla eş tutulmaz. Tek görünümlük fotoğraf yayımlanan mobil sürümün kapsamına alınmadı. Diğer QA kesitleri, kendi tarihleri ve doğrulama ortamlarıyla okunmalıdır.
 
 ### 7.4. Görsel, metin ve gizlilik kapıları
 
-Güncel mağaza paketi için plan, gerçek aday arayüzünden ve sentetik hesaplardan yedi iPhone ve yedi iPad görselidir. Aynı telefon görseli büyütülüp tablet yakalaması olarak kullanılmaz. Önerilen sıra: sohbet, davet, doğrulanmış medya veya arama, doğrulanmış çıkartma veya görünüm, görevler, Anılar ve Konum. Gerçek kullanıcı adı, özel fotoğraf, konum, davet kodu veya sohbet içeriği gösterilmez. Sekiz dilde metin taslakları, App Store Connect’e yükleme veya onay kanıtı değildir. Mağaza metni, erişilebilen kullanıcı işlevleri, gerçek izinler ve sağlayıcıların veri yollarını anlatır. Son adayın 14 nihai görselinin hazır olup Apple’a yüklendiği doğrulanmadı.
+Mobil mağaza kaydında iki iPhone boyutu ve bir iPad boyutu için toplam 21 Türkçe ekran görüntüsü doğrulandı. Sekiz dilde açıklama kaydedildi; bu sayı her dilde ayrı ekran görseli yayımlandığı anlamına gelmez. Görsel seti sohbet ve medya, çıkartma, konum, anı, görev ve profil gibi ayırt edilebilir akışları örnek verilerle gösterir. Özel fotoğraf, kimlik bilgisi, konum ve gerçek konuşma yayımlanmaz. Apple Silicon Mac Catalyst için yedi ayrı Türkçe ekran ve sekiz dilde açıklama doğrulandı. İmzalı 0.1.3 (14) Apple incelemesine gönderildi; onay sonrası otomatik yayın seçili. Bu kesitte Mac mağaza yayını doğrulanmamıştır.
 
 ## 8. Sınırlılıklar ve sonraki revizyonlar
 
@@ -167,11 +167,11 @@ Kamera ve ses izinlerinin her iki cihazda ilk istemi, klavye hareketinin zamanla
 
 ## Sonuç
 
-BizBize Hasbihal, iki kişilik erişim modelini sohbet, görev, medya, tarihli Anılar ve isteğe bağlı konum etrafında tasarlayan bir mobil mühendislik vakasıdır. Güncel iş, ana mimariyi koruyup daha geniş mobil yetenekleri ve rıza sınırlarını bir araya getirir. Doğrulanmış 0.1.2 mağaza kaydı, 0.1.3 (12) imzalı iPhone test paketi ve QA çalışmalarının ayrı belgelenmesi; kodun bir özelliği tanımlamasıyla kullanıcının onu gerçek cihazda görebilmesi arasındaki farkı görünür kılar. Bu ayrım, raporun ve mağaza tanıtımının temel doğruluk ölçütüdür.
+BizBize Hasbihal, iki kişilik erişim modelini sohbet, görev, medya, tarihli Anılar ve isteğe bağlı konum etrafında tasarlayan bir mobil mühendislik vakasıdır. Güncel iş, ana mimariyi koruyup daha geniş mobil yetenekleri ve rıza sınırlarını bir araya getirir. Doğrulanmış 0.1.3 mobil mağaza kaydı, 0.1.3 (12) imzalı iPhone test paketi ve QA çalışmalarının ayrı belgelenmesi; kodun bir özelliği tanımlamasıyla kullanıcının onu gerçek cihazda görebilmesi arasındaki farkı görünür kılar. Bu ayrım, raporun ve mağaza tanıtımının temel doğruluk ölçütüdür.
 
 ## Kaynaklar ve tekrarlanabilirlik
 
-1. [iOS test paketinin kaynak kesiti](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/commit/6f53045), [native arşiv işi](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50465549352) ve [fiziksel kabul listesi](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f53045/docs/app-store-0.1.3/physical-release-checklist.md).
+1. [Yayımlanan iOS/iPadOS kaynak ağacı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f); tarihsel olarak [ilk aday kaynak kesiti](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/commit/6f53045), [native arşiv işi](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50465549352) ve [fiziksel kabul listesi](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f53045/docs/app-store-0.1.3/physical-release-checklist.md).
 2. [Sohbet işlemleri QA dalı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/qa/chat-actions-1219), [iOS yayın günlüğü](../SPARK_IOS_STATUS.md) ve [0.1.2 (11) kaydı](../releases/BIZBIZE_0_1_2_BUILD_11.md).
 3. [Sürüm ve kaynak erişim rehberi](../VERSIONS.md), [mühendislik vaka çalışması](../CASE_STUDY.md) ve [iPhone test rehberi](../../IPHONE_TEST.md).
 4. Firebase: [Firestore kuralları](https://firebase.google.com/docs/firestore/security/rules-conditions), [kotalar](https://firebase.google.com/docs/firestore/quotas), [gizlilik](https://firebase.google.com/support/privacy).
@@ -199,7 +199,7 @@ BizBize Hasbihal, iki kişilik erişim modelini sohbet, görev, medya, tarihli A
 | T4 · Durum/kimlik | İzin aç/kapat; tek, gri çift ve mavi çift tik; profil fotoğrafı, cihaz içi takma ad ve eski alıntıya git. | Alıcı olayları ve tercih ayrı gözlenir; takma ad karşı tarafa yayılmaz. |
 | T5 · Konum/hesap | Her iki harita düğmesini, eski ölçümü, rıza kesme, engelleme ve hesap silmeyi ayrı dene. | Harita doğru hedefi gösterir; yetki iptali korunur; yanlış kapsamda silme vaadi yoktur. |
 | T6 · Push | Cihaz kilitli/açık; sessiz, varsayılan ve özgün ses; önizleme kapalı/açık; düz metin ile medya. | Bildirim görünümü ve sesi fiziksel kayıtta; özel metin ve belirteçler kayıt dışında. |
-| T7 · Yayın | Gerçek adayda yedi iPhone + yedi iPad çekimi, sekiz dil, izin ve gizlilik alanlarını kontrol et. | Görseller ve tanıtım tam sürümle uyumlu; yayımlanmayan seçenekler görünmez. |
+| T7 · Yayın | İki iPhone boyutu ve iPad çekimleri, sekiz dil, izinler ve gizlilik alanlarını kontrol et. | Görseller ve tanıtım tam sürümle uyumlu; yayımlanmayan seçenekler görünmez. |
 
 Her kayıtta tarih, kaynak SHA, paket, cihaz/OS, hesap rolü, ortam, adımlar, beklenen ve gözlenen sonuç tutulur. Hazırlıkta ayrı sentetik hesaplar, örnek dünya veya emülatör kullanılmalıdır. Bir senaryo atlandıysa “geçti” sayılmaz.
 

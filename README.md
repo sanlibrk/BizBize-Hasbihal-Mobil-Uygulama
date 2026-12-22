@@ -6,7 +6,7 @@
 
 **İkinize özel sohbet, görevler, tarihli anılar ve isteğe bağlı konum paylaşımı.**
 
-iPhone ve iPad · 0.1.3 (12) test kesiti · Sohbet, Konum, Anılar
+iPhone ve iPad · 0.1.3 (12) · Apple Silicon Mac · 0.1.3 (14) incelemede
 
 **Proje sahibi ve geliştirici: Burak Şanlı**
 
@@ -22,20 +22,29 @@ iPhone ve iPad · 0.1.3 (12) test kesiti · Sohbet, Konum, Anılar
 
 </div>
 
-## iPhone ve iPad · 0.1.3 (12)
+## Yayın durumu · 0.1.3
 
-**En güncel iOS test kesiti:** 0.1.3 (12) için native arşiv üretildi ve iPhone’a yönelik imzalı test paketi hazırlandı. **Son doğrulanan App Store sürümü 0.1.2.** 0.1.3 için App Review gönderimi veya mağaza yayını doğrulanmadı. Bu depo iki ayrı mimariyi de belgelediğinden, ana daldaki PostgreSQL davranışları iOS paketinin özelliği gibi okunmamalı.
+**Güncel iPhone/iPad sürümü:** 0.1.3 (12), [Türkiye App Store’da yayında](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472). İki iPhone’da denenen sürümün kaynak çizgisinden ayrı bir App Store paketi üretildi. Bu depo iki ayrı mimariyi de belgelediğinden, ana daldaki PostgreSQL davranışları iOS paketinin özelliği gibi okunmamalı.
 
-[**Ana sunum · 30 slayt (PDF)**](docs/academic/BizBize_Sinif_Sunumu.pdf) · [**0.1.3 (12) sürüm kapsamı ve test kanıtı**](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [**Paket kaynağı `6f53045`**](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/6f5304594be00c39feab3e60f02fd9b6af3d2b89) · [**Önceki Build 11 kaydı**](docs/releases/BIZBIZE_0_1_2_BUILD_11.md)
+[**Ana sunum · 30 slayt (PDF)**](docs/academic/BizBize_Sinif_Sunumu.pdf) · [**0.1.3 (12) sürüm kapsamı ve test kanıtı**](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [**Yayımlanan mobil kaynağı `c155572`**](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [**Önceki Build 11 kaydı**](docs/releases/BIZBIZE_0_1_2_BUILD_11.md)
 
-| Alan | Çekirdek aday / test kapsamı |
+| Dağıtım | Sürüm / derleme | Durum (22 Aralık 2026) |
+|---|---|---|
+| iPhone / iPad | 0.1.3 (12) | Türkiye App Store’da yayında; iki iPhone’da kullanıcı kabulü. |
+| Apple Silicon Mac | 0.1.3 (14) | Apple incelemesine gönderildi; onay sonrası otomatik yayın seçili. Henüz Mac mağazasında yayımlanmadı. |
+
+**Mac doğrulaması:** Aynı mobil ürün kaynağına dayanan Mac Catalyst uyarlaması, ARM64 derleme ve [7 native arayüz kontrolü](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50974300455) ile sınandı. İmzalı Mac paketi Apple tarafından işlendi; 22 Aralık'ta incelemeye alındı. [Mac kaynak ve doğrulama kaydı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/5fb0542688518c36685c5d5999a16f76ad11fd5c) · [Mac yayın dosyası](docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md).
+
+Mağaza için iki iPhone boyutu ve iPad’de 21, Mac’te 7 ayrı Türkçe örnek ekran hazırlandı. Açıklamalar Türkçe, İngilizce, Almanca, Fransızca, Rusça, Arapça, İtalyanca ve İspanyolcadır.
+
+| Alan | Yayımlanan mobil ürün / test kapsamı |
 |---|---|
 | **Sohbet** | Davet koduyla iki kişilik eşleşme, metin, arama, yanıt ve alıntıdan mesaja dönüş. Fotoğraf açıklaması ve sesli not; teslim/okundu işaretleri yapı profilinde açık, cihaz kabulü ayrı. |
 | **Çıkartmalar** | 333 özgün Rex ve Teddy görseli; duygu ve karakter filtreleri, arama, son kullanılanlar ve kişisel koleksiyon. Gönderim kanıtı yerel test ile üretim arasında ayrılır. |
 | **Konum** | İsteğe bağlı son konum; kendi konumuna ve partnerin konumuna ayrı odak; profil fotoğrafı ve adla harita işaretleri. Konum geçmişi veya sürekli takip vaadi yok. |
 | **Anı Köşesi ve görevler** | Takvim, tarihli notlar, fotoğraf ve ses; partner görevi ve iki onaylı ortak görev; tamamlanan görevi anıya dönüştürme. |
 | **Kişiselleştirme** | Paylaşılan profil adı/fotoğrafı, cihazda kalan takma ad, koyu mod, 11 hazır arka plan, galeri tercihi ve sekiz dil seçeneği. |
-| **Bildirimler** | Aç/kapat, sessiz veya iPhone varsayılanı ve 13 özgün ses; isteğe bağlı kısa metin önizlemesi. Canlı metin pilotu telefon testinde doğrulanmadı; medya türü etiketleri henüz yerel aday. |
+| **Bildirimler** | Aç/kapat, sessiz veya iPhone varsayılanı ve 13 özgün ses; isteğe bağlı kısa metin önizlemesi. Metin önizlemesi isteğe bağlıdır; fotoğraf, ses ve çıkartma için tür etiketi kullanılır. Canlı kuyruk doğrulaması ile cihaz teslimi farklı kanıtlardır. |
 
 ### Build 12: ayrıntılı ürün akışı
 
@@ -44,7 +53,7 @@ iPhone ve iPad · 0.1.3 (12) test kesiti · Sohbet, Konum, Anılar
 3. **Fotoğraf, çıkartma ve ses:** Kamera/galeriden seçilen fotoğraf kırpılabilir, yazı/çizim/çıkartma eklenebilir ve açıklamayla gönderilebilir. Kişisel çıkartma, profil ve Anılar aynı düzenleyici dilini izler. Ses önizlemesinde dinle, sil, gönder/kaydet. Açılış, klavye, izinler ve çift yönlü medya teslimi fiziksel kabul kapsamındadır.
 4. **Konum, görev ve anılar:** İzinli son konum, paylaşımı durdurma ve iki ayrı harita odağı. Görev listesi sohbeti kaplamadan açılır; ortak görev iki onayla tamamlanır. Anılar tarih, not, fotoğraf ve sesle takvimden bulunabilir.
 5. **Profil ve bildirim:** Profil adı ve fotoğrafı eşleşilen kişiye görünür; takma ad sadece o cihazdadır. Çevrimiçi, son görülme ve okundu gösterimi tercihlerinize bağlıdır. Önizleme varsayılan olarak kapalıdır; kısa düz metnin görünmesi uygulama tercihi, servis kapsamı ve iOS ayarına bağlıdır.
-6. **Çekirdek paket dışında:** [Daha geniş QA kaynağında](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/d0cbce1e59019ad44b5a13dbf69a78f5734d5d27) 15 dakika sınırıyla mesaj düzenleme/herkesten silme ve süre seçilebilen tek görünümlük fotoğraf geliştirmesi vardır. Uzak mesaj mutasyonları ve tek görünümlük gönderim çekirdek profilinde kapalıdır. Bunlar mağaza metnine yayımlanmış özellik olarak eklenmez.
+6. **Mesaj işlemleri ve kapsam:** İlk 15 dakikada kendi mesajını düzenleme ve herkesten silme etkin; benden sil yereldir. Normal fotoğraf gönderimi ve 5 dakikaya kadar ses kaydı desteklenir. Tek görünümlük fotoğraf güvenlik ve ücretsiz altyapı sınırları nedeniyle bu dağıtımda kapalıdır.
 
 ### Ders dosyaları
 
@@ -81,9 +90,9 @@ Tablodaki iki kaynak çizgisi aynı ürün alanını uygular. Güncel Spark iOS 
 
 İstemci ayrımı, yukarıdaki iki backend mimarisine ek bir karşılaştırma kolu değildir. Android kodu `android-flutter/` altında ayrı derlenir, mevcut Expo ve Firebase kaynakları değişmez.
 
-## iPhone ve iPad yayın hattı · Firebase Spark
+## iPhone, iPad ve Apple Silicon Mac yayın hattı · Firebase Spark
 
-[0.1.3 (12) çekirdek kaynak](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/6f5304594be00c39feab3e60f02fd9b6af3d2b89) önceki Spark çalışmasının devamıdır. Eşleşmeden sonra açılış **Sohbet**; sol sekme **Konum**, sağ sekme **Anılar**. Firebase Authentication ve Firestore çift alanını çalıştırır; bildirim aktarımı ayrıca Expo Push ve APNs’ye dayanır. Konum ve mesaj önizlemesi varsayılan olarak paylaşılmaz. [Build 12 yayın dosyası](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) ile [tarih sıralı iOS yayın günlüğü](docs/SPARK_IOS_STATUS.md) doğrulanmış kapsamı ve açık testleri ayrı gösterir.
+[0.1.3 (12) mağaza kaynağı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) önceki Spark çalışmasının devamıdır. Eşleşmeden sonra açılış **Sohbet**; sol sekme **Konum**, sağ sekme **Anılar**. Firebase Authentication ve Firestore çift alanını çalıştırır; bildirim aktarımı ayrıca Expo Push ve APNs’ye dayanır. Konum ve mesaj önizlemesi varsayılan olarak paylaşılmaz. [Build 12 yayın dosyası](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) ile [tarih sıralı iOS yayın günlüğü](docs/SPARK_IOS_STATUS.md) doğrulanmış kapsamı ve açık testleri ayrı gösterir.
 
 ## Ürün kapsamı · PostgreSQL uygulaması
 
@@ -105,7 +114,9 @@ flowchart TB
     Product["Biz Bize · Expo / React Native istemcisi"]
     Product --> Current["Aktif uygulama · HTTP API"]
     Product -. "Tarihsel uygulama" .-> Firebase["Firebase SDK + callable Functions"]
-    Product --> Spark["iOS test adayı 0.1.3 (12) · Firebase Spark"]
+    Product --> Spark["iOS ve iPadOS 0.1.3 (12) · Firebase Spark"]
+    Product --> Mac["Apple Silicon Mac · Catalyst 0.1.3 (14) · İnceleme"]
+    Mac --> Data
     Spark --> Data["Auth + Firestore · çift alanı, sohbet, görev ve anılar"]
     Data --> Relay["Bildirim kuyruğu ve izin denetimi"]
     Relay --> APNs["Expo Push / APNs"]

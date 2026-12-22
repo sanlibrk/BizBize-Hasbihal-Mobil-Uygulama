@@ -6,9 +6,9 @@
     "title": "BizBize Hasbihal",
     "subtitle": "İki kişilik özel iletişim alanını tasarlamak, sınamak ve yayımlamak",
     "labels": [
-      "iOS 0.1.3 (12) · Test adayı"
+      "iOS / iPadOS 0.1.3 (12) · Yayında"
     ],
-    "script": "Bu sunum BizBize’nin kullanıcı akışını, yazılımı nasıl kurduğumuzu ve hangi sonuçları gerçekten doğruladığımızı anlatıyor. Ana örnek 0.1.3 Build 12, telefona kurulabilen ayrı bir test paketi. Mağazadaki 0.1.2 ile geliştirme dallarındaki çalışmaların aynı durum olmadığını başlangıçta ayıralım."
+    "script": "Bu sunum BizBize’nin kullanıcı akışını, yazılımı nasıl kurduğumuzu ve hangi sonuçları gerçekten doğruladığımızı anlatıyor. Ana örnek iPhone ve iPad için yayımlanan 0.1.3 Build 12. Aynı ürün kaynağını iki iPhone’da denediğimiz paket, mağazadaki paketten farklı imzalandı. Mac sürümünü ve geliştirme dallarını ayrı değerlendiriyoruz."
   },
   {
     "number": 2,
@@ -141,13 +141,13 @@
     "section": "ARAYÜZ",
     "type": "compare",
     "title": "Mesaj menüsü: yerel ve ortak işlem",
-    "subtitle": "Düzenleme ve ortak silme Build 12’de kapalı; geliştirme dalında belgeli",
+    "subtitle": "Düzenleme ve ortak silme, yayımlanan mobil sürümde etkin",
     "labels": [
-      "Benden sil~Aday: yalnız o cihazın sohbet görünümünü etkiler.",
-      "Düzenle~Aday: kendi düz metnini ilk 15 dakikada düzelt.",
-      "Herkesten sil~Aday: metin yerine “Bu mesaj silindi” kalır."
+      "Benden sil~Yalnız o cihazın sohbet görünümünü etkiler.",
+      "Düzenle~Kendi düz metnini ilk 15 dakikada düzelt.",
+      "Herkesten sil~Metin yerine “Bu mesaj silindi” kalır."
     ],
-    "script": "Bu tasarımın amacı yerel gizleme ile iki kişinin ortak kaydını değiştirmeyi açıkça ayırmak. 15 dakika sınırı aday kurallarda gönderim saati ve sunucu istek saatiyle değerlendirilir. Daha önce alınan ekran görüntüleri, kopyalar veya teslim edilmiş bildirimler geri alınmış sayılmaz. İmzalı Build 12, bu işlemleri etkinleştiren bayrak kapalıyken derlendi."
+    "script": "Bu tasarımın amacı yerel gizleme ile iki kişinin ortak kaydını değiştirmeyi açıkça ayırmak. 15 dakika sınırı aday kurallarda gönderim saati ve sunucu istek saatiyle değerlendirilir. Daha önce alınan ekran görüntüleri, kopyalar veya teslim edilmiş bildirimler geri alınmış sayılmaz. Yayımlanan derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin; tek görünümlük fotoğraf ise kapalı."
   },
   {
     "number": 11,
@@ -310,9 +310,9 @@
     "labels": [
       "Sesler~13 uygulama sesi, iPhone varsayılanı ve Sessiz; ayrı dinletme.",
       "Medya etiketi~“Fotoğraf gönderdi”, “Sesli mesaj gönderdi”, “Çıkartma gönderdi”.",
-      "Kanıt~Medya etiketleri yerel adayda; canlıya alınmadı."
+      "Kanıt~Cihazda teslimi uygulama ve sistem izinleriyle birlikte doğrula."
     ],
-    "script": "Ses tercihi bu kurulum içindir; seçimin mağazadaki her cihazda çaldığı sonucu çıkarılmaz. Medya için aday, içerik yerine yalnız türü gösteren sabit üç cümle kullanır. Bu etiketler yerel doğrulama gördü fakat canlı dağıtım değiller."
+    "script": "Ses tercihi bu kurulum içindir. Medya etiketleri, önizleme açıksa dosyanın içeriğini değil türünü gösterir. Yerel doğrulama ile cihazda bildirimi almak ayrı kanıtlardır."
   },
   {
     "number": 23,
@@ -358,14 +358,14 @@
     "number": 26,
     "section": "YAYIN",
     "type": "flow",
-    "title": "0.1.2 mağaza, 0.1.3 cihaz testi",
-    "subtitle": "Aynı ürün adı, farklı derleme ve farklı kanıt",
+    "title": "0.1.3 yayında: iPhone ve iPad",
+    "subtitle": "Cihaz kabulü, mağaza yayını ve Mac ayrı değerlendirilir",
     "labels": [
-      "0.1.2~Türkiye mağaza sürümü olarak daha önce doğrulandı.",
-      "0.1.3 (12)~6f53045 kaynaklı iOS test paketi; ayrı imzalı IPA.",
-      "Apple incelemesi~Build 12 App Review’a gönderilmiş olarak doğrulanmadı."
+      "Mobil mağaza~0.1.3 (12), Türkiye App Store’da doğrulandı.",
+      "İki iPhone~Aynı ürün kaynağı, ayrı cihaz imzası.",
+      "Mac Catalyst~Build 14 Apple incelemesinde; henüz yayında değil."
     ],
-    "script": "Türkiye’deki mağaza kaydı, en yeni GitHub kodunun otomatik olarak indirildiği anlamına gelmez. Build 12 için macOS üzerinde üretilen arşiv ve sonra hazırlanmış imzalı cihaz paketi birbirinden ayrı. Bir uygulama cihazda açıldı diye Apple incelemesini geçmiş sayılmaz."
+    "script": "Türkiye mağazasında iPhone ve iPad için 0.1.3 doğrulandı. İki iPhone’da denenen paketle mağaza sürümü aynı ürün kaynağından geliyor, ama dağıtım imzaları ayrı. Apple Silicon Mac Catalyst için yedi sentetik arayüz kontrolü geçti; 0.1.3 (14) Apple incelemesine gönderildi. Otomatik yayın seçili, henüz Mac mağazasında yayında değil."
   },
   {
     "number": 27,
@@ -374,11 +374,11 @@
     "title": "İmzalı paket neyi içeriyor?",
     "subtitle": "Build 12 kapsamı, daha sonraki geliştirme dalıyla karıştırılmaz",
     "labels": [
-      "Etkin yapılandırma~Normal özel fotoğraf, ses, durum ve bildirim seçenekleri.",
-      "Kapalı~Mesaj düzenleme/ortak silme ile tek görünümlük fotoğraf.",
-      "Canlı doğrulama~Önizleme, özel uzaktan ses, teslim/okundu ve cihaz kapsamı ayrı."
+      "Etkin yapılandırma~Normal fotoğraf, ses ve mesaj düzenleme/silme.",
+      "Kapalı~Tek görünümlük fotoğraf.",
+      "Canlı doğrulama~Bildirim ve cihaz kapsamı ayrı sınanır."
     ],
-    "script": "Bu ayrım yayımlanacak özellik listesinin temelidir. Build 12’nin kaynak ortamında etkin görünen bir ayar canlı arka uçla zincirin tamamlandığı anlamına gelmez. Medya etiketleri daha sonraki yerel bir aday; bu IPA’ya veya App Store’a dahil diye anlatılmıyor."
+    "script": "Bu ayrım yayımlanacak özellik listesinin temelidir. Derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin. Bir ayarın etkin olması, ilgili canlı akışın her cihazda doğrulandığı anlamına gelmez. Tek görünümlük fotoğraf mobil mağaza sürümünde yer almıyor. Bildirimlerde uygulama ayarı ve sistem tercihlerinin birlikte ne yaptığı ayrı test konusu."
   },
   {
     "number": 28,
@@ -387,11 +387,11 @@
     "title": "Mağaza malzemeleri ve veri sınırı",
     "subtitle": "Ürün sayfası, gerçek uygulamanın doğrulanmış davranışını anlatmalı",
     "labels": [
-      "Görseller~Hedef: 7 iPhone + 7 iPad, sentetik verili güncel ekranlar.",
+      "Görseller~Mobil 21, Mac 7: Türkçe örnek ekranlar.",
       "Metin~İki kişilik özel mesajlaşma; sekiz dil için tutarlı özellik kapsamı.",
       "Gizlilik~Rıza, destek ve veri bildirimi gerçek dağıtımla eşleşmeli."
     ],
-    "script": "Önceki sunum ekranları yeni App Store görsel seti değildir. Ürün açıklaması özel iki kişilik uygulamayı tanımlar, doğrulanmamış özellikleri satış vaadi yapmaz. Destek, gizlilik ve inceleme notları uygulamayla aynı kapsamı ifade etmeli."
+    "script": "Önceki sunum ekranları App Store görsel setiyle aynı değil. Mobil mağazada 21, Mac için 7 Türkçe örnek ekran doğrulandı; her iki platformun açıklamaları sekiz dilde. Ürün açıklaması özel iki kişilik uygulamayı tanımlar, doğrulanmamış özellikleri satış vaadi yapmaz. Destek, gizlilik ve inceleme notları uygulamayla aynı kapsamı ifade etmeli."
   },
   {
     "number": 29,
@@ -413,9 +413,9 @@
     "title": "Kaynağı açıp kontrol edin",
     "subtitle": "Kod, arşiv, mağaza kaydı ve tarihsel görseller birbirinden ayrılır",
     "labels": [
-      "İmzalı adayın kaynak kesiti~6f53045 ve native arşiv iş akışı",
-      "macOS arşiv koşusu~GitHub Actions 50465549352",
-      "Türkiye App Store kaydı~BizBize Hasbihal, ayrı mağaza sürümü",
+      "Yayımlanan mobil kaynak~c155572, iOS/iPadOS 0.1.3 (12)",
+      "İlk iOS adayının arşivi~GitHub Actions 50465549352",
+      "Türkiye App Store kaydı~BizBize Hasbihal, iPhone ve iPad 0.1.3",
       "Teknik ekler~Rapor ve sürüm günlüğü; sentetik tarihsel çekim"
     ],
     "script": "Paylaşılan kaynaklar açık kod, sentetik ekran veya sürüm bağlantılarıdır. İmzalama kimliği, hesap bilgisi ve kişisel sohbet dokümana taşınmaz. Son slayt, hangi iddiayı hangi kanıtla denetleyebileceğinizi gösterir."
