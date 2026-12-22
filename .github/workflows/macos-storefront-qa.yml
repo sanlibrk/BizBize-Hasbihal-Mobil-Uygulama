@@ -36,6 +36,26 @@ jobs:
           test "$(git rev-parse "FETCH_HEAD:$suite")" = c29646e9d43b39be0c1463dae1a946b000d02d78
           git show "FETCH_HEAD:$fixture" > "$RUNNER_TEMP/prepare-bizbize-fixture.py"
           BIZBIZE_STORE_CAPTURE_FIXTURE=ci-simulator-only python3 "$RUNNER_TEMP/prepare-bizbize-fixture.py"
+          # Keep exactly the same seven fictional messages, but position the photo
+          # beside the recent receipt/voice rows rather than beyond the scroll viewport.
+          python3 - <<'MAC_FIXTURE_ORDER'
+          from pathlib import Path
+          import re
+          demo = Path("src/demo.ts")
+          seed = demo.read_text()
+          left, rest = seed.split("  ], messages: [\n", 1)
+          rows, right = rest.split("  ], locations: [", 1)
+          entries = re.split(r"(?=^    \{ id: ')", rows, flags=re.MULTILINE)
+          by_id = {re.search(r"\{ id: '([^']+)'", row).group(1): row for row in entries if row.strip()}
+          order = ['demo-task-1', 'demo-msg-1', 'demo-voice-1', 'demo-msg-2', 'demo-photo-1', 'store-delivered', 'store-sent']
+          assert len(by_id) == len(order) and set(by_id) == set(order)
+          updated = []
+          for i, id in enumerate(order):
+              row, count = re.subn(r"created_at: at\(\d+\)", f"created_at: at({30+i})", by_id[id])
+              assert count == 1
+              updated.append(row)
+          demo.write_text(left + "  ], messages: [\n" + "".join(updated) + "  ], locations: [" + right)
+          MAC_FIXTURE_ORDER
           mkdir -p tests
           git show "FETCH_HEAD:$suite" | sed -e '/XCUIDevice.shared.orientation/d' -e 's/XCUIScreen.main.screenshot()/app.windows.firstMatch.screenshot()/' > tests/mac-store-screenshots.swift
           python3 - tests/mac-store-screenshots.swift <<'SWIFT_PATCH'
