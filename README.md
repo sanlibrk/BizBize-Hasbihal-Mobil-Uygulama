@@ -14,7 +14,7 @@ iPhone ve iPad · 0.1.3 (12) · Apple Silicon Mac · 0.1.3 (14) incelemede
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-527A72)](LICENSE)
 
 <p>
-  <a href="docs/academic/BizBize_Sinif_Sunumu.pdf"><img src="docs/academic/sunum-rozeti.svg" width="252" alt="30 slaytlık ana sunumu aç" /></a>
+  <a href="docs/academic/BizBize_Sinif_Sunumu.pdf"><img src="docs/academic/sunum-rozeti.svg" width="252" alt="15 slaytlık ana sunumu aç" /></a>
   <a href="docs/academic/BizBize_Akademik_Rapor.pdf"><img src="docs/academic/rapor-rozeti.svg" width="252" alt="Teknik vaka raporu PDF dosyasını aç" /></a>
 </p>
 
@@ -26,7 +26,7 @@ iPhone ve iPad · 0.1.3 (12) · Apple Silicon Mac · 0.1.3 (14) incelemede
 
 **Güncel iPhone/iPad sürümü:** 0.1.3 (12), [Türkiye App Store’da yayında](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472). İki iPhone’da denenen sürümün kaynak çizgisinden ayrı bir App Store paketi üretildi. Bu depo iki ayrı mimariyi de belgelediğinden, ana daldaki PostgreSQL davranışları iOS paketinin özelliği gibi okunmamalı.
 
-[**Ana sunum · 30 slayt (PDF)**](docs/academic/BizBize_Sinif_Sunumu.pdf) · [**0.1.3 (12) sürüm kapsamı ve test kanıtı**](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [**Yayımlanan mobil kaynağı `c155572`**](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [**Önceki Build 11 kaydı**](docs/releases/BIZBIZE_0_1_2_BUILD_11.md)
+[**Ana sunum · 15 slayt (PDF)**](docs/academic/BizBize_Sinif_Sunumu.pdf) · [**0.1.3 (12) sürüm kapsamı ve test kanıtı**](docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [**Yayımlanan mobil kaynağı `c155572`**](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [**Önceki Build 11 kaydı**](docs/releases/BIZBIZE_0_1_2_BUILD_11.md)
 
 | Dağıtım | Sürüm / derleme | Durum (22 Aralık 2026) |
 |---|---|---|
@@ -57,7 +57,7 @@ Mağaza için iki iPhone boyutu ve iPad’de 21, Mac’te 7 ayrı Türkçe örne
 
 ### Ders dosyaları
 
-[30 slaytlık ana sunum PDF](docs/academic/BizBize_Sinif_Sunumu.pdf), gerçek arayüz görselleri ve iOS kaynak kodundan alıntılarla daveti, rıza iptalini, bildirim hattını ve Apple başvurusunu anlatır. [Teknik rapor PDF](docs/academic/BizBize_Akademik_Rapor.pdf) yöntem ve kanıtın sınırlarını ayrıntılandırır. [Sunumu webde aç](docs/academic/BizBize_Sinif_Sunumu.html) · [Akademik raporu metin olarak oku](docs/academic/BIZBIZE_AKADEMIK_RAPOR.md) · [Rapor Word](docs/academic/BizBize_Akademik_Rapor.docx) · [Konuşma metni PDF](docs/academic/BizBize_Konusma_Metni.pdf).
+[15 slaytlık ana sunum PDF](docs/academic/BizBize_Sinif_Sunumu.pdf), gerçek arayüz görselleri ve iOS kaynak kodundan alıntılarla daveti, rıza iptalini, bildirim hattını ve Apple başvurusunu anlatır. [Teknik rapor PDF](docs/academic/BizBize_Akademik_Rapor.pdf) yöntem ve kanıtın sınırlarını ayrıntılandırır. [Sunumu webde aç](docs/academic/BizBize_Sinif_Sunumu.html) · [Akademik raporu metin olarak oku](docs/academic/BIZBIZE_AKADEMIK_RAPOR.md) · [Rapor Word](docs/academic/BizBize_Akademik_Rapor.docx) · [Konuşma metni PDF](docs/academic/BizBize_Konusma_Metni.pdf).
 
 ## Geliştirme ve mühendislik vaka çalışması
 

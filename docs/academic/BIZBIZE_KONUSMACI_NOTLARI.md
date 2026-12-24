@@ -1,137 +1,97 @@
 # BizBize Hasbihal: Konuşma metni
 
-Burak Şanlı · 30 slayt · 22 Aralık 2026 durum kesiti. 0.1.3 (12) mobil mağaza, iPhone kabulü, Apple Silicon Mac ve geliştirme adayları ayrı ele alınır.
+Burak Şanlı · 15 slayt · 24 Aralık 2026 durum kesiti.
 
-[Sınıf sunumu (PDF)](BizBize_Sinif_Sunumu.pdf) · [Etkileşimli sunum (HTML)](BizBize_Sinif_Sunumu.html) · [Konuşma metni (PDF)](BizBize_Konusma_Metni.pdf) · [Teknik rapor](BizBize_Akademik_Rapor.pdf)
+[Sınıf sunumu (PDF)](BizBize_Sinif_Sunumu.pdf) · [Web sunumu](BizBize_Sinif_Sunumu.html) · [Konuşma metni PDF](BizBize_Konusma_Metni.pdf) · [Akademik rapor](BizBize_Akademik_Rapor.pdf)
+
+Gerçek uygulama ekranları, canlı kullanıcı içeriği içermeyen sentetik mağaza/QA verisiyle alınmıştır. Mobil ekran koşusu: https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157; Mac ekran koşusu: https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50974300455.
 
 ## Slayt 01. BizBize Hasbihal
 
-Bu sunum BizBize’nin kullanıcı akışını, yazılımı nasıl kurduğumuzu ve hangi sonuçları gerçekten doğruladığımızı anlatıyor. Ana örnek iPhone ve iPad için yayımlanan 0.1.3 Build 12. Aynı ürün kaynağını iki iPhone’da denediğimiz paket, mağazadaki paketten farklı imzalandı. Mac sürümünü ve geliştirme dallarını ayrı değerlendiriyoruz.
+Bu çalışma iki kişinin iletişimini tek bir özel alanda toplamayı hedefliyor. iPhone ve iPad sürümü Türkiye App Store’da canlı; Mac aynı ürün çizgisinde ayrı bir başvuru. Sunumdaki örnek ekranlar gerçek uygulamanın sentetik veriyle alınmış doğrulama görüntüleridir. Yayın, kod, otomatik test ve kullanıcı kabulü birbirinden ayrı kanıtlardır.
 
-## Slayt 02. Bir çift, tek özel alan
+Kaynaklar: [Kanıt 1](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md)
 
-Uygulama açık bir sosyal ağ olarak değil, davetle bağlanan iki kişilik alan olarak tasarlandı. Konumu paylaşmak zorunlu değil. Görevler sohbetin içinde erişilebilirken tarihli notlar ayrı bir sekmede duruyor; böylece gündelik konuşma ile saklanması istenen anılar ayrılıyor.
+## Slayt 02. Hesaptan ortak alana
 
-## Slayt 03. Davet kodundan sohbete
+Uygulama açık bir sosyal ağ değil. Hesap doğrulanınca bir kullanıcı davet oluşturur, diğeri kodu kullanır; aktif çift oluşunca sohbet açılır. Örnek dünya canlı hesapla birleşmez. Yeniden açıldığında kimlik ve çift denetimi yapılır. Eşleşme sonlandırma ve hesap silme işlemleri veri yaşam döngüsünün parçasıdır.
 
-Davet ekranı, kimlik doğrulamasını atlamanın yolu değil. Bekleyen kodla tamamlanmış eşleşme ayrı durumlardır. İki hesaplı emülatör ve örnek dünya birbirine eşdeğer kanıt sayılmaz; örnek dünya gerçek bir partnerle ileti kurmaz.
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157)
 
-## Slayt 04. Aynı ürün, üç kaynak çizgisi
+## Slayt 03. Sohbet: iletişim ve mesaj yönetimi
 
-Karşılaştırma aynı kullanım alanının değişik işletim modellerini gösteriyor. App Store paketi Fastify ana daldan üretilmedi; Flutter da iOS uygulamasının yeniden derlenmiş biçimi değil. Hesaplar ve ortak içerikler bu hatlar arasında kendiliğinden taşınmaz.
+Sohbetten tek el ile temel işlevlere erişiliyor. Durum göstergeleri sunucu kabulü, karşı cihaz kaydı ve okuma olayını birbirinden ayırmayı hedefler. İlk 15 dakikadaki ortak değişiklik ile cihaz içi gizleme farklı işlemlerdir. Alıntıya dokununca asıl mesajın bulunduğu bağlama dönülür.
 
-## Slayt 05. Kimlik başka, veri yetkisi başka
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f)
 
-Kullanıcının kim olduğunu bilmek, her belgenin ona ait olduğunu söylemez. Firestore kuralları isteğin geldiği hesabı ilgili üyelik ve işlemle birlikte kontrol eder. İstemcide düğme gizlemek güvenlik kuralının yerine geçmez.
+## Slayt 04. Fotoğraf, ses ve 333 çıkartma
 
-## Slayt 06. Eşleşme doğrulanmadan sohbet açılmaz
+Medya üç ayrı akışla kullanılabilir. Fotoğraf düzenlemesi medyaya yazılır; açıklama ayrı mesaj bilgisidir. Ses önce önizlenip sonra gönderilebilir. Çıkartma kataloğu sabit kimlikli yerleşik görseller ve kişisel seçimlerden oluşur. Tek görünümlük fotoğrafı mevcut mağaza vaadine eklemiyoruz.
 
-Bir yükleme göstergesini kısaltmak için eşleşme kontrolünü kaldırmak eski bir hatayı geri getirebilir. Durum makinesi, doğrulanmış çift ve üyeler hazır olduğunda sohbeti açıyor. Rex ve Teddy’li bekleme görünümü, kimlik ve erişim kararından ayrı bir arayüz katmanı.
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f)
 
-[Koddaki satırlar](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/src/lib/pairStartup.ts#L21-L31)
+## Slayt 05. Görevler ve tarihli Anılar
 
-## Slayt 07. Bildirim, mesaj yazımının koşulu değil
+Görev paneli ortak işi takip etmeyi kolaylaştırır. İki onaylı ortak görevde üyelik ve onaylar ayrı tutulur. Anı köşesi kronolojik arşivdir, tüm sohbet medyasının otomatik kopyası değildir. Kullanıcı bir görevi tamamladıktan sonra anıya dönüştürmeyi tercih edebilir.
 
-Sistem, mesajın karşı tarafa ulaşmasını bildirim sisteminden ayrı ele alıyor. Kod yalnız kesin kural reddinde, önceki atomik işlem yazmamışken ve eşleşme bağlamı değişmemişken yalnız mesajı tekrar dener. Belirsiz ağ hatasını tekrar etmek kopya mesaj oluşturabileceğinden aynı biçimde ele alınmaz.
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f)
 
-[Koddaki satırlar](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/src/lib/chatCommit.ts#L6-L16)
+## Slayt 06. Konum ve profil: paylaşımı kişi seçer
 
-## Slayt 08. Sohbet yazımı ve klavye
+Konum ekranı bir takip hizmeti gibi sunulmuyor; son paylaşımın geçerliliğini ve erişimini kontrol ediyor. Profil gösterimi kullanıcı adı ile yerel takma adı birbirinden ayırıyor. Kaynakta çift, üye ve paylaşım durumu eşleşmeden konum odaklatılmıyor.
 
-Klavyenin açılmadan kapanması ve gereğinden ağır hareket etmesi gerçek cihazda bildirilmiş sorunlardı. Akışın hedefi ek tutamaç koymadan mesaj kutusunu sistem klavyesiyle birlikte taşımak. Bir simülatörün derlemeyi açması, iPhone’da klavyenin akıcı çalıştığını kanıtlamaz.
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f)
 
-## Slayt 09. Alıntıya basınca asıl mesaja dön
+## Slayt 07. Her cihazda tercih, her olayda kontrol
 
-Sağa kaydırma ya da menüde Yanıtla ile başka bir mesaj iliştirilebilir. Alıntıya dokunulduğunda hedef yüklü değilse Build 12 kaynağı bir kesin hedef ve sınırlı bir bağlam penceresi ister. Eski veya erişilemeyen bir hedef, farklı çifte ait içerikle doldurulmaz.
+Görünüm seçenekleri ve bildirim tercihleri kullanıcıya ait. 13 özgün ses, sessiz ve sistem varsayılanı seçenekleri var. Kısa metin önizlemesinin varsayılanı kapalı; medya içerik yerine tür etiketiyle bildirilir. Yerel tercih, kayıtlı izin, aktarım ve iOS kuralları ayrı basamaklardır; canlı kuyruk testi gerçek kilit ekranı tesliminin yerine geçmez.
 
-[Koddaki satırlar](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/src/lib/sparkReplyWindow.ts#L6-L16)
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f)
 
-## Slayt 10. Mesaj menüsü: yerel ve ortak işlem
+## Slayt 08. Dağıtım mimarisi: Firebase Spark
 
-Bu tasarımın amacı yerel gizleme ile iki kişinin ortak kaydını değiştirmeyi açıkça ayırmak. 15 dakika sınırı aday kurallarda gönderim saati ve sunucu istek saatiyle değerlendirilir. Daha önce alınan ekran görüntüleri, kopyalar veya teslim edilmiş bildirimler geri alınmış sayılmaz. Yayımlanan derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin; tek görünümlük fotoğraf ise kapalı.
+Yayımlanan mobil uygulama Expo SDK 58, React Native 0.88.1 ve TypeScript tabanlı. Firebase Authentication kimliği doğrular; Firestore çift alanı için dinleyici ve yazma işlemleri sağlar. Bildirim kuyruğu ayrıca aktarım ve Expo Push/APNs yolunu izler. Main dalı Fastify/PostgreSQL vaka çalışmasıdır; tarihsel Firebase ve Flutter Android ayrı kaynak/dağıtım hatlarıdır, veriler kendiliğinden taşınmaz.
 
-## Slayt 11. Fotoğraf: seç, düzenle, gönder
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md)
 
-Fotoğraf düzenleme ile fotoğrafın gönderilmesi iki ayrı işlem. Normal sohbet fotoğrafına yazılan açıklama, görsele çizilen metin değildir. Profil, kişisel çıkartma ve anı akışları benzer seçim ve düzenleme araçları kullanır; çıktının ölçüsü ve son düğmenin işlevi bağlama göre ayrılır.
+## Slayt 09. Kaynak ağacı ve sorumluluklar
 
-## Slayt 12. Sesli mesaj ve sesli anı
+Dosya yapısında arayüz, uygulama durumu, ürün politikaları, erişim ve doğrulama ayrılıyor. Expo router gezinmeyi, Home ekranı görünümü, store.tsx oturum ve ortak durumu birleştiriyor. sparkNotes yardımcıları eşleşme ve ortak veri işlemine bağlanıyor. Firestore kuralları, push servisi, testler ve derleme yapılandırması kendi katmanlarında. Bu ayrım testleri ve sürüm kapsamı çakışmalarını kontrol etmemizi sağlıyor.
 
-Ses kaydı, özel âna gönderilen bir medya türü. Sohbet ile Anılar aynı kayıt deneyimine yaklaşır ama aynı veri kaydına yazılmaz. Dosyayı seçme, yükleme, partnerden oynatma ve fiziksel cihazdaki ses yönlendirmesi ayrı ayrı sınanması gereken adımlar.
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f)
 
-## Slayt 13. 333 yerleşik Rex ve Teddy çıkartması
+## Slayt 10. Eşleşme ve veri yetkisi
 
-Sayı, yerleşik Rex ve Teddy kataloğuna ait. Kategori ve arama tasarımı yüzlerce çıkartmayı tek listede arama yükünü azaltıyor. İzin reddi yaşanan eski cihaz paketi ile yeni kaynakta koşulan kural testini birbirine karıştırmadan, aynı alıcıya gerçek cihazdan teslim ayrıca bakılmalı.
+Kimlik doğrulaması tek başına her belgeyi okuma yetkisi vermez. checkPairDocument ve startupRoute, aktif çiftin üyelerini kontrol ediyor ve ortak veriler yüklenene kadar bekleme durumunu koruyor. İstemci yönlendirmesi ile sunucu erişim kuralları ayrı: arayüzde bir düğmeyi saklamak güvenlik kontrolü değildir. Message, Member, LiveLocation ve SharedData tipleri bağlamın doğru taşınmasına yardımcı oluyor.
 
-## Slayt 14. Profil adı ve takma ad aynı şey değil
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/pairStartup.ts) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/types.ts) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/firebase/firestore.spark.rules) · [Kanıt 4](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md)
 
-Bir kişinin seçtiği profil ismi ortak alanda görülebilir. Diğer kişinin yazdığı özel takma ad, yalnız kendi cihazında görüntüyü değiştirir; partnerin profil fotoğrafını veya hesabını değiştirmez. Bu ayrım uygulamanın ilgili ekranlarında tutarlı kalmalı.
+## Slayt 11. Mesaj, teslim ve yanıt zincirleri
 
-## Slayt 15. Yazıyor, çevrimiçi ve tikler
+Mesaj yazımı ile bildirim kuyruğu ayrı sonuçlar. Commit kurallarca kesin reddedildiyse ve çift/oturum değişmediyse mesaj push alanları olmadan tekrar denenebilir. Belirsiz ağ hatasında aynı yazımı tekrarlamamak çift kayıt riskini önlüyor. Teslim ve okundu, alıcının ayrı kayıtlarıyla değerlendirilir. Alıntı penceresi belirli belgeyi ve en fazla 32 çevre satırını çekiyor.
 
-Bildirim gelmesi, mesajın karşı cihaz tarafından okunduğu anlamına gelmez. Okundu paylaşımı uygun metin balonunun görünürlüğüne bağlı; çevrimiçi ve son görülme ayrı tercihlerdir. Uygulama arka planda veya bağlantısızken geçici durum sinyalleri kalıcı doğruluk iddiası değildir.
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/chatCommit.ts) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/deliveryPolicy.ts) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/sparkReplyWindow.ts)
 
-## Slayt 16. Haritada iki ayrı hedef
+## Slayt 12. Medya, rıza ve gizlilik politikaları
 
-Harita sürekli canlı takip garantisi vermez. Kullanıcı paylaşımı durdurduğunda erişim ve kaydın kaldırılması ayrı kurallara bağlıdır. Ekrandaki hedef düğmeleri yalnız doğru kullanıcı ve doğru eşleşme için geçerli bir ölçüm varsa çalışmalıdır.
+Ses kaydı 20 kbps AAC mono ayarıyla 5 dakikaya çıkarıldı, byte üst sınırı ayrıca denetleniyor. Bu sınır Firestore belgesinde fotoğraf ve metadata için alan bırakmak amacıyla tasarlandı. Okundu ve çevrimiçi sinyalleri sürelidir; konum paylaşımı izinle sınırlıdır. Mesajlar uçtan uca şifreli olarak sunulmaz. Tek görünümlük fotoğrafı güvenli atomik ve silme iş akışı olmadan açmadık.
 
-[Koddaki satırlar](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/src/lib/locationFocus.ts#L15-L25)
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/voiceNote.ts) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/chatMessageMutation.ts) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/presencePolicy.ts) · [Kanıt 4](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md)
 
-## Slayt 17. Görevler: tek atama, çift onayı
+## Slayt 13. iPhone ve iPad: kaynaktan App Store’a
 
-Görevlerin ana listede sohbeti kalabalıklaştırması yerine ayrı panelde açılması hedeflendi. Ortak görevde tek kişinin iki onay vermesi, çift onayı değildir. Anıya dönüşüm bir başka kullanıcı eylemi; tamamlandı diye otomatik olarak kişisel arşive alınmıyor.
+19 Aralık önceki arşiv kaydı, sonradan yayımlanan kaynak olarak okunmamalı. 21 Aralık Build 12 c155572 kaynak çizgisinden iki iPhone için imzalı Ad Hoc paket hazırlandı. Kullanıcılar kabul etti; aynı kaynak mağaza dağıtım imzasıyla ayrı paketlendi. Apple onayından sonra 0.1.3 Türkiye mağazasında yayımlandı. Kaynak/derleme, kullanıcı kabulü, yayın ve canlı servis davranışı farklı kanıtlardır.
 
-## Slayt 18. Anılar ve kişiselleştirme
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157) · [Kanıt 3](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472)
 
-Anılar sohbetteki tüm medyanın otomatik kopyası değildir. Kullanıcının seçtiği kartta tarih, not ve isteğe bağlı ekler var. Uygulama dili ile mağazanın hangi dillerde listelendiği de farklı ayarlar; eski simülatör görüntüleri bugünkü adayın ekran kaydı değildir.
+## Slayt 14. Mac Catalyst: ayrı derleme, ayrı inceleme
 
-## Slayt 19. Tarihsel uygulama ekranları
+Mac için Expo native modüllerinin Catalyst uyumluluğu ve pencere davranışı sınandı. 7/7 sentetik arayüz kontrolü geçti. Build 13 yükleme uyarılarında kategori UTI ve yalnız root okuyabilen dosyalar bulundu; Build 14’te kategori ve gerçek kurulum izinleri düzeltilip imzalı PKG doğrulandı. Apple işleme tamamlandı ve 22 Aralık inceleme başvurusu yapıldı. Otomatik yayın seçili; onay ve ayrı Mac mağaza yayını henüz doğrulanmadı.
 
-Bu üç ekran önceki mühendislik kesitinden. Arayüzü göstermek için sentetik sohbet kullanıldı; kişisel mesaj yok. Görselleri tarihsel olarak etiketliyorum çünkü yeni sürümün kabulü için güncel iPhone/iPad ekranı ve aynı kapsam ayrı ayrı doğrulanmalı.
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50974300455) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md)
 
-## Slayt 20. Sohbet ve bildirim iki ayrı zincir
+## Slayt 15. Mevcut kapsam, açık işler ve kaynaklar
 
-Bir bildirim servisinin isteği kabul etmesi, kilit ekranında göründüğünü kanıtlamaz. Canlı sistemde genel bildirim iPhone’da görülmüş olsa da bu kısa mesaj önizlemesi ya da özel sesin doğrulaması değil. Bu akışta ham mesaj veya kişisel cihaz bilgisi kanıt olarak paylaşılmaz.
+Bugünkü kazanım iPhone ve iPad mağaza sürümü, iki cihaz kullanıcı kabulü ve ayrı Mac başvurusudur. Yeni özellikler arasında teslim bildirimlerinin daha güvenilir hale gelmesi, okunduğunda bildirim temizliği, kalıcı son 20 çıkartma, özelleştirilebilir hatırlatmalar ve ortak Anı köşesi planı var; bunlar mevcut Build 12 özelliği gibi sunulmuyor. Teknik kaynak ve gerçek test kayıtları herkesçe denetlenebilir; kişisel veriler paylaşılmıyor.
 
-## Slayt 21. Önizleme açıkken bile metin koşullu
-
-Önizleme düğmesinin yeşil olması tek başına yeterli değil. Cihaz kaydındaki rıza, olayın zamanı ve yetkili çift kapsamı sınanır; iOS kilit ekranı ayarı ayrıca uygulanır. Fotoğraf açıklaması, ses, çıkartma veya tek görünümlük içerik düz metin önizlemesi değildir.
-
-## Slayt 22. 13 özgün ses ve medya türleri
-
-Ses tercihi bu kurulum içindir; seçimin mağazadaki her cihazda çaldığı sonucu çıkarılmaz. Medya için aday, içerik yerine yalnız türü gösteren sabit üç cümle kullanır. Yerel doğrulama ile canlı bildirim teslimi aynı kanıt değildir.
-
-## Slayt 23. Tek görünümlük fotoğraf henüz kapalı
-
-Bu özellik Build 12’de etkin değil; yeni ürün ekranlarında çalışıyor gibi gösterilmiyor. Kodun yerel denemesi, gerçek dağıtımda süresi dolan içeriğin silindiğini ve iki cihazdan aynı anda yalnız bir açmanın çalıştığını göstermez. Ekran koruma önlemleri de güvenli kopyalanamazlık garantisi değildir.
-
-## Slayt 24. Kanıtın dört farklı seviyesi
-
-Yerel testler üçüncü hesabın reddi veya uygulamanın veri sözleşmesi gibi kontrollerde değerlidir. Native arşiv, Objective-C/Swift ve JS varlıklarının derlenmesine dair farklı kanıt verir. Uygulama arka plandayken bildirim ve ses için fiziksel iPhone testi gerekmeye devam eder.
-
-## Slayt 25. Gerçek cihazda kabul sırası
-
-Kabul testinin amacı bir özelliğin arayüzde görünmesi değil, iki tarafta doğru davranması. Cihaz, yapı ve test edilen özellik kaydedilir. Örneğin iPhone’da metin önizlemesi açık ve kapalı ayrı mesajla, Odak ve iOS önizleme ayarı dikkate alınarak sınanır.
-
-## Slayt 26. 0.1.3 yayında: iPhone ve iPad
-
-Türkiye mağazasında iPhone ve iPad için 0.1.3 doğrulandı. İki iPhone’da denenen paketle mağaza sürümü aynı ürün kaynağından geliyor, ama dağıtım imzaları ayrı. Apple Silicon Mac Catalyst için yedi sentetik arayüz kontrolü geçti; 0.1.3 (14) Apple incelemesine gönderildi. Otomatik yayın seçili, henüz Mac mağazasında yayında değil.
-
-## Slayt 27. İmzalı paket neyi içeriyor?
-
-Bu ayrım yayımlanacak özellik listesinin temelidir. Derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin. Bir ayarın etkin olması, ilgili canlı akışın her cihazda doğrulandığı anlamına gelmez. Tek görünümlük fotoğraf mobil mağaza sürümünde yer almıyor. Bildirimlerde uygulama ayarı ve sistem tercihlerinin birlikte ne yaptığı ayrı test konusu.
-
-## Slayt 28. Mağaza malzemeleri ve veri sınırı
-
-Önceki sunum ekranları App Store görsel setiyle aynı değil. Mobil mağazada 21, Mac için 7 Türkçe örnek ekran doğrulandı; her iki platformun açıklamaları sekiz dilde. Ürün açıklaması özel iki kişilik uygulamayı tanımlar, doğrulanmamış özellikleri satış vaadi yapmaz. Destek, gizlilik ve inceleme notları uygulamayla aynı kapsamı ifade etmeli.
-
-## Slayt 29. Ürünü özellik değil, davranış anlatır
-
-Bu çalışma yalnız ekranlardan ibaret değil; kullanıcı isteğini veri yetkisine, geliştirme kararını doğrulamaya bağlama çalışması. Hangi sürümde neyi gösterdiğimizi ve hangi testin nerede geçtiğini ayırınca ilerlemeyi daha dürüst ölçüyoruz. Açık sonuçlar sonraki sürüm için izleme maddesi olarak kalıyor.
-
-## Slayt 30. Kaynağı açıp kontrol edin
-
-Paylaşılan kaynaklar açık kod, sentetik ekran veya sürüm bağlantılarıdır. İmzalama kimliği, hesap bilgisi ve kişisel sohbet dokümana taşınmaz. Son slayt, hangi iddiayı hangi kanıtla denetleyebileceğinizi gösterir.
-
-## Açık kanıt bağlantıları
-
-[Yayımlanan Build 12 kaynak ağacı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [Önceki adayın arşiv koşusu](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50465549352) · [Türkiye App Store kaydı](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472?l=tr) · [Akademik rapor](BizBize_Akademik_Rapor.pdf)
+Kaynaklar: [Kanıt 1](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f) · [Kanıt 2](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md) · [Kanıt 3](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md) · [Kanıt 4](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157) · [Kanıt 5](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50974300455) · [Kanıt 6](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472)

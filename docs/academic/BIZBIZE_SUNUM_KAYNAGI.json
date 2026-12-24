@@ -1,423 +1,583 @@
 [
   {
-    "number": 1,
-    "section": "ÜRÜN",
-    "type": "cover",
+    "section": "ÜRÜN VE GELİŞTİRME",
     "title": "BizBize Hasbihal",
-    "subtitle": "İki kişilik özel iletişim alanını tasarlamak, sınamak ve yayımlamak",
-    "labels": [
-      "iOS / iPadOS 0.1.3 (12) · Yayında"
+    "subtitle": "İki kişilik özel iletişim alanı",
+    "kind": "cover",
+    "sources": [
+      "https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md"
     ],
-    "script": "Bu sunum BizBize’nin kullanıcı akışını, yazılımı nasıl kurduğumuzu ve hangi sonuçları gerçekten doğruladığımızı anlatıyor. Ana örnek iPhone ve iPad için yayımlanan 0.1.3 Build 12. Aynı ürün kaynağını iki iPhone’da denediğimiz paket, mağazadaki paketten farklı imzalandı. Mac sürümünü ve geliştirme dallarını ayrı değerlendiriyoruz."
+    "note": "Bu çalışma iki kişinin iletişimini tek bir özel alanda toplamayı hedefliyor. iPhone ve iPad sürümü Türkiye App Store’da canlı; Mac aynı ürün çizgisinde ayrı bir başvuru. Sunumdaki örnek ekranlar gerçek uygulamanın sentetik veriyle alınmış doğrulama görüntüleridir. Yayın, kod, otomatik test ve kullanıcı kabulü birbirinden ayrı kanıtlardır.",
+    "visible_text": [
+      "MOBİL UYGULAMA GELİŞTİRME",
+      "BizBize Hasbihal",
+      "İki kişilik özel iletişim alanı",
+      "Burak Şanlı",
+      "Ürün deneyimi, yazılım mimarisi,\nApple dağıtım süreci | Aralık 2026",
+      "iPhone/iPad 0.1.3 (12) · Türkiye’de yayında",
+      "iPad: gerçek uygulama / sentetik örnek",
+      "Apple Silicon Mac: Build 14 incelemede"
+    ],
+    "number": 1
   },
   {
-    "number": 2,
     "section": "ÜRÜN",
-    "type": "flow",
-    "title": "Bir çift, tek özel alan",
-    "subtitle": "Sohbet, Konum ve Anılar aynı eşleşmeye bağlı",
-    "labels": [
-      "Sohbet~Mesaj, yanıt, fotoğraf, ses, çıkartma ve görev.",
-      "Konum~Rıza varsa son paylaşılan ölçüm; güncellik ayrı gösterilir.",
-      "Anılar~Takvimde not, fotoğraf ve kısa ses; tamamlanan görev isteğe bağlı anı olur."
+    "title": "Hesaptan ortak alana",
+    "subtitle": "Davetle başlayan, yetki sınırına sahip iki kişilik deneyim",
+    "kind": "onboard",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157"
     ],
-    "script": "Uygulama açık bir sosyal ağ olarak değil, davetle bağlanan iki kişilik alan olarak tasarlandı. Konumu paylaşmak zorunlu değil. Görevler sohbetin içinde erişilebilirken tarihli notlar ayrı bir sekmede duruyor; böylece gündelik konuşma ile saklanması istenen anılar ayrılıyor."
+    "note": "Uygulama açık bir sosyal ağ değil. Hesap doğrulanınca bir kullanıcı davet oluşturur, diğeri kodu kullanır; aktif çift oluşunca sohbet açılır. Örnek dünya canlı hesapla birleşmez. Yeniden açıldığında kimlik ve çift denetimi yapılır. Eşleşme sonlandırma ve hesap silme işlemleri veri yaşam döngüsünün parçasıdır.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  ÜRÜN",
+      "Hesaptan ortak alana",
+      "Davetle başlayan, yetki sınırına sahip iki kişilik deneyim",
+      "01",
+      "Hesap ve doğrulama",
+      "Kayıt / giriş, e-posta doğrulaması; şifre yenileme.",
+      "02",
+      "Davet kodu",
+      "Bir kişi kod üretir, diğeri girer; hatalı kod eşleşme açmaz.",
+      "03",
+      "Aktif çift",
+      "İki ayrı üye doğrulanır; Sohbet, Konum, Anılar sekmeleri açılır.",
+      "iPad: eşleşme sonrası örnek çift alanı",
+      "Örnek dünya canlı hesaptan ayrıdır.",
+      "Kaynak: Build 12 yayın dosyası • iPad gerçek örnek ekranı",
+      "02 / 15"
+    ],
+    "number": 2
   },
   {
-    "number": 3,
     "section": "ÜRÜN",
-    "type": "flow",
-    "title": "Davet kodundan sohbete",
-    "subtitle": "Hesap doğrulama → davet → ortak alan",
-    "labels": [
-      "Hesap~Gerçek kullanım için e-posta doğrulanır. Örnek dünya ayrı çalışır.",
-      "Davet~Biri üretir, diğeri girer; yanlış kod eşleşme oluşturmaz.",
-      "Yeniden açış~Mevcut çift sunucudan doğrulanır; eşleşen kullanıcı sohbetten devam eder."
+    "title": "Sohbet: iletişim ve mesaj yönetimi",
+    "subtitle": "Mesaj yazma, yanıtlama, arama ve durum işaretleri",
+    "kind": "feature",
+    "screens": [
+      [
+        "mobile/iphone-large/01-chat-and-voice.jpg",
+        "iPhone: sohbet ve ses"
+      ]
     ],
-    "script": "Davet ekranı, kimlik doğrulamasını atlamanın yolu değil. Bekleyen kodla tamamlanmış eşleşme ayrı durumlardır. İki hesaplı emülatör ve örnek dünya birbirine eşdeğer kanıt sayılmaz; örnek dünya gerçek bir partnerle ileti kurmaz."
+    "points": [
+      [
+        "Yazma ve gezinme",
+        "Sohbet alanı klavyeyle hareket eder. Boşken mikrofon, metin girildiğinde Gönder görünür. Arama ve görevler başlıktadır."
+      ],
+      [
+        "Mesaj işlemleri",
+        "Alıntı, yanıt, mesaja dönüş, emoji tepkileri; kendi uygun mesajını ilk 15 dk içinde düzenleme veya herkesten silme. Benden sil yalnız yerel."
+      ],
+      [
+        "Durum işaretleri",
+        "Tek tik kabul, gri çift tik alıcının teslim kaydı, mavi çift tik okundu. Yazıyor, çevrimiçi ve son görülme tercih ve bağlantıya bağlıdır."
+      ]
+    ],
+    "highlight": "Push bildirimi tek başına teslim ya da okundu değildir.",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f"
+    ],
+    "note": "Sohbetten tek el ile temel işlevlere erişiliyor. Durum göstergeleri sunucu kabulü, karşı cihaz kaydı ve okuma olayını birbirinden ayırmayı hedefler. İlk 15 dakikadaki ortak değişiklik ile cihaz içi gizleme farklı işlemlerdir. Alıntıya dokununca asıl mesajın bulunduğu bağlama dönülür.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  ÜRÜN",
+      "Sohbet: iletişim ve mesaj yönetimi",
+      "Mesaj yazma, yanıtlama, arama ve durum işaretleri",
+      "Yazma ve gezinme",
+      "Sohbet alanı klavyeyle hareket eder. Boşken mikrofon, metin girildiğinde Gönder görünür. Arama ve görevler başlıktadır.",
+      "Mesaj işlemleri",
+      "Alıntı, yanıt, mesaja dönüş, emoji tepkileri; kendi uygun mesajını ilk 15 dk içinde düzenleme veya herkesten silme. Benden sil yalnız yerel.",
+      "Durum işaretleri",
+      "Tek tik kabul, gri çift tik alıcının teslim kaydı, mavi çift tik okundu. Yazıyor, çevrimiçi ve son görülme tercih ve bağlantıya bağlıdır.",
+      "Push bildirimi tek başına teslim ya da okundu değildir.",
+      "iPhone: sohbet ve ses",
+      "Kaynak: Build 12 UI / iPhone sentetik ekranı • receiptPolicy.ts",
+      "03 / 15"
+    ],
+    "number": 3
   },
   {
-    "number": 4,
+    "section": "ÜRÜN",
+    "title": "Fotoğraf, ses ve 333 çıkartma",
+    "subtitle": "Düzenle, önizle, gönder; medya sohbetin içinde kalır",
+    "kind": "feature",
+    "screens": [
+      [
+        "mobile/iphone-large/02-stickers.jpg",
+        "iPhone: Rex ve Teddy"
+      ],
+      [
+        "mobile/iphone-large/03-photo.jpg",
+        "iPhone: normal fotoğraf"
+      ]
+    ],
+    "points": [
+      [
+        "Fotoğraf",
+        "Kamera/galeriden seçim; kırpma, yazı, çizim ve çıkartma; fotoğraf açıklaması. Tam ekran görüntüleme ve kaydetme tercihi."
+      ],
+      [
+        "Sesli not",
+        "Mikrofonla başlat/durdur; dinle, sil veya gönder. Sohbet ve Anılar için en fazla 5 dk ses; izin gereklidir."
+      ],
+      [
+        "Çıkartmalar",
+        "333 özgün yerleşik görsel, karakter/duygu filtresi ve arama. Son kullanılanlar, kişisel fotoğraftan çıkartma ve doğrudan gönderim."
+      ]
+    ],
+    "highlight": "Tek görünümlük fotoğraf bu dağıtımda etkin değil.",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f"
+    ],
+    "note": "Medya üç ayrı akışla kullanılabilir. Fotoğraf düzenlemesi medyaya yazılır; açıklama ayrı mesaj bilgisidir. Ses önce önizlenip sonra gönderilebilir. Çıkartma kataloğu sabit kimlikli yerleşik görseller ve kişisel seçimlerden oluşur. Tek görünümlük fotoğrafı mevcut mağaza vaadine eklemiyoruz.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  ÜRÜN",
+      "Fotoğraf, ses ve 333 çıkartma",
+      "Düzenle, önizle, gönder; medya sohbetin içinde kalır",
+      "Fotoğraf",
+      "Kamera/galeriden seçim; kırpma, yazı, çizim ve çıkartma; fotoğraf açıklaması. Tam ekran görüntüleme ve kaydetme tercihi.",
+      "Sesli not",
+      "Mikrofonla başlat/durdur; dinle, sil veya gönder. Sohbet ve Anılar için en fazla 5 dk ses; izin gereklidir.",
+      "Çıkartmalar",
+      "333 özgün yerleşik görsel, karakter/duygu filtresi ve arama. Son kullanılanlar, kişisel fotoğraftan çıkartma ve doğrudan gönderim.",
+      "Tek görünümlük fotoğraf bu dağıtımda etkin değil.",
+      "iPhone: Rex ve Teddy",
+      "iPhone: normal fotoğraf",
+      "Kaynak: Build 12 UI / iPhone sentetik ekranları • voiceNote.ts ve chatStickers.ts",
+      "04 / 15"
+    ],
+    "number": 4
+  },
+  {
+    "section": "ÜRÜN",
+    "title": "Görevler ve tarihli Anılar",
+    "subtitle": "Ortak planlama ile saklanacak anılar aynı çift alanında, farklı kayıtlarda",
+    "kind": "feature",
+    "screens": [
+      [
+        "mobile/iphone-large/06-shared-task.jpg",
+        "iPhone: ortak görev"
+      ],
+      [
+        "mobile/iphone-large/05-memory.jpg",
+        "iPhone: Anı köşesi"
+      ]
+    ],
+    "points": [
+      [
+        "Görev oluştur",
+        "Partner görevini ya da ortak görevi seç. Görev paneli sohbeti kaplamadan açılır; görev tamamlanınca durum görünür."
+      ],
+      [
+        "İki ayrı onay",
+        "Ortak görev iki kişinin onayını bekler; tek kişinin iki kez dokunması iki üyenin onayı değildir."
+      ],
+      [
+        "Anı köşesi",
+        "Takvim ve tarih; seçilen güne not, fotoğraf ve ses ekle. Tamamlanan görev isteğe bağlı anıya bağlanabilir."
+      ]
+    ],
+    "highlight": "Görev ve anı aynı işlem değildir; ayrı kayıt ve yaşam döngüsü vardır.",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f"
+    ],
+    "note": "Görev paneli ortak işi takip etmeyi kolaylaştırır. İki onaylı ortak görevde üyelik ve onaylar ayrı tutulur. Anı köşesi kronolojik arşivdir, tüm sohbet medyasının otomatik kopyası değildir. Kullanıcı bir görevi tamamladıktan sonra anıya dönüştürmeyi tercih edebilir.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  ÜRÜN",
+      "Görevler ve tarihli Anılar",
+      "Ortak planlama ile saklanacak anılar aynı çift alanında, farklı kayıtlarda",
+      "Görev oluştur",
+      "Partner görevini ya da ortak görevi seç. Görev paneli sohbeti kaplamadan açılır; görev tamamlanınca durum görünür.",
+      "İki ayrı onay",
+      "Ortak görev iki kişinin onayını bekler; tek kişinin iki kez dokunması iki üyenin onayı değildir.",
+      "Anı köşesi",
+      "Takvim ve tarih; seçilen güne not, fotoğraf ve ses ekle. Tamamlanan görev isteğe bağlı anıya bağlanabilir.",
+      "Görev ve anı aynı işlem değildir; ayrı kayıt ve yaşam döngüsü vardır.",
+      "iPhone: ortak görev",
+      "iPhone: Anı köşesi",
+      "Kaynak: Build 12 UI / sentetik ekranlar • task-policy.ts",
+      "05 / 15"
+    ],
+    "number": 5
+  },
+  {
+    "section": "ÜRÜN VE RIZA",
+    "title": "Konum ve profil: paylaşımı kişi seçer",
+    "subtitle": "Konum geçmişi değil, izin varsa son paylaşılan ölçüm",
+    "kind": "feature",
+    "screens": [
+      [
+        "mobile/iphone-large/04-map.jpg",
+        "iPhone: iki harita odağı"
+      ],
+      [
+        "mobile/iphone-large/07-profiles.jpg",
+        "iPhone: çift profilleri"
+      ]
+    ],
+    "points": [
+      [
+        "Konum paylaşımı",
+        "Başlangıçta kapalı. İzinli son ölçüm ve güncellik uyarısı; kendime ve partnerime ayrı odak. Paylaşımı istediğin an durdur."
+      ],
+      [
+        "Profil kimliği",
+        "Profil adı ve fotoğrafı ortak alanda görünür. Rex/Teddy yedek avatar; yerel takma ad sadece o cihazdaki görünümü değiştirir."
+      ],
+      [
+        "Güven sınırı",
+        "Doğru çift/üye, rıza ve geçerli koordinat olmadan harita odağı yok. Sürekli izleme garantisi veya konum geçmişi vaadi yok."
+      ]
+    ],
+    "highlight": "Konum, profil ve mesaj önizleme tercihi birbirinden bağımsızdır.",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f"
+    ],
+    "note": "Konum ekranı bir takip hizmeti gibi sunulmuyor; son paylaşımın geçerliliğini ve erişimini kontrol ediyor. Profil gösterimi kullanıcı adı ile yerel takma adı birbirinden ayırıyor. Kaynakta çift, üye ve paylaşım durumu eşleşmeden konum odaklatılmıyor.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  ÜRÜN VE RIZA",
+      "Konum ve profil: paylaşımı kişi seçer",
+      "Konum geçmişi değil, izin varsa son paylaşılan ölçüm",
+      "Konum paylaşımı",
+      "Başlangıçta kapalı. İzinli son ölçüm ve güncellik uyarısı; kendime ve partnerime ayrı odak. Paylaşımı istediğin an durdur.",
+      "Profil kimliği",
+      "Profil adı ve fotoğrafı ortak alanda görünür. Rex/Teddy yedek avatar; yerel takma ad sadece o cihazdaki görünümü değiştirir.",
+      "Güven sınırı",
+      "Doğru çift/üye, rıza ve geçerli koordinat olmadan harita odağı yok. Sürekli izleme garantisi veya konum geçmişi vaadi yok.",
+      "Konum, profil ve mesaj önizleme tercihi birbirinden bağımsızdır.",
+      "iPhone: iki harita odağı",
+      "iPhone: çift profilleri",
+      "Kaynak: Build 12 UI / sentetik ekranlar • locationFocus.ts ve locationIdentity.ts",
+      "06 / 15"
+    ],
+    "number": 6
+  },
+  {
+    "section": "ÜRÜN VE BİLDİRİM",
+    "title": "Her cihazda tercih, her olayda kontrol",
+    "subtitle": "Kişiselleştirme ve bildirimler, mesajın veri kaydından ayrıdır",
+    "kind": "settings",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f"
+    ],
+    "note": "Görünüm seçenekleri ve bildirim tercihleri kullanıcıya ait. 13 özgün ses, sessiz ve sistem varsayılanı seçenekleri var. Kısa metin önizlemesinin varsayılanı kapalı; medya içerik yerine tür etiketiyle bildirilir. Yerel tercih, kayıtlı izin, aktarım ve iOS kuralları ayrı basamaklardır; canlı kuyruk testi gerçek kilit ekranı tesliminin yerine geçmez.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  ÜRÜN VE BİLDİRİM",
+      "Her cihazda tercih, her olayda kontrol",
+      "Kişiselleştirme ve bildirimler, mesajın veri kaydından ayrıdır",
+      "Görünüm",
+      "Açık/koyu/sistem, 11 hazır arka plan veya cihaz fotoğrafı.",
+      "Dil ve ses",
+      "8 uygulama dili; 13 özgün ses, sessiz ve iPhone varsayılanı.",
+      "Önizleme",
+      "Varsayılan kapalı; kullanıcı açarsa kısa düz metin. Medyada yalnız tür etiketi.",
+      "Cihaz tercihi",
+      "İzin + kayıt + ses / dil",
+      "Olay kuyruğu ve aktarım",
+      "Yetki, çift kapsamı, rıza kontrolü",
+      "Expo Push / APNs",
+      "iOS kilit ekranı ve sistem tercihleri",
+      "Kuyruk testi = cihaz teslimi değil. Bildirim her zaman aynı anda gelmeyebilir.",
+      "Kaynak: Build 12 • chatPushDevice.ts, chatPushPresentation.ts ve chatPushPreviewPreference.ts",
+      "07 / 15"
+    ],
+    "number": 7
+  },
+  {
     "section": "MİMARİ",
-    "type": "compare",
-    "title": "Aynı ürün, üç kaynak çizgisi",
-    "subtitle": "iOS dağıtım hattı, ana dalın PostgreSQL sürümüyle aynı paket değildir",
-    "labels": [
-      "iOS Spark~Expo / React Native, Firebase Auth ve Firestore. Test paketi bu hattan.",
-      "PostgreSQL~Ana dalda Fastify, SQL ve yerel Mailpit. Flutter ayrı bir Android istemcisi.",
-      "Firebase arşivi~Önceki Storage ve çağrılabilir işlevler ayrı tarihsel kaynak."
+    "title": "Dağıtım mimarisi: Firebase Spark",
+    "subtitle": "Yayınlanan Apple istemcisi ana daldaki PostgreSQL uygulaması değildir",
+    "kind": "architecture",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md"
     ],
-    "script": "Karşılaştırma aynı kullanım alanının değişik işletim modellerini gösteriyor. App Store paketi Fastify ana daldan üretilmedi; Flutter da iOS uygulamasının yeniden derlenmiş biçimi değil. Hesaplar ve ortak içerikler bu hatlar arasında kendiliğinden taşınmaz."
+    "note": "Yayımlanan mobil uygulama Expo SDK 58, React Native 0.88.1 ve TypeScript tabanlı. Firebase Authentication kimliği doğrular; Firestore çift alanı için dinleyici ve yazma işlemleri sağlar. Bildirim kuyruğu ayrıca aktarım ve Expo Push/APNs yolunu izler. Main dalı Fastify/PostgreSQL vaka çalışmasıdır; tarihsel Firebase ve Flutter Android ayrı kaynak/dağıtım hatlarıdır, veriler kendiliğinden taşınmaz.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  MİMARİ",
+      "Dağıtım mimarisi: Firebase Spark",
+      "Yayınlanan Apple istemcisi ana daldaki PostgreSQL uygulaması değildir",
+      "Expo / React Native",
+      "Expo SDK 58 • RN 0.88.1\nTypeScript, router, izinler",
+      "Firebase Auth",
+      "Kimlik, e-posta doğrulama, güvenli cihaz oturumu",
+      "Firestore Spark",
+      "Aktif çift, mesaj, görev, anı, profil, son konum",
+      "Bildirim hattı",
+      "Kuyruk → Cloudflare aktarımı → Expo Push / APNs",
+      "Yerel katman",
+      "SecureStore, AsyncStorage: cihaz tercihi, oturum ve yerel görünüm. Çift verisi sunucu yetkisine bağlı.",
+      "AYRI KAYNAK HATLARI — aynı üretim verisi değil",
+      "Main: Fastify / PostgreSQL",
+      "HTTP API, SQL şema, Mailpit; ayrı vaka çalışması.",
+      "Firebase arşivi",
+      "Storage / callable Functions; tarihsel yaklaşım.",
+      "Flutter Android",
+      "Ayrı istemci; Fastify API geliştirme hattı.",
+      "Kaynak: Build 12 • package.json, sparkNotes.ts ve yayın dosyası",
+      "08 / 15"
+    ],
+    "number": 8
   },
   {
-    "number": 5,
-    "section": "MİMARİ",
-    "type": "model",
-    "title": "Kimlik başka, veri yetkisi başka",
-    "subtitle": "İstemci giriş yapar; sunucu kuralları çift sınırını uygular",
-    "labels": [
-      "İstemci~Ekranlar, gezinme ve cihaz izinleri",
-      "Firebase Auth~Oturum ve doğrulanmış hesap",
-      "Firestore Rules~Etkin çift/üye, alan ve işlem sınırları",
-      "Çift belgeleri~Mesaj, görev, profil, konum ve anı"
+    "section": "MİMARİ VE KOD",
+    "title": "Kaynak ağacı ve sorumluluklar",
+    "subtitle": "Yayımlanan iOS kaynak kesiti: c155572 (Build 12)",
+    "kind": "files",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f"
     ],
-    "script": "Kullanıcının kim olduğunu bilmek, her belgenin ona ait olduğunu söylemez. Firestore kuralları isteğin geldiği hesabı ilgili üyelik ve işlemle birlikte kontrol eder. İstemcide düğme gizlemek güvenlik kuralının yerine geçmez."
+    "note": "Dosya yapısında arayüz, uygulama durumu, ürün politikaları, erişim ve doğrulama ayrılıyor. Expo router gezinmeyi, Home ekranı görünümü, store.tsx oturum ve ortak durumu birleştiriyor. sparkNotes yardımcıları eşleşme ve ortak veri işlemine bağlanıyor. Firestore kuralları, push servisi, testler ve derleme yapılandırması kendi katmanlarında. Bu ayrım testleri ve sürüm kapsamı çakışmalarını kontrol etmemizi sağlıyor.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  MİMARİ VE KOD",
+      "Kaynak ağacı ve sorumluluklar",
+      "Yayımlanan iOS kaynak kesiti: c155572 (Build 12)",
+      "Kök dizin",
+      "src/",
+      "  app/                  rota",
+      "  screens/Home.tsx      ekran",
+      "  components/           UI",
+      "  store.tsx             durum",
+      "  types.ts              veri tipleri",
+      "  lib/                  iş kuralları",
+      "  i18n/                 diller",
+      "firebase/               Spark kuralları",
+      "services/chat-push/      aktarım",
+      "tests/                  doğrulama",
+      "app.config.js / eas.json",
+      "docs/                   kanıtlar",
+      "UI ve durum",
+      "Home.tsx, store.tsx ve PairProfileProvider: görünüm, oturum, seçili çift, yerel tercih.",
+      "Veri / politika",
+      "sparkNotes.ts: okuma/yazma ve dinleyiciler. pairStartup, deliveryPolicy, consent ve medya yardımcıları.",
+      "Yayın ve kalite",
+      "app.config.js ve eas.json yapı profili; tests ve Firebase emülatörü kuralları. docs/releases kanıtı bağlıyor.",
+      "Kaynak: c155572 • dosya ve klasör sorumlulukları",
+      "09 / 15"
+    ],
+    "number": 9
   },
   {
-    "number": 6,
-    "section": "MİMARİ",
-    "type": "code",
-    "title": "Eşleşme doğrulanmadan sohbet açılmaz",
-    "subtitle": "Başlangıçta bekliyor, davet bekliyor ve eşleşti durumları ayrı",
-    "labels": [
-      "Doğrula~Çift kimliği ile üye sayısını birlikte denetle.",
-      "Yükle~Belirsiz bağlantıda yanlış ekrana geçme.",
-      "Örnek dünya~Gerçek hesap rotasından ayrı."
+    "section": "KOD VE GÜVENLİK",
+    "title": "Eşleşme ve veri yetkisi",
+    "subtitle": "Oturum sahipliği, aktif çift ve iki üye doğrulanmadan sohbet açılmaz",
+    "kind": "pair",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/pairStartup.ts",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/types.ts",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/firebase/firestore.spark.rules",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md"
     ],
-    "script": "Bir yükleme göstergesini kısaltmak için eşleşme kontrolünü kaldırmak eski bir hatayı geri getirebilir. Durum makinesi, doğrulanmış çift ve üyeler hazır olduğunda sohbeti açıyor. Rex ve Teddy’li bekleme görünümü, kimlik ve erişim kararından ayrı bir arayüz katmanı.",
-    "source": {
-      "path": "src/lib/pairStartup.ts",
-      "start": 21,
-      "end": 31,
-      "url": "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/src/lib/pairStartup.ts#L21-L31",
-      "excerpt": "21    if (!input.ready) return 'auth-loading';\n22    if (input.preview) return 'chat';\n23    if (input.verified === undefined) return 'sign-in';\n24    if (!input.verified) return 'verify-email';\n25    if (input.pair.status === 'paired') {\n26      return input.loadedPair === input.pair.pairId && input.loadedMemberCount === 2 ? 'chat' : 'pair-loading';\n27    }\n28    if (input.pair.status === 'pending') {\n29      return input.loadedPair === input.pair.pairId && input.loadedMemberCount === 1 ? 'pairing' : 'pair-loading';\n30    }\n31    return input.pair.status === 'unpaired' && !input.loadedPair && input.loadedMemberCount === 0 ? 'pairing' : 'pair-loading';"
-    }
+    "note": "Kimlik doğrulaması tek başına her belgeyi okuma yetkisi vermez. checkPairDocument ve startupRoute, aktif çiftin üyelerini kontrol ediyor ve ortak veriler yüklenene kadar bekleme durumunu koruyor. İstemci yönlendirmesi ile sunucu erişim kuralları ayrı: arayüzde bir düğmeyi saklamak güvenlik kontrolü değildir. Message, Member, LiveLocation ve SharedData tipleri bağlamın doğru taşınmasına yardımcı oluyor.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  KOD VE GÜVENLİK",
+      "Eşleşme ve veri yetkisi",
+      "Oturum sahipliği, aktif çift ve iki üye doğrulanmadan sohbet açılmaz",
+      "1. Doğrulanmış hesap",
+      "E-posta ve oturum",
+      "2. Aktif çift",
+      "İki farklı üye, doğru çift",
+      "3. Yüklenen veri",
+      "İki üye tamamlanınca sohbet",
+      "Özet kod • pairStartup.ts",
+      "if (input.pair.status === 'paired') {",
+      "  return input.loadedPair ===",
+      "    input.pair.pairId &&",
+      "    input.loadedMemberCount === 2",
+      "      ? 'chat' : 'pair-loading';",
+      "}",
+      "Sunucu erişimi",
+      "firestore.spark.rules kimlik, aktif çift, üyelik ve işlemi denetler. UI yönlendirmesi tek başına güvenlik değildir.",
+      "SharedData",
+      "members, messages, memories, locations. Message içinde author_id, couple_id, body, reply_to ve medya/işlem alanları bulunur.",
+      "Üçüncü hesap, başka çifte ait kayıt veya kapalı paylaşım erişim kazanmaz.",
+      "Kaynak: pairStartup.ts, types.ts • Build 12",
+      "10 / 15"
+    ],
+    "number": 10
   },
   {
-    "number": 7,
-    "section": "MİMARİ",
-    "type": "code",
-    "title": "Bildirim, mesaj yazımının koşulu değil",
-    "subtitle": "Kuyruk ve mesaj atomik yazılır; kesin kural reddinde güvenli geri dönüş",
-    "labels": [
-      "Normal yol~Mesaj ile kuyruk olayı birlikte yazılır.",
-      "Kesin red~Oturum hâlâ geçerliyse yalnız mesaj yeniden denenir.",
-      "Belirsiz hata~Kör yeniden deneme yok."
+    "section": "KOD VE TUTARLILIK",
+    "title": "Mesaj, teslim ve yanıt zincirleri",
+    "subtitle": "Atomik yazım, açık hata davranışı ve sınırlı bağlam okuması",
+    "kind": "messages",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/chatCommit.ts",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/deliveryPolicy.ts",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/sparkReplyWindow.ts"
     ],
-    "script": "Sistem, mesajın karşı tarafa ulaşmasını bildirim sisteminden ayrı ele alıyor. Kod yalnız kesin kural reddinde, önceki atomik işlem yazmamışken ve eşleşme bağlamı değişmemişken yalnız mesajı tekrar dener. Belirsiz ağ hatasını tekrar etmek kopya mesaj oluşturabileceğinden aynı biçimde ele alınmaz.",
-    "source": {
-      "path": "src/lib/chatCommit.ts",
-      "start": 6,
-      "end": 16,
-      "url": "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/src/lib/chatCommit.ts#L6-L16",
-      "excerpt": " 6    if (!enqueueWithMessage) {\n 7      await sendWithoutPush();\n 8      return;\n 9    }\n10    try {\n11      await enqueueWithMessage();\n12    } catch (error) {\n13      const code = (error as {code?: unknown} | null)?.code;\n14      if (code !== 'permission-denied' || !stillCurrent()) throw error;\n15      await sendWithoutPush();\n16    }"
-    }
+    "note": "Mesaj yazımı ile bildirim kuyruğu ayrı sonuçlar. Commit kurallarca kesin reddedildiyse ve çift/oturum değişmediyse mesaj push alanları olmadan tekrar denenebilir. Belirsiz ağ hatasında aynı yazımı tekrarlamamak çift kayıt riskini önlüyor. Teslim ve okundu, alıcının ayrı kayıtlarıyla değerlendirilir. Alıntı penceresi belirli belgeyi ve en fazla 32 çevre satırını çekiyor.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  KOD VE TUTARLILIK",
+      "Mesaj, teslim ve yanıt zincirleri",
+      "Atomik yazım, açık hata davranışı ve sınırlı bağlam okuması",
+      "Özet kod • chatCommit.ts (atomik yazım)",
+      "try { await enqueueWithMessage(); }",
+      "catch (error) {",
+      "  if (code !== 'permission-denied'",
+      "      || !stillCurrent()) throw error;",
+      "  await sendWithoutPush();",
+      "}",
+      "Kaynak • deliveryPolicy.ts",
+      "if (hasReadReceipt) return 'read';",
+      "return message.sync.delivered",
+      "  ? 'delivered' : 'sent';",
+      "Mesaj + push",
+      "Kesin izin reddinde, bağlam değişmemişse yalnız mesaj tekrar yazılır. Belirsiz ağ hatasında tekrar yapılmaz.",
+      "Okuma ve yanıt",
+      "Alıcı kabul/teslim/okundu olayları ayrı. Yanıtta kesin hedef + önce/sonra 16’şar satır, bütün sohbet taranmaz.",
+      "Gönderildi → teslim → okundu. Üç ayrı durum; bildirim bunlardan hiçbiriyle özdeş değildir.",
+      "Kaynak: chatCommit.ts, deliveryPolicy.ts, sparkReplyWindow.ts • Build 12",
+      "11 / 15"
+    ],
+    "number": 11
   },
   {
-    "number": 8,
-    "section": "ARAYÜZ",
-    "type": "flow",
-    "title": "Sohbet yazımı ve klavye",
-    "subtitle": "Yazı, çıplak metin ve medya akışından ayrı ele alınır",
-    "labels": [
-      "Mesaj kutusu~Boşken mikrofon. Metin girilince Gönder görünür.",
-      "Klavye~Yazılan metin görünür kalmalı; aşağı kaydırma kapatır.",
-      "Arama~Sohbet içi arama ve göreve erişim üst başlıkta."
+    "section": "KOD VE VERİ SINIRI",
+    "title": "Medya, rıza ve gizlilik politikaları",
+    "subtitle": "Ücretsiz altyapının veri sınırlarına göre ölçülebilir kararlar",
+    "kind": "limits",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/voiceNote.ts",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/chatMessageMutation.ts",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/c1555729d67f2c82b35deb6876ac4ba17f8f355f/src/lib/presencePolicy.ts",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md"
     ],
-    "script": "Klavyenin açılmadan kapanması ve gereğinden ağır hareket etmesi gerçek cihazda bildirilmiş sorunlardı. Akışın hedefi ek tutamaç koymadan mesaj kutusunu sistem klavyesiyle birlikte taşımak. Bir simülatörün derlemeyi açması, iPhone’da klavyenin akıcı çalıştığını kanıtlamaz."
+    "note": "Ses kaydı 20 kbps AAC mono ayarıyla 5 dakikaya çıkarıldı, byte üst sınırı ayrıca denetleniyor. Bu sınır Firestore belgesinde fotoğraf ve metadata için alan bırakmak amacıyla tasarlandı. Okundu ve çevrimiçi sinyalleri sürelidir; konum paylaşımı izinle sınırlıdır. Mesajlar uçtan uca şifreli olarak sunulmaz. Tek görünümlük fotoğrafı güvenli atomik ve silme iş akışı olmadan açmadık.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  KOD VE VERİ SINIRI",
+      "Medya, rıza ve gizlilik politikaları",
+      "Ücretsiz altyapının veri sınırlarına göre ölçülebilir kararlar",
+      "300 sn",
+      "Ses süresi",
+      "5 dk AAC mono; 20 kbps ve 820.000 byte tavanı ile kayıt doğrulanır.",
+      "15 dk",
+      "Mesaj işlemi",
+      "Kendi uygun mesajında zaman penceresi. Silme yerinde “Bu mesaj silindi”.",
+      "165 sn",
+      "Çevrimiçi sinyali",
+      "Ön plan sinyalinin lease süresi; yazıyor 7 sn sonra geçersizleşebilir.",
+      "Medya tanımı",
+      "Photo, sticker ve voice alanları ayrı doğrulanır. Beş dakikalık ses, fotoğraf ve metadata için belge bütçesi ayrıldı.",
+      "Gizlilik ve sınırlar",
+      "Opt-in konum ve bildirim önizlemesi; iptal ve eşleşme kapsamı ayrı. Mesajlar E2EE olarak sunulmuyor.",
+      "Tek görünümlük fotoğraf kapalı: güvenli tüketim ve canlı silme kanıtı olmadan yayınlanmadı.",
+      "Kaynak: voiceNote.ts, chatMessageMutation.ts, presencePolicy.ts • Build 12",
+      "12 / 15"
+    ],
+    "number": 12
   },
   {
-    "number": 9,
-    "section": "ARAYÜZ",
-    "type": "code",
-    "title": "Alıntıya basınca asıl mesaja dön",
-    "subtitle": "Yüklü olmayan mesaj için en çok 16 önceki ve 16 sonraki satır",
-    "labels": [
-      "Yanıt~Eşleşme içindeki asıl mesaj kimliği.",
-      "Kesin hedef~Önce hedefi sunucudan denetle.",
-      "Sınırlı pencere~Tam sohbeti yeniden indirme."
+    "section": "DOĞRULAMA VE YAYIN",
+    "title": "iPhone ve iPad: kaynaktan App Store’a",
+    "subtitle": "Her aşama farklı bir kanıt; iki gerçek telefon kabulünden sonra mağaza paketi",
+    "kind": "release",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157",
+      "https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472"
     ],
-    "script": "Sağa kaydırma ya da menüde Yanıtla ile başka bir mesaj iliştirilebilir. Alıntıya dokunulduğunda hedef yüklü değilse Build 12 kaynağı bir kesin hedef ve sınırlı bir bağlam penceresi ister. Eski veya erişilemeyen bir hedef, farklı çifte ait içerikle doldurulmaz.",
-    "source": {
-      "path": "src/lib/sparkReplyWindow.ts",
-      "start": 6,
-      "end": 16,
-      "url": "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/src/lib/sparkReplyWindow.ts#L6-L16",
-      "excerpt": " 6  const CONTEXT = 16;\n 7  /** One exact match then at most 32 surrounding rows, never a full chat scan. */\n 8  export async function readSparkReplyWindow(messages: CollectionReference, pairId: string, id: string): Promise<Message[]> {\n 9    if (!validChatReplyId(id) || messages.path !== 'sparkPairs/'+pairId+'/messages') return [];\n10    const target = await getDocFromServer(doc(messages,id));\n11    if (!target.exists()) return [];\n12    const anchor = confirmedMessage(target);\n13    if (anchor.couple_id !== pairId || anchor.view_once || !Number.isFinite(Date.parse(anchor.created_at))) return [];\n14    const [older,newer] = await Promise.all([\n15      getDocsFromServer(query(messages,orderBy('created_at'),endBefore(target),limitToLast(CONTEXT))),\n16      getDocsFromServer(query(messages,orderBy('created_at'),startAfter(target),limit(CONTEXT))),"
-    }
+    "note": "19 Aralık önceki arşiv kaydı, sonradan yayımlanan kaynak olarak okunmamalı. 21 Aralık Build 12 c155572 kaynak çizgisinden iki iPhone için imzalı Ad Hoc paket hazırlandı. Kullanıcılar kabul etti; aynı kaynak mağaza dağıtım imzasıyla ayrı paketlendi. Apple onayından sonra 0.1.3 Türkiye mağazasında yayımlandı. Kaynak/derleme, kullanıcı kabulü, yayın ve canlı servis davranışı farklı kanıtlardır.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  DOĞRULAMA VE YAYIN",
+      "iPhone ve iPad: kaynaktan App Store’a",
+      "Her aşama farklı bir kanıt; iki gerçek telefon kabulünden sonra mağaza paketi",
+      "Kaynak",
+      "c155572",
+      "Arşiv",
+      "Native Release",
+      "İmza",
+      "2 cihaz IPA",
+      "Cihaz",
+      "Kullanıcı kabulü",
+      "Mağaza",
+      "Ayrı imza + onay",
+      "Zorluk ve çözüm",
+      "İmzalı test IPA için doğru sertifika/provizyon; ücretsiz Mac kapasitesi ve derleme sorunu; test paketi ile mağaza paketi ayrı.",
+      "Kanıt düzeyleri",
+      "Yerel testler ve emulator → native arşiv → 2 gerçek iPhone kabulü → Apple inceleme/onay. 21 ayrı Türkçe iPhone/iPad mağaza ekranı; 8 dil.",
+      "iPad: Build 12 mağaza ekranı",
+      "21 Aralık: 0.1.3 (12), Türkiye App Store’da yayında.",
+      "Kaynak: Build 12 yayın dosyası • iPhone/iPad mağaza görselleri ve App Store",
+      "13 / 15"
+    ],
+    "number": 13
   },
   {
-    "number": 10,
-    "section": "ARAYÜZ",
-    "type": "compare",
-    "title": "Mesaj menüsü: yerel ve ortak işlem",
-    "subtitle": "Düzenleme ve ortak silme, yayımlanan mobil sürümde etkin",
-    "labels": [
-      "Benden sil~Yalnız o cihazın sohbet görünümünü etkiler.",
-      "Düzenle~Kendi düz metnini ilk 15 dakikada düzelt.",
-      "Herkesten sil~Metin yerine “Bu mesaj silindi” kalır."
+    "section": "DOĞRULAMA VE YAYIN",
+    "title": "Mac Catalyst: ayrı derleme, ayrı inceleme",
+    "subtitle": "Apple Silicon ARM64; iOS kod çizgisi üzerine uyarlama",
+    "kind": "mac",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50974300455",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md"
     ],
-    "script": "Bu tasarımın amacı yerel gizleme ile iki kişinin ortak kaydını değiştirmeyi açıkça ayırmak. 15 dakika sınırı aday kurallarda gönderim saati ve sunucu istek saatiyle değerlendirilir. Daha önce alınan ekran görüntüleri, kopyalar veya teslim edilmiş bildirimler geri alınmış sayılmaz. Yayımlanan derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin; tek görünümlük fotoğraf ise kapalı."
+    "note": "Mac için Expo native modüllerinin Catalyst uyumluluğu ve pencere davranışı sınandı. 7/7 sentetik arayüz kontrolü geçti. Build 13 yükleme uyarılarında kategori UTI ve yalnız root okuyabilen dosyalar bulundu; Build 14’te kategori ve gerçek kurulum izinleri düzeltilip imzalı PKG doğrulandı. Apple işleme tamamlandı ve 22 Aralık inceleme başvurusu yapıldı. Otomatik yayın seçili; onay ve ayrı Mac mağaza yayını henüz doğrulanmadı.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  DOĞRULAMA VE YAYIN",
+      "Mac Catalyst: ayrı derleme, ayrı inceleme",
+      "Apple Silicon ARM64; iOS kod çizgisi üzerine uyarlama",
+      "Mac Catalyst: sohbet, sentetik veri",
+      "7/7 native arayüz kontrolü",
+      "Mac uyarlaması",
+      "ARM64: native modüller, App Sandbox, pencere ve arayüz denetimleri. Intel kapsamı doğrulanmadı.",
+      "Build 13 uyarıları",
+      "ITMS-90242: kategori UTI; ITMS-90255: root-only dosyalar. Build 14 kategori ve kurulum izinleriyle düzeltildi.",
+      "22 Aralık başvuru",
+      "İmzalı PKG işlendi. 7 Mac mağaza görseli, 8 dil; Apple incelemesinde, otomatik yayın açık.",
+      "Onay / Mac mağaza yayını henüz doğrulanmadı.",
+      "Kaynak: Mac Build 14 yayın dosyası • native QA 50974300455",
+      "14 / 15"
+    ],
+    "number": 14
   },
   {
-    "number": 11,
-    "section": "ARAYÜZ",
-    "type": "flow",
-    "title": "Fotoğraf: seç, düzenle, gönder",
-    "subtitle": "Ortak düzenleme dili; son işlem kullanıldığı yere göre değişir",
-    "labels": [
-      "Seç~Kamera veya galeri; erişim iOS iznine bağlı.",
-      "Düzenle~Kırp, yazı, çizim ve çıkartma. Profil/çıkartmada kare hedef.",
-      "Gönder~Normal fotoğrafta ayrı kısa açıklama; fotoğrafın üzerine yazıyla karıştırma."
+    "section": "SONUÇ VE KANIT",
+    "title": "Mevcut kapsam, açık işler ve kaynaklar",
+    "subtitle": "Yayımlanan ürün ile sonraki geliştirmelerin sınırı korunur",
+    "kind": "summary",
+    "sources": [
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/tree/c1555729d67f2c82b35deb6876ac4ba17f8f355f",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_BUILD_12.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/main/docs/releases/BIZBIZE_0_1_3_MAC_BUILD_14.md",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50840091157",
+      "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/50974300455",
+      "https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472"
     ],
-    "script": "Fotoğraf düzenleme ile fotoğrafın gönderilmesi iki ayrı işlem. Normal sohbet fotoğrafına yazılan açıklama, görsele çizilen metin değildir. Profil, kişisel çıkartma ve anı akışları benzer seçim ve düzenleme araçları kullanır; çıktının ölçüsü ve son düğmenin işlevi bağlama göre ayrılır."
-  },
-  {
-    "number": 12,
-    "section": "ARAYÜZ",
-    "type": "compare",
-    "title": "Sesli mesaj ve sesli anı",
-    "subtitle": "Mikrofon izninden önce kullanıcıya ne olacağı gösterilir",
-    "labels": [
-      "Kaydet~Süre ve kayıt durumu; izin yoksa erişimi açıkla.",
-      "Önizle~Oynat/duraklat, iptal et veya yeniden kaydet.",
-      "Paylaş~Sohbette gönder; Anılar’da kartla kaydet."
+    "note": "Bugünkü kazanım iPhone ve iPad mağaza sürümü, iki cihaz kullanıcı kabulü ve ayrı Mac başvurusudur. Yeni özellikler arasında teslim bildirimlerinin daha güvenilir hale gelmesi, okunduğunda bildirim temizliği, kalıcı son 20 çıkartma, özelleştirilebilir hatırlatmalar ve ortak Anı köşesi planı var; bunlar mevcut Build 12 özelliği gibi sunulmuyor. Teknik kaynak ve gerçek test kayıtları herkesçe denetlenebilir; kişisel veriler paylaşılmıyor.",
+    "visible_text": [
+      "BİZBİZE HASBİHAL  /  SONUÇ VE KANIT",
+      "Mevcut kapsam, açık işler ve kaynaklar",
+      "Yayımlanan ürün ile sonraki geliştirmelerin sınırı korunur",
+      "Doğrulanmış kapsam",
+      "iPhone/iPad 0.1.3 (12) yayında. Mac 0.1.3 (14) incelemede. 333 çıkartma, 5 dk ses, 11 arka plan, 8 dil; gerçek ekranlar sentetik veriden.",
+      "Sonraki geliştirme",
+      "Teslim/okundu iyileştirmesi, bildirim temizliği/zamanlaması, son 20 çıkartma, görev hatırlatma/başlık ve Anı etkileşimi. Bunlar yeni sürüm hedefi.",
+      "Açık kaynak bağlantıları",
+      "Build 12 kaynak ağacı",
+      "0.1.3 (12) yayın dosyası",
+      "Mobil gerçek UI: 21 ekran",
+      "Mac 0.1.3 (14) yayın dosyası",
+      "Mac 7 native kontrolü",
+      "Türkiye App Store",
+      "Bilimsel tutum: kodda bulunmak, cihazda çalışmak ve mağazada yayınlanmak ayrı iddialardır.",
+      "Durum kesiti: 24 Aralık 2026 • açık kaynak bağlantıları",
+      "15 / 15"
     ],
-    "script": "Ses kaydı, özel âna gönderilen bir medya türü. Sohbet ile Anılar aynı kayıt deneyimine yaklaşır ama aynı veri kaydına yazılmaz. Dosyayı seçme, yükleme, partnerden oynatma ve fiziksel cihazdaki ses yönlendirmesi ayrı ayrı sınanması gereken adımlar."
-  },
-  {
-    "number": 13,
-    "section": "ARAYÜZ",
-    "type": "flow",
-    "title": "333 yerleşik Rex ve Teddy çıkartması",
-    "subtitle": "Yerleşik koleksiyon ve kişisel üretim ayrı",
-    "labels": [
-      "Bul~Karakter, duygu ve yazı/tarif; son kullanılanlar.",
-      "Gönder~Bir dokunuş; metin taslağı gereksiz yere silinmez.",
-      "Kendin yap~Fotoğrafı düzenle, kategoriye ekle; kişisel paket ayrı durur."
-    ],
-    "script": "Sayı, yerleşik Rex ve Teddy kataloğuna ait. Kategori ve arama tasarımı yüzlerce çıkartmayı tek listede arama yükünü azaltıyor. İzin reddi yaşanan eski cihaz paketi ile yeni kaynakta koşulan kural testini birbirine karıştırmadan, aynı alıcıya gerçek cihazdan teslim ayrıca bakılmalı."
-  },
-  {
-    "number": 14,
-    "section": "ARAYÜZ",
-    "type": "compare",
-    "title": "Profil adı ve takma ad aynı şey değil",
-    "subtitle": "Partnerin kendi profili ile kişisel görünüm tercihi ayrıdır",
-    "labels": [
-      "Profil~Kendi adını ve fotoğrafını seç; karakter yedeği kalır.",
-      "Takma ad~Yalnız yerel tercih. Yoksa partnerin profil adı görünür.",
-      "Gösterim~Sohbet başlığı ve Konum kartlarında fotoğraf/ad."
-    ],
-    "script": "Bir kişinin seçtiği profil ismi ortak alanda görülebilir. Diğer kişinin yazdığı özel takma ad, yalnız kendi cihazında görüntüyü değiştirir; partnerin profil fotoğrafını veya hesabını değiştirmez. Bu ayrım uygulamanın ilgili ekranlarında tutarlı kalmalı."
-  },
-  {
-    "number": 15,
-    "section": "ARAYÜZ",
-    "type": "model",
-    "title": "Yazıyor, çevrimiçi ve tikler",
-    "subtitle": "Teslim, okuma ve çevrimiçi sinyalinin kanıtı farklıdır",
-    "labels": [
-      "Tek tik~Mesaj sunucuya kaydedildi.",
-      "Çift tik~Partner istemcisi teslimi onayladı; push bileti değil.",
-      "Mavi çift tik~Uygun görünür düz metin ve okundu paylaşımı.",
-      "Durum~Yazıyor ve son görülme; tercihler ve zaman sınırı uygulanır."
-    ],
-    "script": "Bildirim gelmesi, mesajın karşı cihaz tarafından okunduğu anlamına gelmez. Okundu paylaşımı uygun metin balonunun görünürlüğüne bağlı; çevrimiçi ve son görülme ayrı tercihlerdir. Uygulama arka planda veya bağlantısızken geçici durum sinyalleri kalıcı doğruluk iddiası değildir."
-  },
-  {
-    "number": 16,
-    "section": "ARAYÜZ",
-    "type": "code",
-    "title": "Haritada iki ayrı hedef",
-    "subtitle": "Kendi konumuna ve partnerinin son konumuna odaklanma ayrıdır",
-    "labels": [
-      "Kendi hedefin~Yalnız kendi geçerli paylaşılan noktan.",
-      "Partner hedefi~Son paylaşılan ölçüm; eski ise belirtilir.",
-      "Rıza yoksa~Hedefi tahmin etme veya diğer kişiye atlama."
-    ],
-    "script": "Harita sürekli canlı takip garantisi vermez. Kullanıcı paylaşımı durdurduğunda erişim ve kaydın kaldırılması ayrı kurallara bağlıdır. Ekrandaki hedef düğmeleri yalnız doğru kullanıcı ve doğru eşleşme için geçerli bir ölçüm varsa çalışmalıdır.",
-    "source": {
-      "path": "src/lib/locationFocus.ts",
-      "start": 15,
-      "end": 25,
-      "url": "https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/6f5304594be00c39feab3e60f02fd9b6af3d2b89/src/lib/locationFocus.ts#L15-L25",
-      "excerpt": "15  export function requestLocationFocus(targets: Targets, side: Side, scope: string): LocationFocus | undefined {\n16    const target = targets[side];\n17    if (!target) return undefined;\n18    return { scope, side, userId: target.user_id, pairId: target.couple_id,\n19      point: { latitude: target.latitude, longitude: target.longitude } };\n20  }\n21  \n22  export function resolveLocationFocus(request: LocationFocus | undefined, targets: Targets, scope: string) {\n23    if (!request || request.scope !== scope) return undefined;\n24    const target = targets[request.side];\n25    return target?.user_id === request.userId && target.couple_id === request.pairId ? request.point : undefined;"
-    }
-  },
-  {
-    "number": 17,
-    "section": "ARAYÜZ",
-    "type": "compare",
-    "title": "Görevler: tek atama, çift onayı",
-    "subtitle": "Görev listesindeki karar, anı üretiminden ayrı",
-    "labels": [
-      "Partnerime~Alıcı tamamlar veya reddeder; açık görev geri alınabilir.",
-      "Ortak~Her katılımcı ayrı onay verir; ilk onay yeterli değil.",
-      "Anıya dönüştür~Tamamlanan görev için ayrı kullanıcı kararı."
-    ],
-    "script": "Görevlerin ana listede sohbeti kalabalıklaştırması yerine ayrı panelde açılması hedeflendi. Ortak görevde tek kişinin iki onay vermesi, çift onayı değildir. Anıya dönüşüm bir başka kullanıcı eylemi; tamamlandı diye otomatik olarak kişisel arşive alınmıyor."
-  },
-  {
-    "number": 18,
-    "section": "ARAYÜZ",
-    "type": "flow",
-    "title": "Anılar ve kişiselleştirme",
-    "subtitle": "Tarihli kart ile cihazdaki görünüm seçimi birbirinden farklı",
-    "labels": [
-      "Takvim~Gün seçimi ile tarihli not, fotoğraf ve kısa sesi bul.",
-      "Görünüm~Açık/koyu/sistem; 11 hazır arka plan veya yerel galeri.",
-      "Dil~Sekiz uygulama dili; eski çekimlerde üç örnek dil gösterilir."
-    ],
-    "script": "Anılar sohbetteki tüm medyanın otomatik kopyası değildir. Kullanıcının seçtiği kartta tarih, not ve isteğe bağlı ekler var. Uygulama dili ile mağazanın hangi dillerde listelendiği de farklı ayarlar; eski simülatör görüntüleri bugünkü adayın ekran kaydı değildir."
-  },
-  {
-    "number": 19,
-    "section": "ARAYÜZ",
-    "type": "screens",
-    "title": "Tarihsel uygulama ekranları",
-    "subtitle": "Gerçek iOS simülatörü, sentetik sohbet. Build 12 veya fiziksel cihaz görüntüsü değildir.",
-    "labels": [
-      "Türkçe~Tarihsel örnek",
-      "English~Historical example",
-      "Deutsch~Historisches Beispiel"
-    ],
-    "script": "Bu üç ekran önceki mühendislik kesitinden. Arayüzü göstermek için sentetik sohbet kullanıldı; kişisel mesaj yok. Görselleri tarihsel olarak etiketliyorum çünkü yeni sürümün kabulü için güncel iPhone/iPad ekranı ve aynı kapsam ayrı ayrı doğrulanmalı."
-  },
-  {
-    "number": 20,
-    "section": "BİLDİRİM",
-    "type": "model",
-    "title": "Sohbet ve bildirim iki ayrı zincir",
-    "subtitle": "Firestore kaydı, Expo bileti ve telefondaki görünürlük ayrı kanıtlar",
-    "labels": [
-      "1 · Kuyruk~İzinli ve zamanlı iş kaydı.",
-      "2 · Relay~Aktif alıcı, izin ve uygun olay denetimi.",
-      "3 · Expo / APNs~Gönderim isteği ve cihaz yönlendirmesi.",
-      "4 · iPhone~Kilit ekranı, Bildirim Merkezi, Odak ve izinler."
-    ],
-    "script": "Bir bildirim servisinin isteği kabul etmesi, kilit ekranında göründüğünü kanıtlamaz. Canlı sistemde genel bildirim iPhone’da görülmüş olsa da bu kısa mesaj önizlemesi ya da özel sesin doğrulaması değil. Bu akışta ham mesaj veya kişisel cihaz bilgisi kanıt olarak paylaşılmaz."
-  },
-  {
-    "number": 21,
-    "section": "BİLDİRİM",
-    "type": "compare",
-    "title": "Önizleme açıkken bile metin koşullu",
-    "subtitle": "Cihaz tercihi, sunucu kapsamı ve iOS görünürlüğü ayrı",
-    "labels": [
-      "Varsayılan~Önizleme kapalı; genel bildirim metni.",
-      "Açık~Uygun düz metin, yalnız doğrulanmış cihaz ve canlı test kapsamı.",
-      "iPhone~iOS kilit ekranı tercihi değişmez; gerçek metin teslimi doğrulanmadı."
-    ],
-    "script": "Önizleme düğmesinin yeşil olması tek başına yeterli değil. Cihaz kaydındaki rıza, olayın zamanı ve yetkili çift kapsamı sınanır; iOS kilit ekranı ayarı ayrıca uygulanır. Fotoğraf açıklaması, ses, çıkartma veya tek görünümlük içerik düz metin önizlemesi değildir."
-  },
-  {
-    "number": 22,
-    "section": "BİLDİRİM",
-    "type": "compare",
-    "title": "13 özgün ses ve medya türleri",
-    "subtitle": "Ses seçimi ile bildirim gövdesi birbirini açmaz",
-    "labels": [
-      "Sesler~13 uygulama sesi, iPhone varsayılanı ve Sessiz; ayrı dinletme.",
-      "Medya etiketi~“Fotoğraf gönderdi”, “Sesli mesaj gönderdi”, “Çıkartma gönderdi”.",
-      "Kanıt~Cihazda teslimi uygulama ve sistem izinleriyle birlikte doğrula."
-    ],
-    "script": "Ses tercihi bu kurulum içindir. Medya etiketleri, önizleme açıksa dosyanın içeriğini değil türünü gösterir. Yerel doğrulama ile cihazda bildirimi almak ayrı kanıtlardır."
-  },
-  {
-    "number": 23,
-    "section": "BİLDİRİM",
-    "type": "compare",
-    "title": "Tek görünümlük fotoğraf henüz kapalı",
-    "subtitle": "Geliştirme adayı ile yayın kapsamı ayrılır",
-    "labels": [
-      "Tasarım~15 sn, 30 sn, 1 dk, 1 dk 30 sn veya 2 dk; süre gönderimde başlar.",
-      "Sınır~Tek açma ve süre sonunda erişimi kesme tasarımı; temizlik ayrı.",
-      "Dürüstlük~Ekran görüntüsü veya ikinci cihazla kopyaya karşı garanti yok."
-    ],
-    "script": "Bu özellik Build 12’de etkin değil; yeni ürün ekranlarında çalışıyor gibi gösterilmiyor. Kodun yerel denemesi, gerçek dağıtımda süresi dolan içeriğin silindiğini ve iki cihazdan aynı anda yalnız bir açmanın çalıştığını göstermez. Ekran koruma önlemleri de güvenli kopyalanamazlık garantisi değildir."
-  },
-  {
-    "number": 24,
-    "section": "KANIT",
-    "type": "stats",
-    "title": "Kanıtın dört farklı seviyesi",
-    "subtitle": "Sonuç yalnız koşulan ortamın ve kaynak kesitinin sonucudur",
-    "labels": [
-      "Kaynak~Tip, yapılandırma, iş kuralı ve kod denetimi.",
-      "Yerel~Sentetik iki hesap ve Firestore Rules emülatörü.",
-      "Arşiv~GitHub macOS runner’da native iOS arşivi; bu çıktı imzasız.",
-      "Fiziksel~İmzalı IPA kurulumu ve gerçek kullanım kabulü ayrı."
-    ],
-    "script": "Yerel testler üçüncü hesabın reddi veya uygulamanın veri sözleşmesi gibi kontrollerde değerlidir. Native arşiv, Objective-C/Swift ve JS varlıklarının derlenmesine dair farklı kanıt verir. Uygulama arka plandayken bildirim ve ses için fiziksel iPhone testi gerekmeye devam eder."
-  },
-  {
-    "number": 25,
-    "section": "KANIT",
-    "type": "flow",
-    "title": "Gerçek cihazda kabul sırası",
-    "subtitle": "Aynı aday, iki eşleşmiş test hesabı ve kişisel veri içermeyen içerik",
-    "labels": [
-      "Çift~Yeni/yanlış davet, yeniden açış ve ikinci oturum.",
-      "Sohbet~Klavye, fotoğraf, ses, çıkartma; profil, yanıt ve tikler.",
-      "Kurallar~Konum rızası, üçüncü hesabın reddi; kilit ekranı ve bildirim."
-    ],
-    "script": "Kabul testinin amacı bir özelliğin arayüzde görünmesi değil, iki tarafta doğru davranması. Cihaz, yapı ve test edilen özellik kaydedilir. Örneğin iPhone’da metin önizlemesi açık ve kapalı ayrı mesajla, Odak ve iOS önizleme ayarı dikkate alınarak sınanır."
-  },
-  {
-    "number": 26,
-    "section": "YAYIN",
-    "type": "flow",
-    "title": "0.1.3 yayında: iPhone ve iPad",
-    "subtitle": "Cihaz kabulü, mağaza yayını ve Mac ayrı değerlendirilir",
-    "labels": [
-      "Mobil mağaza~0.1.3 (12), Türkiye App Store’da doğrulandı.",
-      "İki iPhone~Aynı ürün kaynağı, ayrı cihaz imzası.",
-      "Mac Catalyst~Build 14 Apple incelemesinde; henüz yayında değil."
-    ],
-    "script": "Türkiye mağazasında iPhone ve iPad için 0.1.3 doğrulandı. İki iPhone’da denenen paketle mağaza sürümü aynı ürün kaynağından geliyor, ama dağıtım imzaları ayrı. Apple Silicon Mac Catalyst için yedi sentetik arayüz kontrolü geçti; 0.1.3 (14) Apple incelemesine gönderildi. Otomatik yayın seçili, henüz Mac mağazasında yayında değil."
-  },
-  {
-    "number": 27,
-    "section": "YAYIN",
-    "type": "compare",
-    "title": "İmzalı paket neyi içeriyor?",
-    "subtitle": "Build 12 kapsamı, daha sonraki geliştirme dalıyla karıştırılmaz",
-    "labels": [
-      "Etkin yapılandırma~Normal fotoğraf, ses ve mesaj düzenleme/silme.",
-      "Kapalı~Tek görünümlük fotoğraf.",
-      "Canlı doğrulama~Bildirim ve cihaz kapsamı ayrı sınanır."
-    ],
-    "script": "Bu ayrım yayımlanacak özellik listesinin temelidir. Derleme 12’nin kaynak yapılandırmasında mesaj düzenleme ve silme etkin. Bir ayarın etkin olması, ilgili canlı akışın her cihazda doğrulandığı anlamına gelmez. Tek görünümlük fotoğraf mobil mağaza sürümünde yer almıyor. Bildirimlerde uygulama ayarı ve sistem tercihlerinin birlikte ne yaptığı ayrı test konusu."
-  },
-  {
-    "number": 28,
-    "section": "YAYIN",
-    "type": "flow",
-    "title": "Mağaza malzemeleri ve veri sınırı",
-    "subtitle": "Ürün sayfası, gerçek uygulamanın doğrulanmış davranışını anlatmalı",
-    "labels": [
-      "Görseller~Mobil 21, Mac 7: Türkçe örnek ekranlar.",
-      "Metin~İki kişilik özel mesajlaşma; sekiz dil için tutarlı özellik kapsamı.",
-      "Gizlilik~Rıza, destek ve veri bildirimi gerçek dağıtımla eşleşmeli."
-    ],
-    "script": "Önceki sunum ekranları App Store görsel setiyle aynı değil. Mobil mağazada 21, Mac için 7 Türkçe örnek ekran doğrulandı; her iki platformun açıklamaları sekiz dilde. Ürün açıklaması özel iki kişilik uygulamayı tanımlar, doğrulanmamış özellikleri satış vaadi yapmaz. Destek, gizlilik ve inceleme notları uygulamayla aynı kapsamı ifade etmeli."
-  },
-  {
-    "number": 29,
-    "section": "SONUÇ",
-    "type": "flow",
-    "title": "Ürünü özellik değil, davranış anlatır",
-    "subtitle": "Bir karar, bir teknik dayanak, o dayanağın sınırı",
-    "labels": [
-      "Tasarım~İki kişilik alan ve rızaya bağlı paylaşım.",
-      "Yazılım~Yetki sunucuda, cihaz tercihleri yerelde, medya erişimi sınırlı.",
-      "Teslim~Kaynak, imza, test ve mağaza yayını ayrı durumlar."
-    ],
-    "script": "Bu çalışma yalnız ekranlardan ibaret değil; kullanıcı isteğini veri yetkisine, geliştirme kararını doğrulamaya bağlama çalışması. Hangi sürümde neyi gösterdiğimizi ve hangi testin nerede geçtiğini ayırınca ilerlemeyi daha dürüst ölçüyoruz. Açık sonuçlar sonraki sürüm için izleme maddesi olarak kalıyor."
-  },
-  {
-    "number": 30,
-    "section": "KAYNAK",
-    "type": "refs",
-    "title": "Kaynağı açıp kontrol edin",
-    "subtitle": "Kod, arşiv, mağaza kaydı ve tarihsel görseller birbirinden ayrılır",
-    "labels": [
-      "Yayımlanan mobil kaynak~c155572, iOS/iPadOS 0.1.3 (12)",
-      "İlk iOS adayının arşivi~GitHub Actions 50465549352",
-      "Türkiye App Store kaydı~BizBize Hasbihal, iPhone ve iPad 0.1.3",
-      "Teknik ekler~Rapor ve sürüm günlüğü; sentetik tarihsel çekim"
-    ],
-    "script": "Paylaşılan kaynaklar açık kod, sentetik ekran veya sürüm bağlantılarıdır. İmzalama kimliği, hesap bilgisi ve kişisel sohbet dokümana taşınmaz. Son slayt, hangi iddiayı hangi kanıtla denetleyebileceğinizi gösterir."
+    "number": 15
   }
 ]
