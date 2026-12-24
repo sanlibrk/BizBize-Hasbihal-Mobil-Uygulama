@@ -20,6 +20,8 @@ iPhone ve iPad · 0.1.3 (12) · Apple Silicon Mac · 0.1.3 (14) incelemede
 
 [Konuşma metni PDF](docs/academic/BizBize_Konusma_Metni.pdf) · [Slayt numaralı notlar](docs/academic/BIZBIZE_KONUSMACI_NOTLARI.md) · [Yayın günlüğü](docs/SPARK_IOS_STATUS.md)
 
+**Teknik soru-cevap rehberi (109 soru):** [PDF](docs/academic/BizBize_Teknik_Soru_Cevap.pdf) · [GitHub’da oku](docs/academic/BIZBIZE_TEKNIK_SORU_CEVAP.md)
+
 </div>
 
 ## Yayın durumu · 0.1.3
