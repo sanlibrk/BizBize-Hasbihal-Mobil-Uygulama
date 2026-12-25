@@ -2,7 +2,7 @@ name: Android local Firebase interaction
 on:
   push:
     branches: [android/b12-parity]
-    paths: ['.github/workflows/android-firebase-ui.yml']
+    paths: ['.github/workflows/android-firebase-ui.yml', 'src/components/ChatKeyboardFrame.android.tsx']
   workflow_dispatch:
 permissions:
   contents: read

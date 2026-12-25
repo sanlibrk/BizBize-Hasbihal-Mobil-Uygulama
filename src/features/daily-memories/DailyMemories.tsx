@@ -74,7 +74,7 @@ export default function DailyMemories({ userId, preview, cloud, pairId, members 
     });
   }, []);
   useEffect(() => {
-    if (Platform.OS !== 'ios') return;
+    if (Platform.OS === 'web') return;
     const show = Keyboard.addListener('keyboardDidShow', revealFocusedNote);
     return () => show.remove();
   }, [revealFocusedNote]);
@@ -194,7 +194,7 @@ export default function DailyMemories({ userId, preview, cloud, pairId, members 
       {!draft.id && !showCalendar && <Button title={t("Takvimden tarih seç")} secondary icon={CalendarDays} disabled={busy} onPress={toggleCalendar} />}
       <Field ref={noteInput} label={t("Anı notun")} testID="daily-memory-input" placeholder={t("Bugün neyi hatırlamak istersin?")}
         style={s.noteInput} value={draft.body}
-        onFocus={() => { if (Platform.OS === 'ios' && Keyboard.isVisible()) revealFocusedNote(); }}
+        onFocus={() => { if (Platform.OS !== 'web' && Keyboard.isVisible()) revealFocusedNote(); }}
         onChangeText={body => setDraft(previous => previous ? { ...previous, body } : previous)} editable={!busy} multiline scrollEnabled maxLength={draftLimit} />
       {canVoice && <View style={s.actions}>
         {editedVoice?.voice_bytes && <VoicePlayButton message={editedVoice}

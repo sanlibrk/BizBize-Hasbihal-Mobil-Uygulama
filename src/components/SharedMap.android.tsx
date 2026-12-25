@@ -71,7 +71,7 @@ export default function SharedMap(props:MapProps) {
   const onMapPress=(x:number,y:number)=>{
     const c=worldPixel(center,zoom);pick?.(coordinateAt(c.x+x-size.width/2,c.y+y-size.height/2,zoom));
   };
-  return <View style={s.root} testID="android-shared-map" onLayout={e=>setSize(e.nativeEvent.layout)}>
+  return <View style={s.root} testID="android-shared-map" onLayout={e=>{const {width,height}=e.nativeEvent.layout;setSize(old=>old.width===width&&old.height===height?old:{width,height});}}>
     <View {...responder.panHandlers} style={StyleSheet.absoluteFill} collapsable={false}>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill,{transform:[{translateX:shift.x},{translateY:shift.y}]}]}>
         {tiles.map(tile=><Image key={tile.id} source={{uri:tile.url,headers:{'User-Agent':'BizBizeHasbihal-Android/0.1.3'}}} style={{position:'absolute',left:tile.x,top:tile.y,width:tileEdge+0.5,height:tileEdge+0.5}} fadeDuration={0}/>)}
