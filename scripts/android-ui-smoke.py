@@ -24,6 +24,16 @@ def find(target):
         except (subprocess.CalledProcessError,ET.ParseError):
             pass
         time.sleep(1.5)
+    try:
+        dest=Path('android-smoke-proof')
+        dest.mkdir(exist_ok=True)
+        (dest/'failure-screen.png').write_bytes(adb('exec-out','screencap','-p'))
+        (dest/'failure-ui.xml').write_bytes(adb('shell','cat','/sdcard/window.xml'))
+        logs=adb('logcat','-d','-s','AndroidRuntime','ReactNativeJS','ReactNative','ExpoModulesCore')
+        (dest/'failure-logcat.txt').write_bytes(logs)
+        print(logs.decode(errors='replace')[-14000:])
+    except subprocess.CalledProcessError:
+        pass
     raise AssertionError(f'Android UI element not found: {target}')
 
 def tap(target):
@@ -38,7 +48,7 @@ def screenshot(name):
     (dest/(name+'.png')).write_bytes(adb('exec-out','screencap','-p'))
 
 if __name__ == '__main__':
-    adb('shell','am','start','-n','com.sanlibrk.bizbize/.MainActivity')
+    print(adb('shell','am','start','-W','-n','com.sanlibrk.bizbize/.MainActivity').decode())
     find('Örnek dünyayı keşfet')
     screenshot('01-welcome')
     tap('Örnek dünyayı keşfet')

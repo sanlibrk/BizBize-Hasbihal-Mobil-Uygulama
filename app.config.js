@@ -96,7 +96,7 @@ module.exports = ({ config }) => {
     extra: { ...config.extra, bizBizeChatPush: chatPush || androidPush, bizBizeChatPushTones: chatPushTones, bizBizePushContentPreview:pushContentPreview, ...(projectId ? { eas: { ...config.extra?.eas, projectId } } : {}) },
   };
   if (android) {
-    const { withAndroidManifest } = require('expo/config-plugins');
+    const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
     result.plugins = result.plugins.map(plugin => {
       if (!Array.isArray(plugin)) return plugin;
       const [name, options] = plugin;
@@ -106,7 +106,18 @@ module.exports = ({ config }) => {
       if (name === 'expo-media-library') return [name, {...options, granularPermissions: photos ? ['photo'] : []}];
       return plugin;
     });
-    return withAndroidManifest(result, config => {
+    // Keep R8 optimization enabled; Room resolves WorkDatabase by class name at
+    // startup. Preserve exactly that reflection contract if a future native
+    // dependency reintroduces WorkManager.
+    const guarded = withDangerousMod(result,['android',async config=>{
+      const fs=require('node:fs/promises'),path=require('node:path');
+      const file=path.join(config.modRequest.platformProjectRoot,'app','proguard-rules.pro');
+      const rule='\n# Android WorkManager/Room reflective database startup\n-keep class androidx.work.impl.WorkDatabase { *; }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n';
+      const existing=await fs.readFile(file,'utf8');
+      if(!existing.includes('Android WorkManager/Room reflective database startup'))await fs.appendFile(file,rule);
+      return config;
+    }]);
+    return withAndroidManifest(guarded, config => {
       const manifest = config.modResults.manifest;
       const permissions = manifest['uses-permission'] ?? [];
       const add = name => {
