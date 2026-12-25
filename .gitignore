@@ -58,3 +58,10 @@ emulator-data/
 *firebase-adminsdk*.json
 credentials*.json
 DEVICE_TEST_RESULTS.md
+
+# Private Android release configuration, kept outside Git
+**/google-services.json
+**/keystore.properties
+**/key.properties
+**/*.keystore
+**/local.properties
