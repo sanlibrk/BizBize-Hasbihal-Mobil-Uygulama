@@ -4,6 +4,7 @@ from importlib.machinery import SourceFileLoader
 from pathlib import Path
 helpers=SourceFileLoader('android_ui_helpers',str(Path(__file__).with_name('android-ui-smoke.py'))).load_module()
 adb,find,tap,screenshot=helpers.adb,helpers.find,helpers.tap,helpers.screenshot
+assert_message,assert_composer_above_ime=helpers.assert_message,helpers.assert_composer_above_ime
 package='com.sanlibrk.bizbize'
 adb('shell','pm','grant',package,'android.permission.CAMERA')
 adb('shell','pm','grant',package,'android.permission.RECORD_AUDIO')
@@ -21,9 +22,10 @@ find('FIREBASE EMÜLATÖRÜ')
 screenshot('07-local-pair')
 tap('chat-compose-input')
 adb('shell','input','text','AndroidFirebaseNative')
+assert_composer_above_ime('chat-send',name='local-keyboard-insets')
 tap('chat-send')
+assert_message('AndroidFirebaseNative')
 adb('shell','input','keyevent','4')
-find('AndroidFirebaseNative')
 screenshot('08-local-message')
 # The real app records, validates and uploads bounded AAC; permission is granted
 # only to the disposable Android emulator. Emulated microphone audio can be silent.

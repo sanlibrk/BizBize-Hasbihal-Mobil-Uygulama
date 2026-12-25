@@ -808,7 +808,7 @@ const ChatRow = memo(function ChatRow({
         </View>
       </Pressable>}
       {reportable || canReply || canReact || deletable || editable || hideable || canStar || canJumpQuote || copyText !== undefined
-        ? <Pressable style={s.bubbleText} onLongPress={openMessageMenu} delayLongPress={450}
+        ? <Pressable testID={'chat-message-'+message.id} style={s.bubbleText} onLongPress={openMessageMenu} delayLongPress={450}
           accessible accessibilityRole="text" accessibilityLabel={sticker ? stickerLabel(sticker,language) : undefined}
           accessibilityActions={[
             ...(canJumpQuote ? [{name:'jump-quote',label:t('Alıntılanan mesaja git')}] : []),
@@ -832,7 +832,7 @@ const ChatRow = memo(function ChatRow({
             else if (event.nativeEvent.actionName === MESSAGE_HIDE_ACTION && hideable) onHide(message);
             else if (event.nativeEvent.actionName === MESSAGE_REPLY_ACTION && canReply) onReply(messageId);
           }}>{bubbleText}</Pressable>
-        : <View style={s.bubbleText}>{bubbleText}</View>}
+        : <View testID={'chat-message-'+message.id} style={s.bubbleText}>{bubbleText}</View>}
       {!removed && (voiceControl || photoControl) && <ChatMessageHold.Provider value={canReact ? openMessageMenu : undefined}>
         {voiceControl}{photoControl}
       </ChatMessageHold.Provider>}

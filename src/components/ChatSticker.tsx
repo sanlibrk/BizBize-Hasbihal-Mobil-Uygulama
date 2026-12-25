@@ -2,7 +2,7 @@ import { formKeyboardScroll } from './FormKeyboard';
 import { useColors } from './AppearanceProvider';
 import type { ThemeColors } from '../lib/themePreferences';
 import React, { memo, useEffect, useMemo, useState } from 'react';
-import { Animated, FlatList, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, FlatList, Image, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Clock3, Plus, Search, SlidersHorizontal } from 'lucide-react-native';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { type ChatSticker, type StickerMood, type StickerCharacter, chatStickers, chatSticker, findStickers, groupOfficialStickers, stickerCategory, stickerHasText, stickerLabel } from '../lib/chatStickers';
@@ -78,7 +78,7 @@ function Face({ rex, mood }: { rex: boolean; mood: StickerMood }) {
 
 export const StickerArt = memo(function StickerArt({ sticker, size, label }: { sticker: ChatSticker; size: number; label?: string }) {
   const original = illustratedStickerImages[sticker.id];
-  if (original) return <Image source={original} accessibilityLabel={label} accessible={!!label} resizeMode="contain" style={{width:size,height:size}} />;
+  if (original) return <Image source={original} accessibilityLabel={label} accessible={!!label} resizeMode="contain" {...(Platform.OS==='android'?{resizeMethod:'resize',fadeDuration:0} as const:{})} style={{width:size,height:size}} />;
   const { mood, character } = sticker;
   const badge = extraMoodBadge[mood];
   return <Svg width={size} height={size} viewBox="0 0 120 112" accessible={!!label} accessibilityLabel={label}>
@@ -251,7 +251,7 @@ export default function StickerPanel({ recent, busy, onPick, personal, keyboardH
     </>}
     {source==='official' && <FlatList key={tab+':'+character} {...formKeyboardScroll} automaticallyAdjustKeyboardInsets={false}
       keyboardShouldPersistTaps="always" style={styles.grid}
-      data={rows} keyExtractor={row=>row.id} initialNumToRender={6} maxToRenderPerBatch={5} windowSize={5}
+      data={rows} keyExtractor={row=>row.id} initialNumToRender={Platform.OS==='android'?4:6} maxToRenderPerBatch={Platform.OS==='android'?3:5} windowSize={5}
       ListHeaderComponent={!searching && tab==='all' && character==='all' ? <View testID="chat-sticker-recent-section">
         <View style={styles.recentHeading}>
           <Clock3 size={15} color={C.muted}/>
