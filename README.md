@@ -24,6 +24,21 @@ iPhone ve iPad · 0.1.3 (12) · Apple Silicon Mac · 0.1.3 (14) incelemede
 
 </div>
 
+## Android · Windows emülatöründe önizleme
+
+**iOS 0.1.3 (12) kaynaklı Android aday dalı:** [Kaynak ve ayrıntılı Windows kurulum kılavuzu](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/blob/android/b12-parity/ANDROID.md) · [Doğrulanan Android önizleme APK’sı](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/51750160236/artifacts/17834469318) · [Emülatör testi](https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama/actions/runs/51750160236).
+
+React Native / Expo ortak arayüzü, Android kamera, mikrofon, fotoğraf düzenleyicisi ve harita uyarlamaları ayrı dalda korunur. **Ders gösterimi için örnek dünya:** Android API 36 emülatöründe açılış, klavye, örnek metin gönderimi, çıkartma, Anılar ve harita testleri geçti. Yerel Firebase iki hesaplı gerçek medya UI testi devam ediyor; canlı bildirim, FCM ve fiziksel cihaz akıcılığı henüz doğrulanmadı. Bu paket Apple veya canlı veritabanı ayarlarını değiştirmez; Google Play dağıtım paketi değildir.
+
+Windows PowerShell, Android Studio emülatörü açıkken:
+
+```powershell
+git -c http.version=HTTP/1.1 clone --depth 1 --single-branch --branch android/b12-parity https://github.com/sanlibrk/BizBize-Hasbihal-Mobil-Uygulama.git BizBize-Android
+cd BizBize-Android
+npm ci
+npm run android:demo
+```
+
 ## Yayın durumu · 0.1.3
 
 **Güncel iPhone/iPad sürümü:** 0.1.3 (12), [Türkiye App Store’da yayında](https://apps.apple.com/tr/app/bizbize-hasbihal/id6843872472). İki iPhone’da denenen sürümün kaynak çizgisinden ayrı bir App Store paketi üretildi. Bu depo iki ayrı mimariyi de belgelediğinden, ana daldaki PostgreSQL davranışları iOS paketinin özelliği gibi okunmamalı.
