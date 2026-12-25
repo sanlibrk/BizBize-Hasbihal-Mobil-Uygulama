@@ -1,0 +1,62 @@
+name: Android Build 12 parity
+on:
+  push:
+    branches: [android/b12-parity]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/android/b12-parity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:release
+      - run: npm test
+      - run: npm run android:apk
+      - name: Verify APK and native module registration
+        run: |
+          test -s android/app/build/outputs/apk/release/app-release.apk
+          unzip -tq android/app/build/outputs/apk/release/app-release.apk
+          npx expo-modules-autolinking resolve --platform android | grep BizPhotoEditorModule
+      - name: Set up emulator KVM access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise installed Android UI (not a web preview)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: adb install android/app/build/outputs/apk/release/app-release.apk && python3 scripts/android-ui-smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-0.1.3-12-showroom-and-UI-proof
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android-smoke-proof/
+          if-no-files-found: warn
+          retention-days: 5

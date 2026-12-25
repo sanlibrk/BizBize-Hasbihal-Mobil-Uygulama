@@ -2,7 +2,7 @@ import { pushLanguage } from '../i18n/languages';
 import { useColors } from './AppearanceProvider';
 import * as Notifications from 'expo-notifications';
 import React, { useEffect, useState } from 'react';
-import { AppState, Linking, View } from 'react-native';
+import { AppState, Linking, Platform, View } from 'react-native';
 import { useTranslation } from '../i18n/provider';
 import { disableChatPush, enableChatPush, refreshChatPush, supportsChatPush } from '../lib/chatPushDevice';
 import { Body, Button, Heading } from './ui';
@@ -33,7 +33,8 @@ export function ChatPushSettings({ uid, pairId }: { uid: string; pairId: string 
   const C = useColors();
 
   const { language } = useTranslation();
-  const m = labels[pushLanguage(language)];
+  const base = labels[pushLanguage(language)];
+  const m = Platform.OS === 'android' ? Object.fromEntries(Object.entries(base).map(([k,v])=>[k,v.replaceAll('iPhone','Android')])) as Record<keyof typeof base,string> : base;
   const [state, setState] = useState<'enabled' | 'off' | 'system-off' | 'elsewhere' | 'unknown'>('unknown');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);

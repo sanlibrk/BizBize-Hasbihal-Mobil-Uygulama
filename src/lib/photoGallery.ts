@@ -4,7 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
 import { privatePhotosEnabled, validPrivatePhoto, type PrivatePhoto, type PrivatePhotoRecord } from './privatePhoto';
 
-export const gallerySupported = Platform.OS === 'ios' && privatePhotosEnabled && typeof Media.isAvailableAsync === 'function';
+export const gallerySupported = Platform.OS !== 'web' && privatePhotosEnabled && typeof Media.isAvailableAsync === 'function';
 export async function galleryPermission(ask: boolean) {
   if (!gallerySupported || !await Media.isAvailableAsync()) return false;
   const existing = await Media.getPermissionsAsync(true);

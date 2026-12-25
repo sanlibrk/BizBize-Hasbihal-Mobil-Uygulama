@@ -81,3 +81,7 @@ Uygulama kodu, testler ve güncel yayın belgeleri bu GitHub dalında tutulur. �
 ## Lisans
 
 [MIT](LICENSE)
+
+## Android (Windows emülatör)
+
+[Android kaynak, kurulum ve doğrulama](ANDROID.md). Bu dal Apple sürümünü değiştirmez.

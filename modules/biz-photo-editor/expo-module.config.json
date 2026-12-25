@@ -1,1 +1,1 @@
-{"platforms":["apple"],"apple":{"modules":["BizPhotoEditorModule"]}}
+{"platforms":["apple","android"],"apple":{"modules":["BizPhotoEditorModule"]},"android":{"modules":["expo.modules.bizphotoeditor.BizPhotoEditorModule"]}}

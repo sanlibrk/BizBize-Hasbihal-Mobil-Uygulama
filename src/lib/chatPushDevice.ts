@@ -7,13 +7,14 @@ import { deleteField, doc, runTransaction, serverTimestamp, Timestamp } from 'fi
 import { isSparkNotes, services } from './firebase';
 import { pushLanguage, type Language, type PushLanguage } from '../i18n/languages';
 
+import { androidChatChannel, androidChannelTones } from './androidPushChannels';
 import { hasPushToneSettings, localChatPushTone, storeChatPushTone, type ChatPushTone } from './notificationTones';
 
 import { devicePushContentPreview, pushContentPreviewAvailable, storeDevicePushContentPreview } from './chatPushPreviewPreference';
 
 import { canReceiveChatNotifications, chatPushPresentation } from './chatPushPresentation';
 
-export const supportsChatPush = Platform.OS === 'ios' && isSparkNotes &&
+export const supportsChatPush = (Platform.OS === 'ios' || Platform.OS === 'android') && isSparkNotes &&
   Constants.expoConfig?.extra?.bizBizeChatPush === true;
 const STORE_KEY = 'bizbize.chat-push.v1';
 const LEASE_MS = 7 * 24 * 60 * 60 * 1_000;
@@ -59,7 +60,7 @@ async function replaceDevice(device: Device, token: string, language: PushLangua
     const same = existing?.registration_id === device.registrationId && existing?.pair_id === device.pairId;
     tx.set(ref, {
       owner: device.uid, pair_id: device.pairId, registration_id: device.registrationId,
-      platform: 'ios', optIn: true, sessionActive: true, token, language,
+      platform: Platform.OS === 'android' ? 'android' : 'ios', optIn: true, sessionActive: true, token, language,
       optedInAt: same && existing?.optedInAt ? existing.optedInAt : serverTimestamp(),
       ...(preference ? { soundPreference:preference } : {}),
       ...(preview ? {contentPreviewAt:same && existing?.contentPreviewAt ? existing.contentPreviewAt : serverTimestamp()} : {}),
@@ -69,6 +70,20 @@ async function replaceDevice(device: Device, token: string, language: PushLangua
   });
 }
 
+async function androidChannels() {
+  if (Platform.OS !== 'android') return;
+  for (const [tone,sound] of androidChannelTones()) {
+    await Notifications.setNotificationChannelAsync(androidChatChannel(tone), {
+      name: tone === 'silent' ? 'BizBize · Sessiz' : 'BizBize · ' + tone,
+      // Expo exports this enum through its channel types re-export.
+      // eslint-disable-next-line import/namespace
+      importance: Notifications.AndroidImportance.DEFAULT,
+      sound,
+      vibrationPattern: tone === 'silent' ? [] : [0, 180],
+      showBadge:false,
+    });
+  }
+}
 async function expoToken() {
   const projectId = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId;
   if (typeof projectId !== 'string' || !projectId) throw error('push-config');
@@ -148,6 +163,7 @@ export const disableChatPush = (uid: string) => serial(() => revoke(uid));
 export const enableChatPush = (uid: string, pairId: string, language: Language) => serial(async (): Promise<State> => {
   if (!supportsChatPush) return 'off';
   stillSignedIn(uid);
+  await androidChannels();
   let permission = await Notifications.getPermissionsAsync();
   if (!allowsAlerts(permission) && permission.canAskAgain) {
     permission = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } });
@@ -170,6 +186,7 @@ export const refreshChatPush = (uid: string, pairId: string, language: Language)
   if (local.pairId !== pairId) { await revoke(uid); return 'off'; }
   if (!allowsAlerts(await Notifications.getPermissionsAsync())) { await revoke(uid); return 'system-off'; }
   stillSignedIn(uid);
+  await androidChannels();
   const token = await expoToken();
   const state = await replaceDevice(local, token, pushLanguage(language), true);
   if (state === 'elsewhere') await SecureStore.deleteItemAsync(STORE_KEY);

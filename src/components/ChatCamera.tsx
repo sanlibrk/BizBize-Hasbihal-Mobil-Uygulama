@@ -68,7 +68,7 @@ export function ChatCamera({onClose,onGallery,onCaptured}:{
   };
   const selectFromGallery = () => { void run(openGallery); };
   useEffect(() => {
-    if (!allowed || !foreground || galleryOpen || Platform.OS !== 'ios') return;
+    if (!allowed || !foreground || galleryOpen || Platform.OS === 'web') return;
     let active = true;
     const isCurrent = () => active && (!AppState.currentState || AppState.currentState === 'active');
     void loadCameraRecents({

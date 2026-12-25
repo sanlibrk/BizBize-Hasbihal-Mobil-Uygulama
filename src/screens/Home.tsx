@@ -68,7 +68,7 @@ export default function Home({ tab }: { tab: 'map' | 'chat' | 'album' }) {
   const chatStatus = useChatStatus(tab === 'chat');
   const [lastKeyboardHeight, setLastKeyboardHeight] = useState<number>();
   useEffect(() => {
-    if (Platform.OS !== 'ios') return;
+    if (Platform.OS === 'web') return;
     const remember = (event: import('react-native').KeyboardEvent) => {
       if (event.endCoordinates.height > 0) setLastKeyboardHeight(event.endCoordinates.height);
     };
@@ -283,8 +283,8 @@ function Chat({ keyboardHeight, status, partnerTyping, profile, notice }: {
   const recordingChanged = useCallback((value: boolean) => { voiceRecording.current = value; }, []);
   const voice = useVoicePlayback(`${app.userId}:${conversation ?? ''}:${paired}`);
   const hasText = body.trim().length > 0;
-  const canVoice = voiceNotesEnabled && Platform.OS === 'ios' && isSparkNotes && !app.preview && paired && !!conversation;
-  const canPhoto = privatePhotosEnabled && Platform.OS === 'ios' && isSparkNotes && !app.preview && paired && !!conversation;
+  const canVoice = voiceNotesEnabled && Platform.OS !== 'web' && isSparkNotes && !app.preview && paired && !!conversation;
+  const canPhoto = privatePhotosEnabled && Platform.OS !== 'web' && isSparkNotes && !app.preview && paired && !!conversation;
   const wallpaperUri = useChatWallpaper(wallpaperScope(app.userId,app.coupleId,app.preview));
   const personalScope = canPhoto && app.userId && conversation ? personalStickerScope(app.userId, conversation) : undefined;
   const sendPhoto = async (photo: PrivatePhoto, photoSticker = false, description = '') => {

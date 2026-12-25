@@ -121,7 +121,7 @@ export function PrivatePhotoPicker({ add, camera, onSelect, onSelectOnce, showVi
   },[openGallery]);
   const open = () => {
     if (busy || disabled || (canOpen && !canOpen())) return;
-    if (fullEditor && camera && Platform.OS === 'ios') { Keyboard.dismiss(); setCameraOpen(true); }
+    if (fullEditor && camera && Platform.OS !== 'web') { Keyboard.dismiss(); setCameraOpen(true); }
     else if (camera) setChooser(true);
     else requestGallery(n=>n+1);
   };

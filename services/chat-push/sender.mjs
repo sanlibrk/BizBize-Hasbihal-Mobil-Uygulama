@@ -44,7 +44,7 @@ export function makeChatPushSender({ store, transport, clock = Date.now }) {
     const recipientId = pair.members.find(uid => uid !== message.authorId);
     if (senderAccount?.id !== message.authorId || senderAccount.enabled !== true || senderAccount.pairId !== pairId ||
         recipientAccount?.id !== recipientId || recipientAccount.enabled !== true || recipientAccount.pairId !== pairId ||
-        device?.owner !== recipientId || device.platform !== 'ios' || device.optIn !== true ||
+        device?.owner !== recipientId || !['ios','android'].includes(device.platform) || device.optIn !== true ||
         device.sessionActive !== true || !Number.isSafeInteger(device.optedInAtMs) ||
         device.optedInAtMs > message.committedAtMs || !Number.isSafeInteger(device.expiresAtMs) ||
         device.expiresAtMs <= now || typeof device.token !== 'string' || !TOKEN.test(device.token)) return 'skipped';
@@ -62,7 +62,7 @@ export function makeChatPushSender({ store, transport, clock = Date.now }) {
       await transport.send({
         to: device.token, title: 'BizBize Hasbihal',
         body: Object.hasOwn(LABELS, device.language) ? LABELS[device.language] : LABELS.tr,
-        ...notificationSoundFields(device.soundPreference),
+        ...notificationSoundFields(device.soundPreference,device.platform),
         data: { type: 'chat-message' },
         expiration: Math.floor((message.committedAtMs + MAX_AGE_MS) / 1_000),
       });

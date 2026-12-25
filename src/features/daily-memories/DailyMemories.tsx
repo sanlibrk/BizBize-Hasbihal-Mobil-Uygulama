@@ -43,8 +43,8 @@ export default function DailyMemories({ userId, preview, cloud, pairId, members 
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [recording, setRecording] = useState(false);
-  const canVoice = voiceNotesEnabled && Platform.OS === 'ios' && !preview && !!pairId && !!notes.add;
-  const canPhoto = privatePhotosEnabled && Platform.OS === 'ios' && !preview && !!pairId && !!notes.add;
+  const canVoice = voiceNotesEnabled && Platform.OS !== 'web' && !preview && !!pairId && !!notes.add;
+  const canPhoto = privatePhotosEnabled && Platform.OS !== 'web' && !preview && !!pairId && !!notes.add;
   const [photoOffsets,setPhotoOffsets] = useState<Record<string,number>>({});
   const [photoWindow,setPhotoWindow] = useState({ top:0, height:1000 });
   const playback = useVoicePlayback(`${userId}:${pairId ?? ''}`);

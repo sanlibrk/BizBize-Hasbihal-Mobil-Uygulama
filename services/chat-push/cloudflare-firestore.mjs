@@ -234,7 +234,7 @@ export function makeCloudflareFirestore({projectId, getAccessToken, fetcher = fe
             event.senderAccount.id!==args.senderId || event.recipientAccount.id!==args.recipientId ||
             !event.senderAccount.enabled || !event.recipientAccount.enabled ||
             event.senderAccount.pairId!==args.pairId || event.recipientAccount.pairId!==args.pairId ||
-            event.device?.owner!==args.recipientId || event.device?.platform!=='ios' ||
+            event.device?.owner!==args.recipientId || !['ios','android'].includes(event.device?.platform) ||
             event.device?.sessionActive!==true || event.device?.optIn!==true ||
             !Number.isSafeInteger(event.device.expiresAtMs) || event.device.expiresAtMs<=args.now ||
             !Number.isSafeInteger(event.device.optedInAtMs) || event.device.optedInAtMs>event.message.committedAtMs ||

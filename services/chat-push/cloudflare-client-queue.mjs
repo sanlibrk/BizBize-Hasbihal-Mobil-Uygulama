@@ -86,7 +86,7 @@ export function makeClientQueue({projectId,mode='pilot',allowContentPreview=fals
     if(!TOKEN.test(token??'')||f.owner?.stringValue!==event.recipient||f.pair_id?.stringValue!==pairId||
        !(Date.parse(f.optedInAt?.timestampValue)<=atMs)||!(Date.parse(f.expiresAt?.timestampValue)>now()))return 'skipped';
     if(!(await isCurrent())||now()-atMs>=90_000)return 'skipped';
-    if(mode==='release' && (f.platform?.stringValue!=='ios' || f.optIn?.booleanValue!==true ||
+    if(mode==='release' && (!['ios','android'].includes(f.platform?.stringValue) || f.optIn?.booleanValue!==true ||
        f.sessionActive?.booleanValue!==true))return 'skipped';
     let preview, sound=f.soundPreference?.stringValue;
     const consent = f.contentPreviewAt?.timestampValue;
@@ -121,7 +121,7 @@ export function makeClientQueue({projectId,mode='pilot',allowContentPreview=fals
     await storage.put(limitKey,at);
     try {
       await transport.send({to:token,title:'BizBize Hasbihal',body:preview ?? (Object.hasOwn(LABEL,lang)?LABEL[lang]:LABEL.tr),
-        ...notificationSoundFields(sound),data:{type:'chat-message'},expiration:Math.floor((atMs+90_000)/1000)});
+        ...notificationSoundFields(sound,f.platform?.stringValue),data:{type:'chat-message'},expiration:Math.floor((atMs+90_000)/1000)});
       return 'accepted-by-transport';
     } catch {return 'transport-unconfirmed';}
   };
