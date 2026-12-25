@@ -1,0 +1,53 @@
+name: Android launch diagnostics on existing APK
+on:
+  push:
+    branches: [qa/android-b12-launch-diagnose]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/qa/android-b12-launch-diagnose'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Android-0.1.3-12-showroom-and-UI-proof
+          run-id: 51742694750
+          github-token: ${{ github.token }}
+          path: package
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Diagnose exact APK startup
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p proof
+            adb install "$(find package -name app-release.apk -print -quit)"
+            adb logcat -c
+            adb shell am start -W -n com.sanlibrk.bizbize/.MainActivity | tee proof/startup.txt
+            sleep 20
+            adb shell pidof com.sanlibrk.bizbize | tee proof/pid.txt || true
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|com.sanlibrk.bizbize' | tee proof/activity.txt || true
+            adb exec-out screencap -p > proof/launch.png
+            adb shell uiautomator dump /sdcard/ui.xml || true
+            adb shell cat /sdcard/ui.xml > proof/ui.xml || true
+            adb logcat -d -s AndroidRuntime ReactNativeJS ReactNative ExpoModulesCore > proof/startup-logcat.txt
+            cat proof/startup-logcat.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-first-APK-launch-diagnostics
+          path: proof/
+          if-no-files-found: error
+          retention-days: 3
