@@ -73,6 +73,7 @@ async function replaceDevice(device: Device, token: string, language: PushLangua
 async function androidChannels() {
   if (Platform.OS !== 'android') return;
   for (const [tone,sound] of androidChannelTones()) {
+    if(!hasPushToneSettings && tone!=='silent')continue;
     await Notifications.setNotificationChannelAsync(androidChatChannel(tone), {
       name: tone === 'silent' ? 'BizBize · Sessiz' : 'BizBize · ' + tone,
       // Expo exports this enum through its channel types re-export.

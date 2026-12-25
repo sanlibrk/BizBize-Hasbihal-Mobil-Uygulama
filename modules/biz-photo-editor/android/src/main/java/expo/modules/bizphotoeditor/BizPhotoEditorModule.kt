@@ -118,7 +118,7 @@ class BizPhotoEditorModule : Module() {
         val p=placements.getJSONObject(i)
         val key=p.getString("art")
         val n=key.removePrefix("rt-").toIntOrNull()
-        require(key in setOf("rex","teddy") || (n!=null && n in 1..112 && key=="rt-"+n.toString().padStart(2,'0')))
+        require(key in setOf("rex","teddy") || (n!=null && n in 1..333 && key=="rt-"+n.toString().padStart(2,'0')))
         val px=p.getDouble("x");val py=p.getDouble("y");val size=p.getDouble("scale")
         require(px in 0.0..1.0 && py in 0.0..1.0 && size in .12..0.55)
         val sticker=art.getOrPut(key) { bitmap(assets.getString(key),160000,512,true) }

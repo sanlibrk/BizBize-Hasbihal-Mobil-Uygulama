@@ -34,3 +34,11 @@ Aynı SDK, aynı Firestore kuralları, aynı React Native ekranları; hiçbir ca
 - Tek seferlik fotoğraf iOS Build 12'de de kapalıdır; Android'de açılmamıştır.
 - `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:release`, `npm run android:export`, `npm run android:apk` doğrulama komutlarıdır. APK, gerçek Android Release derleme ve UI smoke kapsamı GitHub Actions **Android Build 12 parity** altında yayınlanır; gerçek mikrofon, kamera, konum ve FCM saha testi bu akışın yerine geçmez.
 - APK oluşturma Play Store imzalama/yükleme değildir. Üretim kimlik bilgileri, Firebase Admin anahtarı, kullanıcının mesajı, konumu ve özel fotoğrafı repoya eklenmez.
+
+### Android yerel Firebase UI doğrulaması
+
+Ayrı **Android local Firebase interaction** GitHub Actions akışı gerçek Android APK'sıyla yerel Firebase bağlantısı, iki örnek hesap, metin/medya UI ve fotoğraf düzenleme yollarını sınar. Sunum APK'sı ile yerel Firebase APK'sı farklı test yapılandırmalarıdır; ikisi de aynı Android dalından üretilir. Sonuçlar yalnız ilgili çalışmanın tamamlanıp geçmesiyle doğrulanmış sayılır. Yerel servis düzeyinde, iki sahte hesabın eşleşme/mesaj okuma-yazma ve yetkisiz yazma reddi testi için:
+
+```powershell
+npx firebase emulators:exec --config firebase.spark.json --project demo-yanyana --only auth,firestore "node scripts/android-seed.mjs && node scripts/android-local-smoke.mjs"
+```
