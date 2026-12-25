@@ -2,12 +2,12 @@ name: Android local Firebase interaction
 on:
   push:
     branches: [android/b12-parity]
-    paths: ['.github/workflows/android-firebase-ui.yml', 'src/components/ChatKeyboardFrame.android.tsx', 'src/components/PhotoFullscreen.android.tsx', 'react-native.config.js', 'app.config.js']
+    paths: ['.github/workflows/android-firebase-ui.yml', 'src/components/ChatKeyboardFrame.android.tsx', 'src/components/PhotoFullscreen.android.tsx', 'react-native.config.js', 'app.config.js', 'scripts/android-local-ui.py', 'scripts/android-local-smoke.mjs', 'scripts/android-ui-smoke.py']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  local-firebase:
+  build-local-firebase:
     if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/android/b12-parity'
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -28,6 +28,35 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Build isolated local-Firebase APK
         run: node scripts/android-build.mjs --firebase --assemble
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-local-Firebase-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 5
+  local-firebase:
+    needs: build-local-firebase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: Android-local-Firebase-APK
+          path: android/app/build/outputs/apk/release
       - name: Set up emulator KVM access
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

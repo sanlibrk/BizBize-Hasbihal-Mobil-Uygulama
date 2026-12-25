@@ -17,15 +17,18 @@ async function client(email){
 }
 const a=await client('deniz@example.invalid'),b=await client('duru@example.invalid');
 try{
-  if(process.argv.includes('--after-ui')){
+  if(process.argv.includes('--after-ui') || process.argv.includes('--after-text-voice')){
     const messages=(await getDocsFromServer(collection(b.db,'sparkPairs',pair,'messages'))).docs.map(d=>d.data()).filter(d=>d.author_id===a.user.uid);
     assert.ok(messages.some(d=>d.body==='AndroidFirebaseNative'),'native app text readable by peer');
     const voice=messages.find(d=>d.voice_bytes?.toUint8Array().length>16);
     assert.ok(voice && voice.voice_seconds>0,'native AAC bytes readable by peer');
     assert.equal(Buffer.from(voice.voice_bytes.toUint8Array()).subarray(4,8).toString(),'ftyp');
-    const photo=messages.find(d=>d.photo_bytes?.toUint8Array().length>100 && d.photo_width===d.photo_height && d.photo_width>0);
-    assert.ok(photo,'native cropped square photo bytes readable by peer');
-    console.log('PASS: peer independently reads native Android text, AAC and cropped photo from local Firebase');
+    console.log('PASS: peer independently reads native Android text and AAC from local Firebase');
+    if (process.argv.includes('--after-ui')) {
+      const photo=messages.find(d=>d.photo_bytes?.toUint8Array().length>100 && d.photo_width===d.photo_height && d.photo_width>0);
+      assert.ok(photo,'native cropped square photo bytes readable by peer');
+      console.log('PASS: peer independently reads native Android cropped photo from local Firebase');
+    }
   }
   assert.deepEqual((await getDocFromServer(doc(a.db,'sparkPairs',pair))).data().members,[a.user.uid,b.user.uid]);
   assert.ok((await getDocsFromServer(collection(a.db,'sparkPairs',pair,'messages'))).size>=3);

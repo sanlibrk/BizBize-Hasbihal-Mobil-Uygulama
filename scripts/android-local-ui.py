@@ -1,5 +1,6 @@
 """Native Android local Firebase smoke, synthetic accounts only; no live data."""
 import time
+import subprocess
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 helpers=SourceFileLoader('android_ui_helpers',str(Path(__file__).with_name('android-ui-smoke.py'))).load_module()
@@ -38,8 +39,17 @@ screenshot('09-local-recording')
 tap('chat-voice-action')
 find('chat-voice-play')
 screenshot('10-local-voice-sent')
+subprocess.check_call(['node','scripts/android-local-smoke.mjs','--after-text-voice'])
 tap('private-photo-pick')
-find('chat-camera-capture')
+# Wait for CameraView.onCameraReady, not just the disabled shutter's presence.
+for _ in range(30):
+    capture=find('chat-camera-capture')
+    if capture.get('enabled')=='true':
+        break
+    time.sleep(1)
+else:
+    screenshot('failure-camera-not-ready')
+    raise AssertionError('native camera never reported ready')
 screenshot('11-local-camera')
 tap('chat-camera-capture')
 find('photo-editor-crop')

@@ -2,6 +2,7 @@ name: Android Build 12 parity
 on:
   push:
     branches: [android/b12-parity]
+    paths-ignore: ['.github/workflows/android-firebase-ui.yml', 'scripts/android-local-ui.py', 'scripts/android-local-smoke.mjs', '.github/workflows/android-parity.yml']
   workflow_dispatch:
 permissions:
   contents: read
