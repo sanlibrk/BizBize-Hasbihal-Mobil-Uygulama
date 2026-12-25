@@ -42,3 +42,7 @@ Ayrı **Android local Firebase interaction** GitHub Actions akışı gerçek And
 ```powershell
 npx firebase emulators:exec --config firebase.spark.json --project demo-yanyana --only auth,firestore "node scripts/android-seed.mjs && node scripts/android-local-smoke.mjs"
 ```
+
+## Gelecekte Google Play (henüz yayımlanmadı)
+
+Sunum için üretilen release APK, test amaçlı yerel Gradle anahtarıyla oluşturulur; Play Store'a konulacak imzalı AAB değildir. Play dağıtımı hazırlanırken ayrı Android yükleme anahtarı ve Play App Signing kurulmalı; anahtar/parola ve FCM yapılandırmaları repoya yazılmamalıdır. Canlı Firebase uygulama yapılandırması, FCM/Expo Android kayıtları ve Firestore/relay adayının doğrulanması ayrı bir adım olarak onaylanır. Android uygulama kimliği `com.sanlibrk.bizbize`, sürüm `0.1.3`, Android `versionCode` başlangıçta `12` olarak korunur. Mevcut Apple kimliği/sertifikası ve paketleri değiştirilmez. Üretim CNG yapılandırması güvenli yerel ortamda `BIZBIZE_ANDROID_BUILD=1` ile `npx expo prebuild --platform android --clean --no-install` komutuyla oluşturulur; doğrulanmış üretim özellikleri ve ayrı Android upload anahtarına bağlı release signing ayarlandıktan sonra Windows'ta `cd android; .\gradlew.bat :app:bundleRelease` komutu AAB üretir. Yerel Firebase/önizleme env ve test anahtarıyla üretilen AAB Google Play'e gönderilmez. İmzalı AAB incelemesi, güncel Play Data Safety ve izin bildirimleri, konum/gizlilik politikası, Android gerçek cihaz testleri ve Play Console kullanıcı onayı tamamlanmadan mağaza gönderimi yapılmayacaktır.
