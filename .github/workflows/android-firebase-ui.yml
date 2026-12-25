@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   build-local-firebase:
     if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/android/b12-parity'
@@ -17,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -26,7 +28,27 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci --no-audit --no-fund
-      - name: Build isolated local-Firebase APK
+      - name: Confirm product tree matches verified native build
+        id: product-diff
+        shell: bash
+        run: |
+          if git diff --quiet 13716327551e824db89451c2dafee44663669e7a HEAD -- . ':(exclude)scripts/android-local-ui.py' ':(exclude)scripts/android-local-smoke.mjs' ':(exclude).github/workflows/android-firebase-ui.yml' ':(exclude).github/workflows/android-parity.yml'; then
+            echo 'reuse=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'reuse=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Reuse exact product APK for test-only changes
+        id: reuse-apk
+        if: steps.product-diff.outputs.reuse == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: Android-local-Firebase-APK
+          path: android/app/build/outputs/apk/release
+          run-id: 51756854534
+          github-token: ${{ github.token }}
+      - name: Build isolated local-Firebase APK when code changed or artifact expired
+        if: steps.reuse-apk.outcome != 'success'
         run: node scripts/android-build.mjs --firebase --assemble
       - uses: actions/upload-artifact@v4
         with:

@@ -1,6 +1,7 @@
 """Native Android local Firebase smoke, synthetic accounts only; no live data."""
 import time
 import subprocess
+import re
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 helpers=SourceFileLoader('android_ui_helpers',str(Path(__file__).with_name('android-ui-smoke.py'))).load_module()
@@ -31,9 +32,14 @@ screenshot('08-local-message')
 # The real app records, validates and uploads bounded AAC; permission is granted
 # only to the disposable Android emulator. Emulated microphone audio can be silent.
 tap('chat-voice-control')
-find('Kaydı durdur')
-time.sleep(2)
-tap('chat-voice-action')
+# The recording timer updates every 250ms. UIAutomator waits for idle and can
+# block until the actual 5-minute cap. Tap the modal's stationary centre stop
+# control from the current Pixel_7 display geometry (64dp above bottom).
+time.sleep(5)
+screenshot('09a-local-recording-active')
+width,height=map(int,re.findall(r'(\d+)x(\d+)',adb('shell','wm','size').decode())[-1])
+density=int(re.findall(r':\s*(\d+)',adb('shell','wm','density').decode())[-1])/160
+adb('shell','input','tap',str(width//2),str(height-round(64*density)))
 find('Ses kaydını gönder')
 screenshot('09-local-recording')
 tap('chat-voice-action')
